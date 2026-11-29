@@ -11,6 +11,8 @@ import { SocialLinks } from "@/components/social/social-links";
 import { ReportDialog } from "@/components/startups/report-dialog";
 import { StartupLogo } from "@/components/startups/startup-logo";
 import { getUser } from "@/lib/auth/session";
+import { listUserCommunityPosts } from "@/lib/community/queries";
+import { communityCategoryLabel } from "@/lib/community/constants";
 import { formatDate } from "@/lib/format";
 import { followerCount, getPublicUser, getUserLaunches, getUserStartups, isFollowing, locationOf } from "@/lib/social/queries";
 
@@ -44,9 +46,10 @@ export default async function UserPage({ params }: Props) {
   const viewer = await getUser();
   const isMe = viewer?.id === u.id;
   const showDetails = u.is_public_profile || isMe;
-  const [startups, launches, followers, following] = await Promise.all([
+  const [startups, launches, communityPosts, followers, following] = await Promise.all([
     showDetails ? getUserStartups(u.id) : Promise.resolve([]),
     showDetails ? getUserLaunches(u.id) : Promise.resolve([]),
+    showDetails ? listUserCommunityPosts(u.id) : Promise.resolve([]),
     followerCount("user", u.id),
     isFollowing(viewer?.id ?? null, "user", u.id),
   ]);
@@ -85,6 +88,22 @@ export default async function UserPage({ params }: Props) {
         <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
           <div className="min-w-0 space-y-6">
             {u.bio ? <Card><CardHeader><h2 className="font-semibold">About</h2></CardHeader><CardBody><p className="whitespace-pre-line text-[15px] leading-relaxed">{u.bio}</p></CardBody></Card> : null}
+            {communityPosts.length > 0 ? (
+              <Card>
+                <CardHeader><h2 className="font-semibold">Community discussions</h2><p className="text-sm text-muted">Discussions started by this member</p></CardHeader>
+                <CardBody>
+                  <ul className="divide-y divide-line">
+                    {communityPosts.map((post) => (
+                      <li key={post.id} className="py-3 first:pt-0 last:pb-0">
+                        <Link href={`/community/${post.id}`} className="font-medium text-ink no-underline hover:underline">{post.title}</Link>
+                        <p className="mt-1 text-xs text-muted">{communityCategoryLabel(post.category)} · {post.reply_count} {post.reply_count === 1 ? "reply" : "replies"} · {formatDate(post.created_at)}</p>
+                      </li>
+                    ))}
+                  </ul>
+                  <Link href="/community" className="mt-4 inline-flex text-sm font-medium text-primary hover:underline">Explore the community</Link>
+                </CardBody>
+              </Card>
+            ) : null}
             <Card>
               <CardHeader><h2 className="font-semibold">Launches</h2></CardHeader>
               <CardBody>
