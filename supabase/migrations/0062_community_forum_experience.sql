@@ -124,3 +124,53 @@ begin
    order by r.created_at asc, r.id
    limit least(greatest(p_limit, 1), 100) offset greatest(p_offset, 0);
 end $$;
+
+
+-- Nested replies notify the person whose reply is being answered as well as the thread author/followers.
+create or replace function public.community_reply_notifications() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_thread public.community_threads%rowtype;
+  v_actor text;
+  v_recipient uuid;
+  v_parent_author uuid;
+begin
+  select * into v_thread from public.community_threads where id = new.thread_id;
+  select coalesce(nullif(display_name, ''), '@' || username) into v_actor
+    from public.profiles where id = new.author_id;
+  if new.parent_id is not null then
+    select author_id into v_parent_author from public.community_replies
+     where id = new.parent_id and status = 'published';
+  end if;
+
+  if v_thread.author_id is distinct from new.author_id then
+    perform public.create_notification(
+      v_thread.author_id, 'reply', coalesce(v_actor, 'A member') || ' replied to your discussion',
+      left(new.body, 140), '/community/' || v_thread.id::text,
+      'community-reply:' || new.id::text || ':' || v_thread.author_id::text, 'replies'
+    );
+  end if;
+
+  if v_parent_author is not null and v_parent_author <> new.author_id and v_parent_author <> v_thread.author_id then
+    perform public.create_notification(
+      v_parent_author, 'reply', coalesce(v_actor, 'A member') || ' replied to your comment',
+      left(new.body, 140), '/community/' || v_thread.id::text || '#reply-' || new.id::text,
+      'community-reply:' || new.id::text || ':' || v_parent_author::text, 'replies'
+    );
+  end if;
+
+  for v_recipient in
+    select s.user_id from public.community_thread_subscriptions s
+     where s.thread_id = new.thread_id and s.user_id <> new.author_id
+       and s.user_id <> v_thread.author_id
+       and (v_parent_author is null or s.user_id <> v_parent_author)
+  loop
+    perform public.create_notification(
+      v_recipient, 'reply', coalesce(v_actor, 'A member') || ' replied in a discussion you follow',
+      left(new.body, 140), '/community/' || v_thread.id::text,
+      'community-reply:' || new.id::text || ':' || v_recipient::text, 'replies'
+    );
+  end loop;
+  return new;
+end $$;
+revoke all on function public.community_reply_notifications() from public, anon, authenticated;
