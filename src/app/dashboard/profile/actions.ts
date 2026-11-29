@@ -16,7 +16,10 @@ const AVATAR_MAX_BYTES = 2 * 1024 * 1024;
 export async function updateProfileAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const profile = await requireActiveProfile();
   const raw = formDataToObject(formData, ["interests", "openTo"]);
+  const supabase = await createClient();
+  const { data: cofounderListing } = await supabase.from("cofounder_profiles").select("opted_in").eq("user_id", profile.id).maybeSingle();
   const input = {
+    isListedAsCofounder: cofounderListing?.opted_in === true,
     ...raw,
     isPublicProfile: formData.get("isPublicProfile") === "on",
     showLocation: formData.get("showLocation") === "on",
@@ -47,7 +50,6 @@ export async function updateProfileAction(_prev: ActionState, formData: FormData
   ];
   const socialLinks = Object.fromEntries(socialEntries.filter((entry): entry is [string, string] => Boolean(entry[1])));
 
-  const supabase = await createClient();
   const { data, error } = await supabase
     .from("profiles")
     .update({
@@ -70,6 +72,7 @@ export async function updateProfileAction(_prev: ActionState, formData: FormData
   if (!data) return { status: "error", message: "We couldn’t save your profile. Please try again.", values };
 
   revalidatePath("/", "layout");
+  revalidatePath("/cofounders");
   revalidatePath(`/users/${profile.username}`);
   revalidatePath(`/founders/${profile.username}`);
   revalidatePath(`/users/${d.username}`);
