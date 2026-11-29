@@ -48,7 +48,7 @@ export function ProfileForm({ profile, categories }: { profile: Profile; categor
           <p className="mt-1 text-sm text-muted">Choose how people should reach you. Contact details are only shown when your public profile is enabled.</p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <TextField label="Public contact email" name="contactEmail" type="email" inputMode="email" placeholder="you@example.com" hint="This is separate from your Buna sign-in email. Required only while listed in Find Co-Founders." defaultValue={pick("contactEmail", profile.contact_email ?? "")} error={firstError(state, "contactEmail")} />
+          <TextField label="Public contact email" name="contactEmail" type="email" inputMode="email" placeholder="you@example.com" hint="This is separate from your Buna sign-in email." defaultValue={pick("contactEmail", profile.contact_email ?? "")} error={firstError(state, "contactEmail")} />
           <SelectField label="Primary place of contact" name="primaryContactMethod" defaultValue={pick("primaryContactMethod", profile.primary_contact_method ?? "none")} error={firstError(state, "primaryContactMethod")} hint="Visitors will see this as your main contact option. Add the matching link below first.">
             <option value="none">No primary contact</option><option value="email">Email</option><option value="website">Website</option><option value="linkedin">LinkedIn</option><option value="x">X / Twitter</option><option value="github">GitHub</option><option value="instagram">Instagram</option><option value="youtube">YouTube</option><option value="tiktok">TikTok</option><option value="facebook">Facebook</option><option value="threads">Threads</option><option value="bluesky">Bluesky</option><option value="mastodon">Mastodon</option><option value="other">Other profile link</option>
           </SelectField>
@@ -58,7 +58,7 @@ export function ProfileForm({ profile, categories }: { profile: Profile; categor
       <section className="space-y-4">
         <div>
           <h2 className="text-lg font-semibold">Social media</h2>
-          <p className="mt-1 text-sm text-muted">Add the profiles you want people to find. At least one website or social link is required while your Find Co-Founders listing is on.</p>
+          <p className="mt-1 text-sm text-muted">Add the profiles you want people to find. These links appear on your public Buna profile when your profile is public.</p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField label="LinkedIn" name="socialLinkedin" type="url" inputMode="url" placeholder="https://www.linkedin.com/in/your-name"
