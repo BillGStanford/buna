@@ -56,3 +56,32 @@ export async function getCommunityThread(id: string): Promise<{ thread: Communit
     replies: rows.map((reply) => ({ ...reply, author: authors.get(reply.author_id) ?? null })),
   };
 }
+
+export type CommunityProfilePost = {
+  id: string;
+  title: string;
+  category: CommunityCategory;
+  created_at: string;
+  reply_count: number;
+};
+
+export async function listUserCommunityPosts(authorId: string): Promise<CommunityProfilePost[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("community_threads")
+    .select("id, title, category, created_at")
+    .eq("author_id", authorId)
+    .eq("status", "published")
+    .order("created_at", { ascending: false })
+    .limit(20);
+  if (error) throw error;
+  const posts = (data ?? []) as Omit<CommunityProfilePost, "reply_count">[];
+  if (!posts.length) return [];
+  const { data: replies, error: replyError } = await supabase.from("community_replies")
+    .select("thread_id")
+    .eq("status", "published")
+    .in("thread_id", posts.map((post) => post.id));
+  if (replyError) throw replyError;
+  const counts = new Map<string, number>();
+  for (const reply of replies ?? []) counts.set(reply.thread_id, (counts.get(reply.thread_id) ?? 0) + 1);
+  return posts.map((post) => ({ ...post, reply_count: counts.get(post.id) ?? 0 }));
+}
