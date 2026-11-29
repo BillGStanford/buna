@@ -77,3 +77,50 @@ revoke all on function public.set_community_thread_lock(uuid, boolean) from publ
 grant execute on function public.set_community_thread_lock(uuid, boolean) to authenticated;
 
 -- Reports on discussion content use the existing reports table; no parallel report system is created.
+
+
+-- Extend the existing reports queue projection so community reports open the exact content.
+create or replace function public.admin_list_reports(p_status text, p_limit int, p_offset int)
+returns table (id uuid, target_type text, target_id uuid, reason text, details text, status public.report_status, created_at timestamptz,
+               handled_at timestamptz, resolution_note text, reporter_username text, target_label text, target_url text, target_state text,
+               same_target_count bigint, total bigint)
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  perform public.assert_staff();
+  return query
+  select r.id, r.target_type, r.target_id, r.reason, r.details, r.status, r.created_at, r.handled_at, r.resolution_note,
+         (select p.username::text from public.profiles p where p.id = r.reporter_id),
+         case r.target_type
+           when 'startup' then (select s.name from public.startups s where s.id = r.target_id)
+           when 'launch' then (select l.name from public.launches l where l.id = r.target_id)
+           when 'comment' then (select left(c.body, 140) from public.comments c where c.id = r.target_id)
+           when 'user' then (select '@' || p.username from public.profiles p where p.id = r.target_id)
+           when 'opportunity' then (select o.title from public.opportunities o where o.id = r.target_id)
+           when 'investor' then (select i.name from public.investors i where i.id = r.target_id)
+           when 'community_thread' then (select t.title from public.community_threads t where t.id = r.target_id)
+           when 'community_reply' then (select left(cr.body, 140) from public.community_replies cr where cr.id = r.target_id) end,
+         case r.target_type
+           when 'startup' then (select '/startups/' || s.slug from public.startups s where s.id = r.target_id)
+           when 'launch' then (select '/launches/' || l.slug from public.launches l where l.id = r.target_id)
+           when 'comment' then (select '/launches/' || l.slug || '#comment-' || c.id from public.comments c join public.launches l on l.id = c.launch_id where c.id = r.target_id)
+           when 'user' then (select '/users/' || p.username from public.profiles p where p.id = r.target_id)
+           when 'opportunity' then (select '/opportunities/' || o.slug from public.opportunities o where o.id = r.target_id)
+           when 'investor' then (select '/investors/' || i.slug from public.investors i where i.id = r.target_id)
+           when 'community_thread' then (select '/community/' || t.id::text from public.community_threads t where t.id = r.target_id)
+           when 'community_reply' then (select '/community/' || cr.thread_id::text || '#reply-' || cr.id::text from public.community_replies cr where cr.id = r.target_id) end,
+         case r.target_type
+           when 'startup' then (select s.status::text from public.startups s where s.id = r.target_id)
+           when 'launch' then (select l.status::text from public.launches l where l.id = r.target_id)
+           when 'comment' then (select c.status::text from public.comments c where c.id = r.target_id)
+           when 'user' then (select case when p.is_suspended then 'suspended' else 'active' end from public.profiles p where p.id = r.target_id)
+           when 'opportunity' then (select o.status::text from public.opportunities o where o.id = r.target_id)
+           when 'investor' then (select case when i.is_published then 'published' else 'unpublished' end from public.investors i where i.id = r.target_id)
+           when 'community_thread' then (select t.status from public.community_threads t where t.id = r.target_id)
+           when 'community_reply' then (select cr.status from public.community_replies cr where cr.id = r.target_id) end,
+         (select count(*) from public.reports x where x.target_type = r.target_type and x.target_id = r.target_id),
+         count(*) over ()
+    from public.reports r
+   where (p_status = 'active' and r.status in ('open', 'reviewing')) or (p_status <> 'active' and r.status::text = p_status)
+   order by r.created_at asc, r.id
+   limit least(greatest(p_limit, 1), 100) offset greatest(p_offset, 0);
+end $$;
