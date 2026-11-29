@@ -57,6 +57,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
           <h2 className="text-xs font-bold uppercase tracking-wide text-muted">Community</h2>
           <nav className="mt-2 space-y-2 text-sm">
             <Link className="block text-ink hover:text-primary" href="/guidelines">Submission guidelines</Link>
+            <Link className="block text-ink hover:text-primary" href="/community/history">Your discussion history</Link>
             <Link className="block text-ink hover:text-primary" href="/founders">Meet the founders</Link>
             <Link className="block text-ink hover:text-primary" href="/about">About Buna</Link>
           </nav>
