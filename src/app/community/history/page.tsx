@@ -9,13 +9,14 @@ export default async function CommunityHistoryPage() {
   const profile = await getProfile();
   if (!profile) return <main className="container-page py-12"><h1 className="text-2xl font-bold">Your discussion history</h1><p className="mt-2 text-sm text-muted"><Link href="/login?next=%2Fcommunity%2Fhistory" className="underline">Sign in</Link> to see your discussions and replies.</p></main>;
   const supabase = await createClient();
-  const [{ data: threads, error: threadError }, { data: replies, error: replyError }] = await Promise.all([
+  const [{ data: threads, error: threadError }, { data: replies, error: replyError }, { data: follows, error: followError }] = await Promise.all([
     supabase.from("community_threads").select("id, title, category, status, created_at").eq("author_id", profile.id).order("created_at", { ascending: false }).limit(100),
     supabase.from("community_replies").select("id, thread_id, body, status, created_at").eq("author_id", profile.id).order("created_at", { ascending: false }).limit(100),
+    supabase.from("community_thread_subscriptions").select("thread_id, created_at").eq("user_id", profile.id).order("created_at", { ascending: false }).limit(100),
   ]);
   if (threadError) throw threadError;
-  if (replyError) throw replyError;
-  const ids = [...new Set((replies ?? []).map((reply) => reply.thread_id))];
+  if (replyError) throw replyError;\n  if (followError) throw followError;
+  const ids = [...new Set([...(replies ?? []).map((reply) => reply.thread_id), ...(follows ?? []).map((follow) => follow.thread_id)])];
   const { data: parentThreads } = ids.length ? await supabase.from("community_threads").select("id, title, status").in("id", ids) : { data: [] };
   const parents = new Map((parentThreads ?? []).map((thread) => [thread.id, thread]));
 
