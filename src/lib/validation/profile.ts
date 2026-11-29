@@ -98,9 +98,10 @@ export const profileSchema = z.object({
   showLocation: z.boolean(),
   showNetwork: z.boolean().default(true),
   isDiscoverableFounder: z.boolean(),
+  isListedAsCofounder: z.boolean().default(false),
 }).refine((d) => d.primaryContactMethod === "none" || (d.primaryContactMethod === "email" ? Boolean(d.contactEmail) : d.primaryContactMethod === "website" ? Boolean(d.websiteUrl) : d.primaryContactMethod === "other" ? Boolean(d.socialOtherUrl) : Boolean(({ linkedin: d.socialLinkedin, x: d.socialX, github: d.socialGithub, instagram: d.socialInstagram, youtube: d.socialYoutube, tiktok: d.socialTiktok, facebook: d.socialFacebook, threads: d.socialThreads, bluesky: d.socialBluesky, mastodon: d.socialMastodon } as Record<string, string | undefined>)[d.primaryContactMethod])), {
   path: ["primaryContactMethod"], message: "Add the selected contact detail before choosing it as your primary contact.",
-}).refine((d) => !d.isDiscoverableFounder || d.isPublicProfile, {
+}).refine((d) => !d.isListedAsCofounder || (Boolean(d.contactEmail) && (Boolean(d.websiteUrl) || Boolean(d.socialLinkedin) || Boolean(d.socialX) || Boolean(d.socialGithub) || Boolean(d.socialInstagram) || Boolean(d.socialYoutube) || Boolean(d.socialTiktok) || Boolean(d.socialFacebook) || Boolean(d.socialThreads) || Boolean(d.socialBluesky) || Boolean(d.socialMastodon) || Boolean(d.socialOtherUrl))), {\n  path: ["contactEmail"],\n  message: "While listed in Find Co-Founders, add a public contact email and at least one website or social profile link.",\n}).refine((d) => !d.isDiscoverableFounder || d.isPublicProfile, {
   path: ["isDiscoverableFounder"],
   message: "Turn on your public profile to be listed in the founder directory.",
 }).superRefine((d, ctx) => {
