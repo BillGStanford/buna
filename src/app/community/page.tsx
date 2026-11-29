@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { getProfile } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { buttonStyles } from "@/components/ui/button";
@@ -85,7 +86,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
           {threads.length ? threads.map((thread) => <article key={thread.id} className="rounded-xl border border-line bg-surface p-4 transition hover:border-primary/40 sm:p-5">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
               <span className="rounded-full bg-primary-pale px-2 py-1 font-semibold text-primary-deep">{communityCategoryLabel(thread.category)}</span>
-              <Link href={thread.author ? "/users/" + thread.author.username : "/founders"} className="font-semibold text-ink hover:text-primary">{thread.author?.display_name || "Buna member"}</Link>
+              <Link href={thread.author ? "/users/" + thread.author.username : "/founders"} className="inline-flex items-center gap-2 font-semibold text-ink hover:text-primary">{thread.author?.avatar_url ? <Image src={thread.author.avatar_url} alt="" width={26} height={26} unoptimized className="h-6 w-6 rounded-full object-cover" /> : <span aria-hidden="true" className="flex h-6 w-6 items-center justify-center rounded-full bg-primary-pale text-[10px] font-bold text-primary-deep">{(thread.author?.display_name || "B").slice(0, 1).toUpperCase()}</span>}{thread.author?.display_name || "Buna member"}</Link>
               <span>·</span><time dateTime={thread.created_at}>{new Date(thread.created_at).toLocaleDateString()}</time>
               {thread.is_locked ? <span className="rounded-full bg-surface-alt px-2 py-0.5">Locked</span> : null}
             </div>
