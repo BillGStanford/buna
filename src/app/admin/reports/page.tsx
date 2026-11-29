@@ -46,6 +46,7 @@ export default async function AdminReportsPage({ searchParams }: { searchParams:
                     {r.target_type === "user" ? <Link href={`/admin/users?q=${encodeURIComponent((r.target_label ?? "").replace(/^@/, ""))}`} className="text-sm font-medium">Open in user management</Link> : null}
                     {r.target_type === "opportunity" ? <Link href="/admin/opportunities" className="text-sm font-medium">Open opportunity management</Link> : null}
                     {r.target_type === "investor" ? <Link href="/admin/investors" className="text-sm font-medium">Open investor management</Link> : null}
+                    {r.target_type === "community_thread" || r.target_type === "community_reply" ? <Link href="/admin/community" className="text-sm font-medium">Open community moderation</Link> : null}
                   </div>
                   <div className="space-y-2">
                     <NoteActionForm action={resolveReportAction} fields={{ reportId: r.id, status: "actioned" }} button="Mark actioned" variant="primary" noteLabel="What you did (optional)" />

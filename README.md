@@ -119,7 +119,7 @@ It does **not** cover Supabase Auth, Storage uploads or email — those need you
 
 ### Community discussions, launches, notifications and scheduled jobs
 
-- **Community board** (`/community`) is separate from the personalized activity feed and launch comments. It has five fixed categories (Founder Networking, Hiring & Talent, Investor Questions, Legal & Registration, Feedback), one-level replies, per-thread reply subscriptions, in-app notifications and queued email notifications when the member's reply-email preference allows. Staff can hide, restore or remove threads and individual replies at `/admin/community`.
+- **Community board** (`/community`) is a discussion-first forum separate from the personalized activity feed and launch comments. It has five fixed categories (Founder Networking, Hiring & Talent, Investor Questions, Legal & Registration, Feedback), category/search discovery, Relevant/Latest/Trending views, nested replies, member editing/deletion, reports through the shared reports queue, per-thread following, in-app and queued email reply notifications, and a personal discussion history at `/community/history`. Staff can hide, restore, remove, lock and unlock discussions and moderate individual replies at `/admin/community`.
 - **Investor contact routes:** investor applications must include at least one direct contact route (email, phone, WhatsApp, Telegram, Facebook or another URL). These details remain private to the applicant, account owner and authorized staff; they are not exposed in the public investor directory.
 
 

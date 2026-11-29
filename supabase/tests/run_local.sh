@@ -20,6 +20,7 @@ psql -v ON_ERROR_STOP=1 -q -d $DB -f supabase/tests/rls_phase4.sql
 psql -v ON_ERROR_STOP=1 -q -d $DB -f supabase/tests/rls_phase5.sql
 psql -v ON_ERROR_STOP=1 -q -d $DB -f supabase/tests/rls_phase6.sql
 psql -v ON_ERROR_STOP=1 -q -d $DB -f supabase/tests/rls_phase7.sql
+psql -v ON_ERROR_STOP=1 -q -d $DB -f supabase/tests/rls_community_forum.sql
 psql -v ON_ERROR_STOP=1 -q -d $DB -f supabase/tests/rls_phase8.sql
 psql -v ON_ERROR_STOP=1 -q -d $DB -f supabase/tests/rls_phase9.sql
 psql -v ON_ERROR_STOP=1 -q -d $DB -f supabase/tests/rls_phase10_company_intelligence.sql
