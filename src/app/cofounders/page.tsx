@@ -96,16 +96,27 @@ export default async function CoFoundersPage() {
         <div className="mt-5 grid gap-4 md:grid-cols-2">
           {(members as DirectoryMember[]).map((m) => {
             const links = Object.entries(m.public_social_links || {}).filter(([, url]) => typeof url === "string" && /^https?:\/\//i.test(url));
-            return <article key={m.user_id} className="rounded-xl border border-line p-5">
-              <div className="flex items-center gap-3">
-                {m.avatar_url ? <img src={m.avatar_url} alt="" className="h-12 w-12 rounded-full object-cover" /> : <div className="h-12 w-12 rounded-full bg-primary-pale" />}
-                <div className="min-w-0"><h3 className="font-semibold">{m.display_name || m.username || "Buna member"}</h3><p className="text-sm text-muted">{m.professional_role || m.headline}</p></div>
+            return <article key={m.user_id} className="group relative rounded-xl border border-line p-5 transition hover:border-primary/50 hover:shadow-sm">
+              {m.username ? <Link
+                href={`/users/${m.username}`}
+                aria-label={`View ${m.display_name || m.username}'s public profile`}
+                className="absolute inset-0 z-0 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              /> : null}
+              <div className="pointer-events-none relative z-10">
+                <div className="flex items-center gap-3">
+                  {m.avatar_url ? <img src={m.avatar_url} alt="" className="h-12 w-12 rounded-full object-cover" /> : <div className="h-12 w-12 rounded-full bg-primary-pale" />}
+                  <div className="min-w-0">
+                    <h3 className="font-semibold group-hover:text-primary">{m.display_name || m.username || "Buna member"}</h3>
+                    {m.username ? <p className="text-xs text-muted">@{m.username}</p> : null}
+                    <p className="text-sm text-muted">{m.professional_role || m.headline}</p>
+                  </div>
+                </div>
+                <p className="mt-4 text-sm leading-6">{m.bio}</p>
+                {(m.city || m.country) ? <p className="mt-3 text-xs text-muted">{[m.city, m.country].filter(Boolean).join(", ")}</p> : null}
+                {m.skills?.length ? <p className="mt-2 text-xs text-muted"><strong>Expertise:</strong> {m.skills.join(", ")}</p> : null}
+                {m.role_seeking?.length ? <p className="mt-1 text-xs text-muted"><strong>Open to:</strong> {m.role_seeking.join(", ")}</p> : null}
               </div>
-              <p className="mt-4 text-sm leading-6">{m.bio}</p>
-              {(m.city || m.country) ? <p className="mt-3 text-xs text-muted">{[m.city, m.country].filter(Boolean).join(", ")}</p> : null}
-              {m.skills?.length ? <p className="mt-2 text-xs text-muted"><strong>Expertise:</strong> {m.skills.join(", ")}</p> : null}
-              {m.role_seeking?.length ? <p className="mt-1 text-xs text-muted"><strong>Open to:</strong> {m.role_seeking.join(", ")}</p> : null}
-              <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
+              <div className="relative z-10 mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
                 {m.contact_email ? <a className="rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white" href={`mailto:${m.contact_email}`}>Email</a> : null}
                 {m.public_website_url ? <a className="rounded-lg border border-line px-3 py-2 text-sm font-semibold" href={m.public_website_url} target="_blank" rel="noreferrer">Website</a> : null}
                 {links.map(([kind, url]) => <a key={kind} className="rounded-lg border border-line px-3 py-2 text-sm font-semibold capitalize" href={url} target="_blank" rel="noreferrer">{kind.replace("_", " ")}</a>)}
