@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { getUser, requireActiveProfile } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 
@@ -32,7 +33,7 @@ async function setCofounderListing(formData: FormData) {
     ? p.social_links as Record<string, string> : {};
   const hasContactLink = Boolean(p.website_url) || Object.values(socialLinks).some((value) => typeof value === "string" && /^https?:\/\//i.test(value));
   if (!p.contact_email || !hasContactLink) {
-    throw new Error("Before listing yourself, add a public contact email and at least one website or social profile link in Edit Profile.");
+    redirect("/dashboard/profile?cofounderContactRequired=1");
   }
 
   const headline = (p.headline || p.professional_role || "Open to meeting a co-founder").slice(0, 120);
