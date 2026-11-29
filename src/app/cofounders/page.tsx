@@ -36,8 +36,10 @@ async function setCofounderListing(formData: FormData) {
     redirect("/dashboard/profile?cofounderContactRequired=1");
   }
 
-  const headline = (p.headline || p.professional_role || "Open to meeting a co-founder").slice(0, 120);
-  const bio = (p.bio || "I am a Buna member interested in meeting people to explore building a company together.").slice(0, 2400);
+  const headlineCandidate = String(p.headline || p.professional_role || "").trim();
+  const headline = (headlineCandidate.length >= 8 ? headlineCandidate : "Open to meeting a co-founder").slice(0, 120);
+  const bioCandidate = String(p.bio || "").trim();
+  const bio = (bioCandidate.length >= 40 ? bioCandidate : "I am a Buna member interested in meeting people to explore building a company together.").slice(0, 2400);
   const { error } = await supabase.from("cofounder_profiles").upsert({
     user_id: profile.id, headline, bio, display_name: p.display_name, username: p.username,
     avatar_url: p.avatar_url, professional_role: p.professional_role, country: p.country, city: p.city,
