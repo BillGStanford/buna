@@ -15,6 +15,8 @@ import { StartupLogo } from "@/components/startups/startup-logo";
 import { getUser } from "@/lib/auth/session";
 import { formatDate } from "@/lib/format";
 import { getPublicProfileNetworkCount, getPublicUser, getUserLaunches, getUserStartups, isBlocking, isFollowing, locationOf } from "@/lib/social/queries";
+import { getUserCommunityThreads } from "@/lib/community/queries";
+import { communityCategoryLabel } from "@/lib/community/constants";
 
 type Props = { params: Promise<{ username: string }> };
 const NAME_RE = /^[a-z0-9][a-z0-9_-]{2,29}$/;
@@ -47,9 +49,10 @@ export default async function UserPage({ params }: Props) {
   const isMe = viewer?.id === u.id;
   const showDetails = u.is_public_profile || isMe;
   const networkVisible = isMe || (u.is_public_profile && u.show_network);
-  const [startups, launches, followers, following, followingTotal, blocked] = await Promise.all([
+  const [startups, launches, communityPosts, followers, following, followingTotal, blocked] = await Promise.all([
     showDetails ? getUserStartups(u.id) : Promise.resolve([]),
     showDetails ? getUserLaunches(u.id) : Promise.resolve([]),
+    showDetails ? getUserCommunityThreads(u.id) : Promise.resolve([]),
     networkVisible ? getPublicProfileNetworkCount(u.id, "followers") : Promise.resolve(0),
     isFollowing(viewer?.id ?? null, "user", u.id),
     networkVisible ? getPublicProfileNetworkCount(u.id, "following") : Promise.resolve(0),
@@ -109,6 +112,26 @@ export default async function UserPage({ params }: Props) {
                 )}
               </CardBody>
             </Card>
+            {communityPosts.length > 0 ? (
+              <Card>
+                <CardHeader><h2 className="font-semibold">Community posts</h2></CardHeader>
+                <CardBody>
+                  <ul className="divide-y divide-line">
+                    {communityPosts.map((post) => (
+                      <li key={post.id} className="py-3 first:pt-0 last:pb-0">
+                        <Link href={"/community/" + post.id} className="font-medium text-ink no-underline hover:underline">{post.title}</Link>
+                        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+                          <span>{communityCategoryLabel(post.category)}</span><span>·</span>
+                          <time dateTime={post.created_at}>{formatDate(post.created_at)}</time><span>·</span>
+                          <span>{post.reply_count} {post.reply_count === 1 ? "reply" : "replies"}</span>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </CardBody>
+              </Card>
+            ) : null}
+
           </div>
           <aside className="space-y-4">
             {startups.length > 0 ? (
