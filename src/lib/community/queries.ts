@@ -5,10 +5,10 @@ import { COMMUNITY_CATEGORIES, type CommunityCategory } from "./constants";
 export type CommunityAuthor = { id: string; username: string; display_name: string; avatar_url: string | null };
 export type CommunityThread = {
   id: string; author_id: string; category: CommunityCategory; title: string; body: string;
-  status: string; created_at: string; reply_count: number; author: CommunityAuthor | null;
+  status: string; is_locked: boolean; created_at: string; reply_count: number; author: CommunityAuthor | null;
 };
 export type CommunityReply = {
-  id: string; thread_id: string; author_id: string; body: string; created_at: string;
+  id: string; thread_id: string; parent_id: string | null; author_id: string; body: string; created_at: string;
   author: CommunityAuthor | null;
 };
 
@@ -20,12 +20,13 @@ async function attachAuthors<T extends { author_id: string }>(rows: T[]) {
   return new Map(((data ?? []) as CommunityAuthor[]).map((profile) => [profile.id, profile]));
 }
 
-export async function listCommunityThreads(category?: string): Promise<CommunityThread[]> {
+export async function listCommunityThreads(category?: string, sort: "latest" | "trending" | "relevant" = "latest", search?: string): Promise<CommunityThread[]> {
   const supabase = await createClient();
   let query = supabase.from("community_threads")
-    .select("id, author_id, category, title, body, status, created_at")
-    .eq("status", "published").order("created_at", { ascending: false }).limit(60);
+    .select("id, author_id, category, title, body, status, is_locked, created_at")
+    .eq("status", "published").order("created_at", { ascending: false }).limit(80);
   if (category && COMMUNITY_CATEGORIES.some((item) => item.value === category)) query = query.eq("category", category);
+  if (search?.trim()) query = query.or(`title.ilike.%${search.trim().replace(/[%_,]/g, " ")}%,body.ilike.%${search.trim().replace(/[%_,]/g, " ")}%`);
   const { data, error } = await query;
   if (error) throw error;
   const rows = (data ?? []) as Omit<CommunityThread, "author" | "reply_count">[];
@@ -36,18 +37,21 @@ export async function listCommunityThreads(category?: string): Promise<Community
   ]);
   const countByThread = new Map<string, number>();
   for (const reply of counts.data ?? []) countByThread.set(reply.thread_id, (countByThread.get(reply.thread_id) ?? 0) + 1);
-  return rows.map((row) => ({ ...row, author: authors.get(row.author_id) ?? null, reply_count: countByThread.get(row.id) ?? 0 }));
+  const threads = rows.map((row) => ({ ...row, author: authors.get(row.author_id) ?? null, reply_count: countByThread.get(row.id) ?? 0 }));
+  if (sort === "trending") threads.sort((a, b) => (b.reply_count * 3 + new Date(b.created_at).getTime() / 86400000) - (a.reply_count * 3 + new Date(a.created_at).getTime() / 86400000));
+  if (sort === "relevant") threads.sort((a, b) => b.reply_count - a.reply_count || b.created_at.localeCompare(a.created_at));
+  return threads;
 }
 
 export async function getCommunityThread(id: string): Promise<{ thread: CommunityThread; replies: CommunityReply[] } | null> {
   const supabase = await createClient();
   const { data: row, error } = await supabase.from("community_threads")
-    .select("id, author_id, category, title, body, status, created_at").eq("id", id).maybeSingle();
+    .select("id, author_id, category, title, body, status, is_locked, created_at").eq("id", id).maybeSingle();
   if (error) throw error;
   if (!row) return null;
   const { data: replyRows, error: replyError } = await supabase.from("community_replies")
-    .select("id, thread_id, author_id, body, created_at").eq("thread_id", id).eq("status", "published")
-    .order("created_at", { ascending: true }).limit(300);
+    .select("id, thread_id, parent_id, author_id, body, created_at").eq("thread_id", id).eq("status", "published")
+    .order("created_at", { ascending: true }).limit(500);
   if (replyError) throw replyError;
   const rows = (replyRows ?? []) as Omit<CommunityReply, "author">[];
   const authors = await attachAuthors([{ author_id: row.author_id }, ...rows]);
