@@ -26,7 +26,7 @@ export async function listCommunityThreads(category?: string, sort: "latest" | "
     .select("id, author_id, category, title, body, status, is_locked, created_at")
     .eq("status", "published").order("created_at", { ascending: false }).limit(80);
   if (category && COMMUNITY_CATEGORIES.some((item) => item.value === category)) query = query.eq("category", category);
-  if (search?.trim()) query = query.or(`title.ilike.%${search.trim().replace(/[%_,]/g, " ")}%,body.ilike.%${search.trim().replace(/[%_,]/g, " ")}%`);
+  if (search?.trim()) query = query.or(`title.ilike.%${search.trim().slice(0, 100).replace(/[%_,().]/g, " ")}%,body.ilike.%${search.trim().replace(/[%_,]/g, " ")}%`);
   const { data, error } = await query;
   if (error) throw error;
   const rows = (data ?? []) as Omit<CommunityThread, "author" | "reply_count">[];
@@ -38,7 +38,7 @@ export async function listCommunityThreads(category?: string, sort: "latest" | "
   const countByThread = new Map<string, number>();
   for (const reply of counts.data ?? []) countByThread.set(reply.thread_id, (countByThread.get(reply.thread_id) ?? 0) + 1);
   const threads = rows.map((row) => ({ ...row, author: authors.get(row.author_id) ?? null, reply_count: countByThread.get(row.id) ?? 0 }));
-  if (sort === "trending") threads.sort((a, b) => (b.reply_count * 3 + new Date(b.created_at).getTime() / 86400000) - (a.reply_count * 3 + new Date(a.created_at).getTime() / 86400000));
+  if (sort === "trending") threads.sort((a, b) => (b.reply_count * 4 - (Date.now() - new Date(b.created_at).getTime()) / 86400000) - (a.reply_count * 4 - (Date.now() - new Date(a.created_at).getTime()) / 86400000));
   if (sort === "relevant") threads.sort((a, b) => b.reply_count - a.reply_count || b.created_at.localeCompare(a.created_at));
   return threads;
 }
