@@ -83,7 +83,7 @@ export default async function UserPage({ params }: Props) {
   if (!u) notFound();
   const isMe = viewer?.id === u.id;
   const showDetails = u.is_public_profile || isMe;
-  const networkVisible = isMe || (u.is_public_profile && u.show_network);
+  const networkVisible = isMe || u.is_public_profile;
   const [startups, launches, communityPosts, followers, following, followingTotal, blocked] = await Promise.all([
     showDetails ? getUserStartups(u.id) : Promise.resolve([]),
     showDetails ? getUserLaunches(u.id) : Promise.resolve([]),
