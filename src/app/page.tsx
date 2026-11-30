@@ -1,7 +1,7 @@
 import Link from "next/link";
 import {
   ArrowRight, ArrowUpRight, BriefcaseBusiness, CalendarClock, Compass, Flame,
-  Globe2, MessageSquare, Rocket, Search, Sparkles, TrendingUp, Users,
+  Globe2, MessageSquare, Rocket, Search, Sparkles, Users,
 } from "lucide-react";
 import { buttonStyles } from "@/components/ui/button";
 import { StartupGrid } from "@/components/startups/startup-card";
@@ -41,7 +41,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const populated = categories.filter((category) => category.startup_count > 0).slice(0, 10);
   const newest = recent.slice(0, 5);
   const spotlight = trending[0] ?? null;
-  const totalListed = categories.reduce((sum, category) => sum + category.startup_count, 0);
 
   return (
     <>
@@ -164,7 +163,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             </section>
           </aside>
 
-          <main className="min-w-0">
+          <div className="min-w-0">
             <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
               <div><div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-primary"><Flame className="h-4 w-4" /> What's moving</div><h3 className="mt-1 text-xl font-bold">Trending launches</h3><p className="mt-1 text-sm text-muted">New products earning attention from the community.</p></div>
               <Link href="/launches" className="text-sm font-bold text-primary hover:underline">View all <ArrowRight className="inline h-4 w-4" /></Link>
@@ -172,7 +171,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             {trending.length ? <LaunchList launches={trending} signedIn={Boolean(user)} /> : (
               <div className="rounded-2xl border border-dashed border-line bg-surface p-7 text-center"><div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-pale text-primary"><Rocket className="h-6 w-6" /></div><h4 className="mt-4 font-bold">The next launch could be yours.</h4><p className="mx-auto mt-1 max-w-sm text-sm text-muted">There are no live launches yet. Be among the first to introduce a product to the Buna community.</p><Link href={user ? "/launches/submit" : "/signup"} className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-primary">Submit a launch <ArrowRight className="h-4 w-4" /></Link></div>
             )}
-          </main>
+          </div>
 
           <aside className="space-y-5">
             <section className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
