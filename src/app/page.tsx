@@ -3,9 +3,9 @@ import {
   ArrowRight, ArrowUpRight, BriefcaseBusiness, CalendarClock, Compass, Flame,
   Globe2, MessageSquare, Rocket, Search, Sparkles, Users,
 } from "lucide-react";
-import { buttonStyles } from "@/components/ui/button";
 import { StartupGrid } from "@/components/startups/startup-card";
 import { StartupLogo } from "@/components/startups/startup-logo";
+import { FeaturedSpotlightCarousel } from "@/components/home/featured-spotlight-carousel";
 import { getUser } from "@/lib/auth/session";
 import { createLogger } from "@/lib/logger";
 import { getHomeData } from "@/lib/startups/queries";
@@ -89,30 +89,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                   <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-primary-deep"><span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-pale"><Flame className="h-4 w-4" /></span> On Buna right now</div>
                   <span className="rounded-full bg-primary-pale px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-primary-deep">Live discovery</span>
                 </div>
-                {spotlight ? (
-                  <>
-                    <div className="mt-7 flex items-start gap-4">
-                      <StartupLogo name={spotlight.name} src={spotlight.logo_url ?? spotlight.startup?.logo_url} size={64} />
-                      <div className="min-w-0 flex-1 pt-1">
-                        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-primary">Trending launch · #1</p>
-                        <h2 className="mt-1 text-xl font-bold leading-tight tracking-tight">{spotlight.name}</h2>
-                        {spotlight.category ? <p className="mt-1 text-xs text-muted">{spotlight.category.name}</p> : null}
-                      </div>
-                    </div>
-                    <p className="mt-5 line-clamp-3 text-sm leading-relaxed text-muted">{spotlight.tagline}</p>
-                    <div className="mt-6 flex items-center justify-between border-t border-line pt-4">
-                      <div><p className="text-2xl font-bold tabular-nums text-primary-deep">{spotlight.vote_count}</p><p className="text-[11px] text-muted">community votes</p></div>
-                      <Link href={"/launches/" + spotlight.slug} className={buttonStyles("primary", "md")}>See the launch <ArrowUpRight className="h-4 w-4" /></Link>
-                    </div>
-                  </>
-                ) : (
-                  <div className="py-9">
-                    <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-pale text-primary"><Rocket className="h-7 w-7" /></div>
-                    <h2 className="mt-5 text-2xl font-bold leading-tight">Your next discovery starts here.</h2>
-                    <p className="mt-2 text-sm leading-relaxed text-muted">New products and founder stories will take the spotlight as they launch on Buna.</p>
-                    <Link href="/startups" className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-primary">Explore the directory <ArrowRight className="h-4 w-4" /></Link>
-                  </div>
-                )}
+                <FeaturedSpotlightCarousel startups={featured} fallbackLaunch={spotlight} />
                 <div className="mt-5 grid grid-cols-2 gap-2">
                   <div className="rounded-xl bg-white p-3"><p className="text-[10px] font-semibold uppercase tracking-wide text-muted">Explore</p><p className="mt-1 text-sm font-bold">Startups & founders</p></div>
                   <div className="rounded-xl bg-white p-3"><p className="text-[10px] font-semibold uppercase tracking-wide text-muted">Participate</p><p className="mt-1 text-sm font-bold">Vote & connect</p></div>
