@@ -28,8 +28,15 @@ function safeExternal(url: string | null): string | null {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { username } = await params;
-  const u = NAME_RE.test(username.toLowerCase()) ? await getPublicUser(username.toLowerCase()) : null;
-  if (!u) return { title: "Member not found", robots: { index: false } };
+  const name = username.toLowerCase();
+  const u = NAME_RE.test(name) ? await getPublicUser(name) : null;
+  if (!u) {
+    const viewer = await getUser();
+    const blocked = viewer ? (await getBlockedMembers()).find((member) => member.username.toLowerCase() === name) : null;
+    return blocked
+      ? { title: blocked.display_name || `@${blocked.username}`, robots: { index: false, follow: false } }
+      : { title: "Member not found", robots: { index: false } };
+  }
   return {
     title: u.display_name || `@${u.username}`,
     description: u.is_public_profile && u.headline ? u.headline : `${u.display_name || u.username} on Buna`,
