@@ -32,6 +32,7 @@ export const dashboardNav: NavItem[] = [
   { label: "My startups", href: "/dashboard/startup", available: true },
   { label: "My launches", href: "/dashboard/launches", available: true },
   { label: "Following", href: "/dashboard/following", available: true },
+  { label: "Blocked users", href: "/dashboard/blocked", available: true },
   { label: "Inquiries", href: "/dashboard/inquiries", available: true },
   { label: "Saved", href: "/dashboard/saved", available: true },
   { label: "Notifications", href: "/dashboard/notifications", available: true },
@@ -40,7 +41,7 @@ export const dashboardNav: NavItem[] = [
 const founderRoles = new Set(["Founder / Co-founder", "Entrepreneur / Aspiring founder"]);
 
 export function dashboardNavFor(role: string, investorApproved = false): NavItem[] {
-  const accountTools = ["/dashboard/activity", "/dashboard/referrals", "/dashboard/profile", "/dashboard/security", "/dashboard/settings", "/dashboard/startup", "/dashboard/launches", "/dashboard/following", "/dashboard/saved", "/dashboard/notifications"];
+  const accountTools = ["/dashboard/activity", "/dashboard/referrals", "/dashboard/profile", "/dashboard/security", "/dashboard/settings", "/dashboard/startup", "/dashboard/launches", "/dashboard/following", "/dashboard/blocked", "/dashboard/saved", "/dashboard/notifications"];
   const founderTools = ["/dashboard/inquiries", "/cofounders", "/dashboard/investor-portal"];
   const investorTools = ["/dashboard/investor-portal", "/startups", "/opportunities", "/dashboard/saved"];
   const allowed = new Set([
