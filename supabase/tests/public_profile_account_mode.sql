@@ -20,6 +20,9 @@ begin
   ) then
     raise exception 'public_profiles exposes an unsupported account type';
   end if;
+  if exists (select 1 from public.public_profiles where account_type is null) then
+    raise exception 'public_profiles must always expose a resolved account mode';
+  end if;
 end
 $$;
 
