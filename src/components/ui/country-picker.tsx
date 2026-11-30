@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ALL_COUNTRIES, AFRICAN_COUNTRY_CODES } from "@/lib/geo";
 import { CountryFlag } from "@/components/ui/country-flag";
 
@@ -15,6 +15,8 @@ type CountryPickerProps = {
 
 export function CountryPicker({ label, name, defaultValue = "", placeholder = "Choose a country", error, hint }: CountryPickerProps) {
   const [value, setValue] = useState(defaultValue.toUpperCase());
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const african = ALL_COUNTRIES.filter((country) => AFRICAN_COUNTRY_CODES.includes(country.code as typeof AFRICAN_COUNTRY_CODES[number]));
   const other = ALL_COUNTRIES.filter((country) => !AFRICAN_COUNTRY_CODES.includes(country.code as typeof AFRICAN_COUNTRY_CODES[number]));
   return (
@@ -25,8 +27,13 @@ export function CountryPicker({ label, name, defaultValue = "", placeholder = "C
         <select id={name} name={name} value={value} onChange={(event) => setValue(event.target.value)}
           className="h-10 min-w-0 flex-1 bg-transparent text-sm text-ink outline-none">
           <option value="">{placeholder}</option>
-          <optgroup label="Africa">{african.map((country) => <option key={country.code} value={country.code}>{country.name}</option>)}</optgroup>
-          <optgroup label="Rest of the world">{other.map((country) => <option key={country.code} value={country.code}>{country.name}</option>)}</optgroup>
+          {!mounted && value ? <option value={value}>{value}</option> : null}
+          {mounted ? (
+            <>
+              <optgroup label="Africa">{african.map((country) => <option key={country.code} value={country.code}>{country.name}</option>)}</optgroup>
+              <optgroup label="Rest of the world">{other.map((country) => <option key={country.code} value={country.code}>{country.name}</option>)}</optgroup>
+            </>
+          ) : null}
         </select>
       </div>
       {hint ? <p className="mt-1 text-xs text-muted">{hint}</p> : null}
