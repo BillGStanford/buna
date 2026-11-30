@@ -102,7 +102,7 @@ export default async function UserPage({ params }: Props) {
       <header className="flex flex-col gap-5 sm:flex-row sm:items-start">
         <Avatar name={u.display_name} src={u.avatar_url} size={96} />
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2"><h1 className="text-3xl font-bold">{u.display_name || `@${u.username}`}</h1>{u.is_founding_supporter ? <Badge tone="green">Founding Supporter</Badge> : null}</div>
+          <div className="flex flex-wrap items-center gap-2"><h1 className="text-3xl font-bold">{u.display_name || `@${u.username}`}</h1>{u.account_type ? <Badge tone={u.account_type === "investor" ? "green" : "neutral"}>{u.account_type === "investor" ? "Investor" : "Founder / Business"}</Badge> : null}{u.is_founding_supporter ? <Badge tone="green">Founding Supporter</Badge> : null}</div>
           <p className="text-muted"><Link href={`/users/${u.username}`} className="no-underline hover:underline">@{u.username}</Link></p>
           {showDetails && u.headline ? <p className="mt-2 max-w-2xl text-lg">{u.headline}</p> : null}
           {showDetails && (u.professional_role || u.founder_status) ? <p className="mt-1 text-sm text-muted">{[u.professional_role, u.founder_status?.replace(/_/g, " ")].filter(Boolean).join(" · ")}</p> : null}
