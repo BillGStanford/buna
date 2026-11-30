@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useActionState } from "react";
+import { useRouter } from "next/navigation";
 import { Ban, ShieldCheck } from "lucide-react";
 import { toggleMemberBlockAction } from "@/app/actions/blocks";
 import { SubmitButton } from "@/components/forms/submit-button";
@@ -12,6 +13,7 @@ export function BlockButton({ targetId, targetName, blocked }: { targetId: strin
   const [state, action] = useActionState(toggleMemberBlockAction, idleState);
   const [isBlocked, setIsBlocked] = React.useState(blocked);
   const { toast } = useToast();
+  const router = useRouter();
   const last = React.useRef<string | undefined>(undefined);
   React.useEffect(() => { setIsBlocked(blocked); }, [blocked]);
   React.useEffect(() => {
@@ -19,12 +21,13 @@ export function BlockButton({ targetId, targetName, blocked }: { targetId: strin
       last.current = state.message;
       setIsBlocked((value) => !value);
       toast(state.message, "success");
+      router.refresh();
     }
     if (state.status === "error" && state.message && state.message !== last.current) {
       last.current = state.message;
       toast(state.message, "error");
     }
-  }, [state, toast]);
+  }, [state, toast, router]);
 
   return (
     <form action={action} className="inline-flex">
