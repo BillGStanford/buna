@@ -14,7 +14,7 @@ import { ReportDialog } from "@/components/startups/report-dialog";
 import { StartupLogo } from "@/components/startups/startup-logo";
 import { getUser } from "@/lib/auth/session";
 import { formatDate } from "@/lib/format";
-import { getPublicProfileNetworkCount, getPublicUser, getUserLaunches, getUserStartups, isBlocking, isFollowing, locationOf } from "@/lib/social/queries";
+import { getBlockedMembers, getPublicProfileNetworkCount, getPublicUser, getUserLaunches, getUserStartups, isBlocking, isFollowing, locationOf } from "@/lib/social/queries";
 import { getUserCommunityThreads } from "@/lib/community/queries";
 import { communityCategoryLabel } from "@/lib/community/constants";
 
@@ -28,8 +28,15 @@ function safeExternal(url: string | null): string | null {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { username } = await params;
-  const u = NAME_RE.test(username.toLowerCase()) ? await getPublicUser(username.toLowerCase()) : null;
-  if (!u) return { title: "Member not found", robots: { index: false } };
+  const name = username.toLowerCase();
+  const u = NAME_RE.test(name) ? await getPublicUser(name) : null;
+  if (!u) {
+    const viewer = await getUser();
+    const blocked = viewer ? (await getBlockedMembers()).find((member) => member.username.toLowerCase() === name) : null;
+    return blocked
+      ? { title: blocked.display_name || `@${blocked.username}`, robots: { index: false, follow: false } }
+      : { title: "Member not found", robots: { index: false } };
+  }
   return {
     title: u.display_name || `@${u.username}`,
     description: u.is_public_profile && u.headline ? u.headline : `${u.display_name || u.username} on Buna`,
@@ -43,9 +50,37 @@ export default async function UserPage({ params }: Props) {
   const { username } = await params;
   const name = username.toLowerCase();
   if (!NAME_RE.test(name)) notFound();
-  const u = await getPublicUser(name);
-  if (!u) notFound();
   const viewer = await getUser();
+  const u = await getPublicUser(name);
+  // A member who blocked this profile owner is intentionally omitted from public_profiles.
+  // Resolve only the viewer's own blocked list so the blocker can still manage the block here.
+  const blockedMember = !u && viewer
+    ? (await getBlockedMembers()).find((member) => member.username.toLowerCase() === name) ?? null
+    : null;
+  if (!u && !blockedMember) notFound();
+  if (blockedMember) {
+    return (
+      <div className="container-page space-y-6 py-8">
+        <header className="flex items-center gap-4">
+          <Avatar name={blockedMember.display_name} src={blockedMember.avatar_url} size={80} />
+          <div className="min-w-0">
+            <h1 className="text-2xl font-bold">{blockedMember.display_name || `@${blockedMember.username}`}</h1>
+            <p className="text-sm text-muted">@{blockedMember.username}</p>
+          </div>
+        </header>
+        <Card>
+          <CardBody className="flex flex-col items-start gap-3">
+            <div>
+              <h2 className="font-semibold">You have blocked this person.</h2>
+              <p className="mt-1 text-sm text-muted">Their profile and content are hidden while the block is active. Unblocking restores access, but you’ll need to follow them again if you want to.</p>
+            </div>
+            <BlockButton targetId={blockedMember.id} targetName={blockedMember.display_name || blockedMember.username} blocked />
+          </CardBody>
+        </Card>
+      </div>
+    );
+  }
+  if (!u) notFound();
   const isMe = viewer?.id === u.id;
   const showDetails = u.is_public_profile || isMe;
   const networkVisible = isMe || (u.is_public_profile && u.show_network);

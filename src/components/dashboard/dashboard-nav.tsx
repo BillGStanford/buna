@@ -8,7 +8,7 @@ import type { NavItem } from "@/config/site";
 const groups: { label: string; hrefs: string[] }[] = [
   { label: "Workspace", hrefs: ["/dashboard", "/dashboard/startup", "/dashboard/launches", "/dashboard/inquiries"] },
   { label: "Discover", hrefs: ["/cofounders", "/dashboard/investor-portal"] },
-  { label: "Your Buna", hrefs: ["/dashboard/activity", "/dashboard/referrals", "/dashboard/following", "/dashboard/saved", "/dashboard/notifications"] },
+  { label: "Your Buna", hrefs: ["/dashboard/activity", "/dashboard/referrals", "/dashboard/following", "/dashboard/blocked", "/dashboard/saved", "/dashboard/notifications"] },
   { label: "Account", hrefs: ["/dashboard/profile", "/dashboard/security", "/dashboard/settings"] },
 ];
 
