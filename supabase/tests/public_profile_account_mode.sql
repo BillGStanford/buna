@@ -24,6 +24,6 @@ begin
     raise exception 'public_profiles must always expose a resolved account mode';
   end if;
 end
-$;
+$$;
 
 rollback;
