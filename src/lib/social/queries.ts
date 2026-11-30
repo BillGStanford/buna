@@ -52,7 +52,11 @@ export async function getPublicUser(username: string): Promise<PublicUser | null
     supabase.rpc("get_public_profile_social_links", { p_user: data.id }),
     data.is_public_profile ? supabase.rpc("member_is_founding_supporter", { p_user: data.id }) : Promise.resolve({ data: false }),
   ]);
-  return { ...(data as Omit<PublicUser, "social_links" | "is_founding_supporter">), social_links: (links && typeof links === "object" && !Array.isArray(links) ? links : {}) as Record<string, string>, is_founding_supporter: Boolean(foundingSupporter) };
+  const storedAccountType = (data as { account_type?: PublicUser["account_type"] }).account_type;
+  const accountType: PublicUser["account_type"] = storedAccountType === "investor" || (!storedAccountType && String(data.professional_role ?? "").trim().toLowerCase() === "investor")
+    ? "investor"
+    : "founder_business";
+  return { ...(data as Omit<PublicUser, "social_links" | "is_founding_supporter">), account_type: accountType, social_links: (links && typeof links === "object" && !Array.isArray(links) ? links : {}) as Record<string, string>, is_founding_supporter: Boolean(foundingSupporter) };
 }
 
 export const locationOf = (u: Pick<PublicUser, "city" | "country">) => [u.city, countryName(u.country)].filter(Boolean).join(", ");
