@@ -197,6 +197,13 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         </div>
       </section>
 
+      {popular.length ? (
+        <section className="container-page pt-12" aria-labelledby="popular-heading">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">Community momentum</p><h2 id="popular-heading" className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Getting noticed.</h2><p className="mt-2 text-sm text-muted">Startups earning attention through their launches and community support.</p></div><Link href="/startups" className="inline-flex items-center gap-2 text-sm font-bold text-primary hover:underline">Browse all startups <ArrowRight className="h-4 w-4" /></Link></div>
+          <StartupGrid startups={popular} />
+        </section>
+      ) : null}
+
       <section className="container-page py-12 sm:py-16" aria-label="More ways to take part">
         <div className="mb-7"><p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">Beyond discovery</p><h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Find your place in the ecosystem.</h2><p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">Buna is more than a directory. It is a place to build relationships, exchange knowledge and find your next move.</p></div>
         <div className="grid gap-4 md:grid-cols-3">
