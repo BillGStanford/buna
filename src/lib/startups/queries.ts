@@ -97,7 +97,7 @@ export async function getHomeData(): Promise<{ featured: StartupCardData[]; rece
   const [featured, recent, counts] = await Promise.all([
     supabase.from("startups").select(CARD_COLUMNS).eq("status", "published").eq("is_featured", true)
       .order("updated_at", { ascending: false, nullsFirst: false })
-      .order("published_at", { ascending: false, nullsFirst: false }).limit(3),
+      .order("published_at", { ascending: false, nullsFirst: false }).limit(1000),
     supabase.from("startups").select(CARD_COLUMNS).eq("status", "published")
       .order("published_at", { ascending: false, nullsFirst: false }).order("id").limit(6),
     supabase.rpc("published_category_counts"),
