@@ -201,7 +201,7 @@ expect_has  "sitemap lists static and directory pages" "/opportunities/real-gran
 SM2=$(curl -s "$B/sitemap.xml"); echo "$SM2" | grep -q "demo-seed-grant\|demo-capital-partners\|draft-opportunity\|hidden-fund" && bad "sitemap leaks demo or non-public pages" || ok "sitemap excludes demo, draft and unpublished pages"
 echo "$SM2" | grep -q "/privacy" && echo "$SM2" | grep -q "/founders/olivia" && ok "sitemap includes legal pages and opted-in founders" || bad "sitemap legal/founders"
 echo "== generated images and assets =="
-for u in /api/marketing/startups/owner-works-co?format=card&lang=en&theme=green /api/marketing/launches/owner-launch?format=card&lang=en&theme=green /apple-icon.png /favicon.ico /icons/icon-512.png /icons/maskable-512.png /logo.svg /illustrations/hero.svg; do
+for u in "/api/marketing/startups/owner-works-co?format=card&lang=en&theme=green" "/api/marketing/launches/owner-launch?format=card&lang=en&theme=green" /apple-icon.png /favicon.ico /icons/icon-512.png /icons/maskable-512.png /logo.svg /illustrations/hero.svg; do
   T=$(curl -s -o /tmp/asset.bin -w "%{http_code} %{content_type} %{size_download}" "$B$u"); CODE=${T%% *}; SIZE=${T##* }
   [ "$CODE" = "200" ] && [ "$SIZE" -gt 400 ] && ok "$u ($T)" || bad "$u ($T)"
 done
