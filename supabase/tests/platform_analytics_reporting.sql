@@ -26,8 +26,8 @@ begin
 
   select event_count,unique_visitors into page_total,page_unique
     from public.platform_analytics_daily_paths where day=d and path='/about';
-  if page_total<>2 then raise exception 'expected 2 /about views, got %',page_total; end if;
-  if page_unique<>1 then raise exception 'expected 1 unique /about visitor, got %',page_unique; end if;
+  if coalesce(page_total,0)<>2 then raise exception 'expected 2 /about views, got %',page_total; end if;
+  if coalesce(page_unique,0)<>1 then raise exception 'expected 1 unique /about visitor, got %',page_unique; end if;
   if not exists(select 1 from public.platform_analytics_daily_paths where day=d and path='/startups' and event_count=1 and unique_visitors=1) then
     raise exception 'expected one /startups view and visitor';
   end if;
