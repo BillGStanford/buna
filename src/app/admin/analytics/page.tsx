@@ -62,7 +62,7 @@ export default async function PlatformAnalyticsPage({
   const params = await searchParams;
   const range = params?.range === "7" || params?.range === "90" ? Number(params.range) : 30;
   const now = new Date();
-  const since = new Date(now.getTime() - range * DAY);
+  const since = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - (range - 1)));
   const sinceDate = since.toISOString().slice(0, 10);
   const db = createAdminClient();
 
@@ -119,7 +119,7 @@ export default async function PlatformAnalyticsPage({
     if (row.event_type === "page_view") byDay.set(row.day, (byDay.get(row.day) ?? 0) + Number(row.event_count));
   }
   const trend = Array.from({ length: range }, (_, index) => {
-    const date = new Date(Date.UTC(since.getUTCFullYear(), since.getUTCMonth(), since.getUTCDate() + index + 1));
+    const date = new Date(Date.UTC(since.getUTCFullYear(), since.getUTCMonth(), since.getUTCDate() + index));
     const key = date.toISOString().slice(0, 10);
     return { day: key, views: byDay.get(key) ?? 0 };
   });
