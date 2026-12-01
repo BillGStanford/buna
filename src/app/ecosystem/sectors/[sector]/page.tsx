@@ -60,6 +60,7 @@ export default async function SectorStartupsPage({ params }: Props) {
         <p className="text-muted">Explore companies building products and services in {data.category.name} across African markets. Listings reflect information currently published on Buna.</p>
         <p className="text-sm text-muted">{data.total.toLocaleString()} public {data.total === 1 ? "startup" : "startups"} listed</p>
       </header>
+      <h2 className="text-xl font-semibold">Companies building in {data.category.name}</h2>
       {data.items.length ? <StartupGrid startups={data.items} /> : <EmptyState illustration="startups" title={`No ${data.category.name} startups listed yet`}>Browse the <Link href="/startups" className="font-medium underline">full startup directory</Link> or return to the <Link href="/ecosystem" className="font-medium underline">ecosystem overview</Link>.</EmptyState>}
       <Card><CardBody className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-muted">Explore other sectors and markets.</p><Link href="/ecosystem" className="text-sm font-semibold underline">View ecosystem overview</Link></CardBody></Card>
     </div>
