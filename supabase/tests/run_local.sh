@@ -28,6 +28,7 @@ psql -v ON_ERROR_STOP=1 -q -d $DB -f supabase/tests/rls_phase10_company_intellig
 psql -v ON_ERROR_STOP=1 -q -d $DB -f supabase/tests/rls_phase11_launch_self_voting.sql
 psql -v ON_ERROR_STOP=1 -q -d $DB -f supabase/tests/published_launch_discussions.sql
 psql -v ON_ERROR_STOP=1 -q -d $DB -f supabase/tests/rls_phase12_cofounder_discovery.sql
+psql -v ON_ERROR_STOP=1 -q -d $DB -f supabase/tests/cofounder_directory.sql
 psql -v ON_ERROR_STOP=1 -q -d $DB -f supabase/tests/startup_management.sql
 psql -v ON_ERROR_STOP=1 -q -d $DB -f supabase/tests/startup_management_permissions.sql
 psql -v ON_ERROR_STOP=1 -q -d $DB -f supabase/tests/startup_publication_logo.sql

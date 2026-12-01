@@ -71,3 +71,5 @@
 - **Fairness:** feeds use bounded page sizes, stable tie-break ordering, and do not use lifetime launch votes as a proxy for company popularity. Editorial Featured status remains a separate curated feed.
 
 - **Community nested-reply RLS:** parent-reply validation is delegated to a narrowly scoped SECURITY DEFINER predicate to avoid recursive evaluation of the community_replies INSERT policy. The helper only returns whether a published parent belongs to the same thread; it exposes no row contents.
+
+- **Co-Founder Discovery access:** the directory is member-only. A visitor must be signed in and have an active, opted-in, approved listing to browse other members. Anonymous visitors and nonmembers see a sign-up/opt-in prompt; owners can still read and manage their own off-state listing.

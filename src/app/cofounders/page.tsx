@@ -60,13 +60,16 @@ type DirectoryMember = {
 export default async function CoFoundersPage() {
   const user = await getUser();
   const supabase = await createClient();
-  const [{ data: own }, { data: members }] = await Promise.all([
-    user ? supabase.from("cofounder_profiles").select("opted_in").eq("user_id", user.id).maybeSingle() : Promise.resolve({ data: null }),
-    supabase.from("cofounder_profiles")
-      .select("user_id,display_name,username,avatar_url,headline,bio,professional_role,country,city,contact_email,public_website_url,public_social_links,skills,role_seeking")
-      .eq("opted_in", true).eq("approval_status", "approved").eq("is_paused", false)
-      .order("updated_at", { ascending: false }).limit(100),
-  ]);
+  const { data: own } = user
+    ? await supabase.from("cofounder_profiles").select("opted_in,approval_status,is_paused").eq("user_id", user.id).maybeSingle()
+    : { data: null };
+  const canBrowse = Boolean(user && own?.opted_in && own.approval_status === "approved" && !own.is_paused);
+  const { data: members } = canBrowse
+    ? await supabase.from("cofounder_profiles")
+        .select("user_id,display_name,username,avatar_url,headline,bio,professional_role,country,city,contact_email,public_website_url,public_social_links,skills,role_seeking")
+        .eq("opted_in", true).eq("approval_status", "approved").eq("is_paused", false)
+        .order("updated_at", { ascending: false }).limit(100)
+    : { data: [] };
 
   return <div className="container-page space-y-8 py-10">
     <section className="rounded-2xl border border-line bg-primary-pale px-6 py-10 sm:px-10">
@@ -87,43 +90,41 @@ export default async function CoFoundersPage() {
       <p className="mt-3 text-xs text-muted">To turn listing on, your profile needs a public contact email and at least one website or social profile link. These fields remain optional when your listing is off.</p>
     </section> : <section className="rounded-xl border border-line p-5"><p className="text-sm text-muted">You can browse listed profiles below. <Link className="font-semibold text-primary underline" href="/signup">Create an account</Link> to add your own listing.</p></section>}
 
-    <section>
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div><h2 className="text-2xl font-bold">People open to co-founding</h2><p className="mt-1 text-sm text-muted">Members who have chosen to make their contact details public.</p></div>
-        <p className="text-sm text-muted">{members?.length ?? 0} listed</p>
-      </div>
-      {!members?.length ? <div className="mt-5 rounded-xl border border-dashed border-line p-10 text-center"><h3 className="font-semibold">No listings yet</h3><p className="mt-2 text-sm text-muted">Be one of the first people to make yourself discoverable.</p></div> :
-        <div className="mt-5 grid gap-4 md:grid-cols-2">
-          {(members as DirectoryMember[]).map((m) => {
-            const links = Object.entries(m.public_social_links || {}).filter(([, url]) => typeof url === "string" && /^https?:\/\//i.test(url));
-            return <article key={m.user_id} className="group relative rounded-xl border border-line p-5 transition hover:border-primary/50 hover:shadow-sm">
-              {m.username ? <Link
-                href={`/users/${m.username}`}
-                aria-label={`View ${m.display_name || m.username}'s public profile`}
-                className="absolute inset-0 z-0 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-              /> : null}
-              <div className="pointer-events-none relative z-10">
-                <div className="flex items-center gap-3">
-                  {m.avatar_url ? <img src={m.avatar_url} alt="" className="h-12 w-12 rounded-full object-cover" /> : <div className="h-12 w-12 rounded-full bg-primary-pale" />}
-                  <div className="min-w-0">
-                    <h3 className="font-semibold group-hover:text-primary">{m.display_name || m.username || "Buna member"}</h3>
-                    {m.username ? <p className="text-xs text-muted">@{m.username}</p> : null}
-                    <p className="text-sm text-muted">{m.professional_role || m.headline}</p>
-                  </div>
+    {canBrowse ? (
+      <section>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div><h2 className="text-2xl font-bold">People open to co-founding</h2><p className="mt-1 text-sm text-muted">Participating members who have chosen to make their contact details public.</p></div>
+          <p className="text-sm text-muted">{members?.length ?? 0} listed</p>
+        </div>
+        {!members?.length ? <div className="mt-5 rounded-xl border border-dashed border-line p-10 text-center"><h3 className="font-semibold">No listings yet</h3><p className="mt-2 text-sm text-muted">Be one of the first people to make yourself discoverable.</p></div> :
+          <div className="mt-5 grid gap-4 md:grid-cols-2">
+            {(members as DirectoryMember[]).map((m) => {
+              const links = Object.entries(m.public_social_links || {}).filter(([, url]) => typeof url === "string" && /^https?:\/\//i.test(url));
+              return <article key={m.user_id} className="group relative rounded-xl border border-line p-5 transition hover:border-primary/40">
+                <div className="flex items-start gap-3">
+                  {m.avatar_url ? <img src={m.avatar_url} alt="" className="h-12 w-12 rounded-full object-cover" /> : <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary-pale font-bold text-primary">{(m.display_name || m.username || "B").slice(0,1).toUpperCase()}</div>}
+                  <div className="min-w-0"><h3 className="font-semibold">{m.display_name || m.username || "Buna member"}</h3>{m.username ? <p className="text-xs text-muted">@{m.username}</p> : null}<p className="mt-1 text-sm text-muted">{m.headline}</p></div>
                 </div>
-                <p className="mt-4 text-sm leading-6">{m.bio}</p>
-                {(m.city || m.country) ? <p className="mt-3 text-xs text-muted">{[m.city, m.country].filter(Boolean).join(", ")}</p> : null}
-                {m.skills?.length ? <p className="mt-2 text-xs text-muted"><strong>Expertise:</strong> {m.skills.join(", ")}</p> : null}
-                {m.role_seeking?.length ? <p className="mt-1 text-xs text-muted"><strong>Open to:</strong> {m.role_seeking.join(", ")}</p> : null}
-              </div>
-              <div className="relative z-10 mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
-                {m.contact_email ? <a className="rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white" href={`mailto:${m.contact_email}`}>Email</a> : null}
-                {m.public_website_url ? <a className="rounded-lg border border-line px-3 py-2 text-sm font-semibold" href={m.public_website_url} target="_blank" rel="noreferrer">Website</a> : null}
-                {links.map(([kind, url]) => <a key={kind} className="rounded-lg border border-line px-3 py-2 text-sm font-semibold capitalize" href={url} target="_blank" rel="noreferrer">{kind.replace("_", " ")}</a>)}
-              </div>
-            </article>;
-          })}
-        </div>}
-    </section>
+                <p className="mt-3 line-clamp-4 whitespace-pre-line text-sm text-muted">{m.bio}</p>
+                {m.professional_role || m.country || m.city ? <p className="mt-3 text-xs text-muted">{[m.professional_role,m.city,m.country].filter(Boolean).join(" · ")}</p> : null}
+                {m.skills?.length ? <div className="mt-3 flex flex-wrap gap-1.5">{m.skills.slice(0,6).map((skill) => <span key={skill} className="rounded-full bg-primary-pale px-2 py-1 text-xs text-primary">{skill}</span>)}</div> : null}
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {m.contact_email ? <a className="rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-white no-underline" href={"mailto:" + m.contact_email}>Email</a> : null}
+                  {m.public_website_url ? <a className="rounded-lg border border-line px-3 py-2 text-xs font-semibold no-underline" href={m.public_website_url} target="_blank" rel="noopener noreferrer">Website</a> : null}
+                  {links.map(([kind,url]) => <a key={kind} className="rounded-lg border border-line px-3 py-2 text-xs font-semibold no-underline" href={url} target="_blank" rel="noopener noreferrer">{kind}</a>)}
+                </div>
+              </article>;
+            })}
+          </div>}
+      </section>
+    ) : (
+      <section className="rounded-xl border border-dashed border-line p-8 text-center">
+        <h2 className="text-xl font-semibold">Member-only co-founder discovery</h2>
+        <p className="mx-auto mt-2 max-w-xl text-sm text-muted">
+          {user ? "Turn on your own listing above to unlock the directory. Only active, opted-in members can browse participating profiles." : "Create an account, opt into the directory, and meet other members who are open to building together."}
+        </p>
+        {!user ? <Link href="/signup" className="mt-4 inline-flex rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white no-underline">Create an account</Link> : null}
+      </section>
+    )}
   </div>;
 }
