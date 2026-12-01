@@ -27,7 +27,6 @@ export type StartupCardData = {
   activity_at?: string | null;
   trend_score?: number;
   rising_score?: number;
-  match_reason?: string;
 };
 
 export type CategoryOption = { id: string; slug: string; name: string };
@@ -296,4 +295,20 @@ export async function getManagedChildren(startupId: string) {
     links: (links.data ?? []) as { id: string; kind: string; url: string; label: string | null }[],
     media: (media.data ?? []) as { id: string; url: string; alt_text: string | null; storage_path: string }[],
   };
+}
+
+
+export async function getSitemapDiscoveryLandings(): Promise<{ countries: string[]; sectors: string[] }> {
+  if (!isSupabaseConfigured()) return { countries: [], sectors: [] };
+  const supabase = await createClient();
+  const [countriesResult, sectorsResult] = await Promise.all([
+    supabase.rpc("published_ecosystem_country_breakdown"),
+    supabase.rpc("published_category_counts"),
+  ]);
+  if (countriesResult.error) throw countriesResult.error;
+  if (sectorsResult.error) throw sectorsResult.error;
+  const countries = [...new Set(((countriesResult.data ?? []) as { country: string }[]).map((row) => row.country).filter(Boolean))];
+  const sectors = [...new Set(((sectorsResult.data ?? []) as { slug: string; startup_count: number | string }[])
+    .filter((row) => Number(row.startup_count) > 0).map((row) => row.slug).filter(Boolean))];
+  return { countries, sectors };
 }

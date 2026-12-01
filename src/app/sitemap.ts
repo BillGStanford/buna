@@ -5,6 +5,7 @@ import { getSitemapStartups } from "@/lib/startups/queries";
 import { getSitemapLaunches } from "@/lib/launches/queries";
 import { getSitemapOpportunities } from "@/lib/opportunities/queries";
 import { getSitemapFounders, getSitemapInvestors } from "@/lib/people/queries";
+import { getSitemapDiscoveryLandings } from "@/lib/startups/queries";
 
 // Always generated per request: it reflects the database, which a build-time snapshot would freeze.
 export const dynamic = "force-dynamic";
@@ -12,7 +13,7 @@ export const dynamic = "force-dynamic";
 /** Public, indexable routes only: published, non-demo startups and launches. Drafts and unpublished profiles never appear. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const site = getSiteUrl();
-  const [startups, launches, opportunities, founders, investors] = await Promise.all([getSitemapStartups(), getSitemapLaunches(), getSitemapOpportunities(), getSitemapFounders(), getSitemapInvestors()]);
+  const [startups, launches, opportunities, founders, investors, landings] = await Promise.all([getSitemapStartups(), getSitemapLaunches(), getSitemapOpportunities(), getSitemapFounders(), getSitemapInvestors(), getSitemapDiscoveryLandings()]);
   return [
     { url: `${site}/`, changeFrequency: "daily", priority: 1 },
     { url: `${site}/startups`, changeFrequency: "daily", priority: 0.9 },
@@ -21,6 +22,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${site}/founders`, changeFrequency: "daily", priority: 0.7 },
     { url: `${site}/investors`, changeFrequency: "weekly", priority: 0.7 },
     ...["about", "help", "contact", "privacy", "terms", "guidelines"].map((p) => ({ url: `${site}/${p}`, changeFrequency: "monthly" as const, priority: 0.4 })),
+    ...landings.countries.map((country) => ({ url: `${site}/ecosystem/countries/${country.toLowerCase()}`, changeFrequency: "weekly" as const, priority: 0.6 })),
+    ...landings.sectors.map((sector) => ({ url: `${site}/ecosystem/sectors/${sector}`, changeFrequency: "weekly" as const, priority: 0.6 })),
     ...startups.map((s) => ({
       url: `${site}/startups/${s.slug}`,
       lastModified: new Date(s.updated_at),
