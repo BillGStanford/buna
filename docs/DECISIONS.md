@@ -66,7 +66,7 @@
 
 
 ## Public discovery phases 1–3
-- **Ranking is signal-based, not pay-to-rank.** Trending combines recent first-party startup events, public company updates, recent profile views and public follower counts. Rising compares the latest seven-day activity window with the preceding seven-day window. Most Followed uses the public follower-count aggregate. No private investor saves, private profile edits, or confidential analytics are used.
+- **Ranking is signal-based, not pay-to-rank.** Trending combines recent first-party startup events deduplicated by visitor and event type, public company updates, unique profile visitors and public follower counts. Rising compares the latest seven-day activity window with the preceding seven-day window. Most Followed uses the public follower-count aggregate. Repeated page loads from the same visitor do not multiply the engagement score. No private investor saves, private profile edits, or confidential analytics are used.
 - **Public activity timeline:** company announcements, public changelog entries, public milestones and published launches are combined on the startup profile. Private updates and internal profile-change audit logs are excluded.
 - **Fairness:** feeds use bounded page sizes, stable tie-break ordering, and do not use lifetime launch votes as a proxy for company popularity. Editorial Featured status remains a separate curated feed.
 

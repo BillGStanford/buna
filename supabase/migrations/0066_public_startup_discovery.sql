@@ -52,9 +52,9 @@ as $$
   ),
   engagement as (
     select e.startup_id,
-      count(*) filter (where e.event_type = 'page_view' and e.occurred_at >= now() - interval '7 days')::bigint as views_7d,
-      count(*) filter (where e.occurred_at >= now() - interval '7 days')::bigint as events_7d,
-      count(*) filter (where e.occurred_at >= now() - interval '14 days' and e.occurred_at < now() - interval '7 days')::bigint as events_previous_7d
+      count(distinct e.visitor_id) filter (where e.event_type = 'page_view' and e.occurred_at >= now() - interval '7 days')::bigint as views_7d,
+      count(distinct (e.visitor_id, e.event_type)) filter (where e.occurred_at >= now() - interval '7 days')::bigint as events_7d,
+      count(distinct (e.visitor_id, e.event_type)) filter (where e.occurred_at >= now() - interval '14 days' and e.occurred_at < now() - interval '7 days')::bigint as events_previous_7d
       from public.startup_analytics_events e
      where e.occurred_at >= now() - interval '14 days' group by e.startup_id
   ),
@@ -103,7 +103,7 @@ as $$
        and (p.verification_state is null or s.verification_status::text = p.verification_state)
        and (p.query_text is null or s.name ilike '%' || p.query_text || '%'
             or s.search @@ websearch_to_tsquery('english', p.query_text))
-       and (p.feed <> 'fundraising' or s.fundraising_status = 'raising')
+       and (p.feed <> 'fundraising' or s.fundraising_status in ('raising', 'open_to_conversations'))
   )
   select x.id, x.slug, x.name, x.tagline, x.logo_url, x.country, x.city, x.stage,
     x.verification_status, x.is_featured, x.is_demo, x.published_at, x.updated_at,

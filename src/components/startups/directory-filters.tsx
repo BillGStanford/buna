@@ -12,7 +12,6 @@ export function DirectoryFilters({ params, categories }: { params: DirectoryPara
   return (
     <form action="/startups" method="get" role="search" aria-label="Search startups" className="space-y-4 rounded-lg border border-line bg-primary-pale p-4">
       <input type="hidden" name="feed" value={params.feed} />
-      {params.sort !== "newest" ? <input type="hidden" name="sort" value={params.sort} /> : null}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
         <div className="flex-1">
           <TextField label="Search" name="q" type="search" placeholder="Name or what they build" defaultValue={params.q} maxLength={80} />
@@ -29,6 +28,10 @@ export function DirectoryFilters({ params, categories }: { params: DirectoryPara
         <SelectField label="Stage" name="stage" defaultValue={params.stage}>
           <option value="">Any stage</option>
           {STAGES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+        </SelectField>
+        <SelectField label="Order" name="sort" defaultValue={params.sort === "name" ? "name" : "newest"}>
+          <option value="newest">Feed ranking</option>
+          <option value="name">Name (A–Z)</option>
         </SelectField>
         <SelectField label="Fundraising" name="fundraisingStatus" defaultValue={params.fundraisingStatus}>
           <option value="">Any fundraising status</option><option value="raising">Currently raising</option>
