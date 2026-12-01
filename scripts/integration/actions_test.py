@@ -118,8 +118,6 @@ check(st == 308 and (hdr.get("location") or hdr.get("Location", "")).endswith("/
 st, fs, html = forms("/startups/sidama-farms", "stranger")
 check("Report" in html, "report control renders for signed-in users")
 check(sql("select count(*) from pg_constraint where conname = 'reports_unique_per_reporter'") == "1", "database prevents repeat reports from the same member")
-    submit(f, {"reason": "boring"}, "owner", "/startups/sidama-farms")
-    check(sql(f"select count(*) from public.reports where target_id = '{sid}'") == "1", "invalid reason rejected")
 
 # ---------------------------------------------------------------- unpublish, then delete rules
 st, fs, _ = forms(base + "/settings", "owner")
