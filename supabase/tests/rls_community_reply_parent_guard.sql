@@ -15,7 +15,7 @@ begin
      or position('p.status = ''published''' in v_definition) = 0 then
     raise exception 'Parent reply predicate must securely check only published replies';
   end if;
-  select qual into v_policy from pg_policies
+  select with_check into v_policy from pg_policies
    where schemaname = 'public' and tablename = 'community_replies' and policyname = 'community_replies_member_insert';
   if v_policy is null or position('community_parent_reply_exists' in v_policy) = 0 then
     raise exception 'Reply insert policy does not use the non-recursive parent predicate';
