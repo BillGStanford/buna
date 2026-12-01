@@ -18,17 +18,17 @@ begin
   end if;
 
   insert into public.platform_analytics_events(event_type,visitor_id,session_id,path,source,country_code,device_type)
-  values('page_view',v,gen_random_uuid(),'/about','direct','ET','mobile');
+  values('page_view',v,gen_random_uuid(),'/phase8-reporting-about','direct','ET','mobile');
   insert into public.platform_analytics_events(event_type,visitor_id,session_id,path,source,country_code,device_type)
-  values('page_view',v,gen_random_uuid(),'/about','direct','ET','mobile');
+  values('page_view',v,gen_random_uuid(),'/phase8-reporting-about','direct','ET','mobile');
   insert into public.platform_analytics_events(event_type,visitor_id,session_id,path,source,country_code,device_type)
-  values('page_view',v,gen_random_uuid(),'/startups','direct','ET','mobile');
+  values('page_view',v,gen_random_uuid(),'/phase8-reporting-startups','direct','ET','mobile');
 
   select event_count,unique_visitors into page_total,page_unique
-    from public.platform_analytics_daily_paths where day=d and path='/about';
+    from public.platform_analytics_daily_paths where day=d and path='/phase8-reporting-about';
   if coalesce(page_total,0)<>2 then raise exception 'expected 2 /about views, got %',page_total; end if;
   if coalesce(page_unique,0)<>1 then raise exception 'expected 1 unique /about visitor, got %',page_unique; end if;
-  if not exists(select 1 from public.platform_analytics_daily_paths where day=d and path='/startups' and event_count=1 and unique_visitors=1) then
+  if not exists(select 1 from public.platform_analytics_daily_paths where day=d and path='/phase8-reporting-startups' and event_count=1 and unique_visitors=1) then
     raise exception 'expected one /startups view and visitor';
   end if;
 end $$;
