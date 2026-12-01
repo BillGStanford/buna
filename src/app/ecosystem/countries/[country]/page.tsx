@@ -57,7 +57,7 @@ export default async function CountryStartupsPage({ params }: Props) {
       <header className="max-w-3xl space-y-3">
         <p className="text-sm font-semibold uppercase tracking-wide text-primary"><Link href="/ecosystem">Buna Ecosystem</Link> / Countries</p>
         <h1 className="text-3xl font-bold sm:text-4xl">Startups in {data.name}</h1>
-        <p className="text-muted">Explore companies founded or operating in {data.name}. This page reflects public records listed on Buna, not a complete census of the country's startup ecosystem.</p>
+        <p className="text-muted">Explore companies founded or operating in {data.name}. This page reflects public records listed on Buna, not a complete census of the country&apos;s startup ecosystem.</p>
         <p className="text-sm text-muted">{data.total.toLocaleString()} public {data.total === 1 ? "startup" : "startups"} listed</p>
       </header>
       {data.items.length ? <StartupGrid startups={data.items} /> : <EmptyState illustration="startups" title={`No startups listed in ${data.name} yet`}>Check back as founders add their companies, or <Link href="/startups" className="font-medium underline">browse all African startups</Link>.</EmptyState>}
