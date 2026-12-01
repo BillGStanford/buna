@@ -12,8 +12,8 @@ begin perform set_config('request.jwt.claim.sub', coalesce(p_uid, ''), false); e
 -- ===== D builds a startup =====
 set role authenticated;
 select pg_temp.act_as('00000000-0000-0000-0000-0000000000d1') \gset
-insert into public.startups (name, slug, created_by, tagline, description, country, category_id)
-values ('Delta Co', 'delta-co', '00000000-0000-0000-0000-0000000000d1', 'Delta things', 'About delta', 'ET',
+insert into public.startups (name, slug, created_by, tagline, description, logo_url, country, category_id)
+values ('Delta Co', 'delta-co', '00000000-0000-0000-0000-0000000000d1', 'Delta things', 'About delta', 'https://example.test/delta-logo.png', 'ET',
         (select id from public.categories where slug = 'fintech'));
 insert into public.startups (name, slug, created_by, tagline, description, country, category_id)
 values ('Draft Co', 'draft-co', '00000000-0000-0000-0000-0000000000d1', 'Draft things', 'About draft', 'KE',
