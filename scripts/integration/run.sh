@@ -239,6 +239,8 @@ expect_code "support and appeals requires sign-in" 307 "$B/support"
 expect_code "support and appeals page loads for a member" 200 "$B/support" -H "Cookie: $OWNER_COOKIE"
 expect_code "operations dashboard loads for an administrator" 200 "$B/admin/operations" -H "Cookie: $ADMIN_COOKIE"
 expect_code "moderator cannot access administrator operations" 307 "$B/admin/operations" -H "Cookie: $MOD_COOKIE"
+expect_code "platform analytics loads for an administrator" 200 "$B/admin/analytics" -H "Cookie: $ADMIN_COOKIE"
+expect_code "moderator cannot access platform analytics" 307 "$B/admin/analytics" -H "Cookie: $MOD_COOKIE"
 LOC=$(curl -s -o /dev/null -w "%{redirect_url}" "$B/admin" -H "Cookie: $STRANGER_COOKIE"); [[ "$LOC" == */forbidden ]] && ok "/admin sends non-staff to /forbidden" || bad "/admin redirect ($LOC)"
 
 echo "== server actions (forms submitted like a browser without JavaScript) =="

@@ -112,7 +112,7 @@ Startup Audience Intelligence remains startup-scoped. Buna-wide acquisition and 
 | `launch_published` | A moderation action returned a published state |
 | `launch_vote` | A new vote insert succeeded |
 
-The platform dashboard uses database-maintained daily aggregates for event totals and a distinct visitor table for the trailing 30-day unique visitor count. Conversion events inherit the visitor's first-touch source when the first-party identifier is available. Visitors who have not accepted browser storage, have opted out, or are blocked by their browser are not represented.
+The platform dashboard uses database-maintained daily aggregates for event totals, path-level page-view totals, source, campaign, country and device breakdowns, and a distinct visitor table for the selected 7-, 30- or 90-day reporting window. Daily page-view trends and the most-viewed public paths are available to administrators. Conversion events inherit the visitor's first-touch source when the first-party identifier is available. Visitors who have not accepted browser storage, have opted out, or are blocked by their browser are not represented.
 
 ### Platform privacy and access
 
@@ -127,4 +127,4 @@ The platform tracker runs only for anonymous visitors, excludes private/authenti
 5. Confirm moderators cannot access `/admin/analytics`, while administrators can.
 6. Confirm the daily cron reports `platformAnalyticsEventsPruned`.
 
-Platform analytics are prospective: no historical visitor activity can be reconstructed.
+Platform analytics are prospective: no historical visitor activity can be reconstructed. Path-level aggregates are added by migration 0070; older aggregate history remains available for totals and acquisition breakdowns, while page-path reporting begins when that migration is applied.

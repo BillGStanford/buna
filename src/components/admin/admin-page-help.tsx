@@ -90,9 +90,9 @@ const help: Record<string, { title: string; purpose: string; workflow: string; c
   },
   "/admin/analytics": {
     title: "How to use Analytics",
-    purpose: "This is the platform performance view. It helps you understand traffic, signups, onboarding and launch activity over time.",
-    workflow: "Check the date window and event totals → compare related steps such as visitors, signups and onboarding → use changes in the numbers to decide what needs investigation.",
-    caution: "Analytics show patterns, not the reason behind them. Do not treat correlation as proof that a particular change caused a result.",
+    purpose: "This is the platform performance view. It reports public traffic, top pages, first-touch sources, campaign attribution, country and device mix, signup activation and launch activity.",
+    workflow: "Choose a 7-, 30- or 90-day window → compare daily traffic and top pages → inspect acquisition and audience breakdowns → review signup, verification and onboarding event ratios → investigate meaningful changes.",
+    caution: "Unique visitors are pseudonymous browser IDs, not verified people. Event ratios are not person-level conversion cohorts, and analytics show patterns rather than proving why a change happened.",
   },
   "/admin/verification": {
     title: "How to use Verification",

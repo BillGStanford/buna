@@ -13,6 +13,7 @@ done
 psql -v ON_ERROR_STOP=1 -q -d $DB -f supabase/tests/notification_preferences.sql
 psql -v ON_ERROR_STOP=1 -q -d $DB -f supabase/tests/onboarding_progression.sql
 psql -v ON_ERROR_STOP=1 -q -d $DB -f supabase/tests/platform_analytics.sql
+psql -v ON_ERROR_STOP=1 -q -d $DB -f supabase/tests/platform_analytics_reporting.sql
 psql -v ON_ERROR_STOP=1 -q -d $DB -f supabase/tests/rls_phase1.sql
 psql -v ON_ERROR_STOP=1 -q -d $DB -f supabase/tests/rls_phase2.sql
 psql -v ON_ERROR_STOP=1 -q -d $DB -f supabase/tests/rls_phase3.sql
