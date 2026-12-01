@@ -3,6 +3,7 @@ import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { getUser } from "@/lib/auth/session";
 import { isSupabaseConfigured } from "@/lib/env";
+import { isKnownCountry } from "@/lib/geo";
 import { DIRECTORY_PAGE_SIZE } from "./constants";
 import type { DirectoryParams } from "./params";
 import type { MemberRole } from "@/lib/permissions";
@@ -309,7 +310,7 @@ export async function getSitemapDiscoveryLandings(): Promise<{ countries: string
   ]);
   if (countriesResult.error) throw countriesResult.error;
   if (sectorsResult.error) throw sectorsResult.error;
-  const countries = [...new Set(((countriesResult.data ?? []) as { country: string }[]).map((row) => row.country).filter(Boolean))];
+  const countries = [...new Set(((countriesResult.data ?? []) as { country: string }[]).map((row) => row.country).filter((country) => Boolean(country) && isKnownCountry(country)))];
   const sectors = [...new Set(((sectorsResult.data ?? []) as { slug: string; startup_count: number | string }[])
     .filter((row) => Number(row.startup_count) > 0).map((row) => row.slug).filter(Boolean))];
   return { countries, sectors };
