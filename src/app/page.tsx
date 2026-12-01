@@ -46,56 +46,61 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     <>
       {notice === "account_deleted" ? <div className="container-page pt-5"><Alert tone="success">Your account has been deleted. Thanks for being part of Buna.</Alert></div> : null}
 
-      <section className="relative isolate overflow-hidden bg-primary-deep text-white">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-32 -top-40 h-[34rem] w-[34rem] rounded-full bg-primary-secondary/30 blur-3xl" />
-        <div aria-hidden="true" className="pointer-events-none absolute -bottom-64 left-[28%] h-[34rem] w-[34rem] rounded-full bg-primary/60 blur-3xl" />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.10]" style={{ backgroundImage: "linear-gradient(rgba(255,255,255,.22) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.22) 1px, transparent 1px)", backgroundSize: "64px 64px" }} />
+      <section className="relative isolate overflow-hidden bg-[#071F19] text-white">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-36 -top-44 h-[42rem] w-[42rem] rounded-full bg-emerald-400/20 blur-[110px]" />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-72 left-[12%] h-[38rem] w-[38rem] rounded-full bg-primary/35 blur-[100px]" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.08]" style={{ backgroundImage: "linear-gradient(rgba(255,255,255,.24) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.24) 1px, transparent 1px)", backgroundSize: "72px 72px" }} />
+        <div aria-hidden="true" className="pointer-events-none absolute right-[7%] top-1/2 hidden h-[32rem] w-[32rem] -translate-y-1/2 rounded-full border border-emerald-100/10 lg:block" />
         <div className="container-page relative py-16 sm:py-20 lg:py-24">
           <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1.12fr)_minmax(21rem,.88fr)] lg:gap-16">
             <div className="max-w-3xl">
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold tracking-wide text-white/90 backdrop-blur">
+              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200/25 bg-emerald-100/[0.08] px-3.5 py-2 text-[11px] font-bold tracking-[0.12em] text-emerald-100 backdrop-blur">
                 <Globe2 className="h-3.5 w-3.5" aria-hidden="true" />
                 ETHIOPIA ROOTED. AFRICA CONNECTED.
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
+                <span className="ml-1 h-1.5 w-1.5 rounded-full bg-emerald-300 shadow-[0_0_12px_rgba(110,231,183,.9)]" />
               </div>
-              <h1 className="mt-7 max-w-4xl text-[2.8rem] font-bold leading-[1.02] tracking-[-0.055em] text-white sm:text-6xl lg:text-[4.65rem]">
-                The next chapter of African innovation starts <span className="text-emerald-200">here.</span>
+              <h1 className="mt-7 max-w-4xl text-[3.15rem] font-extrabold leading-[0.98] tracking-[-0.065em] text-white sm:text-6xl lg:text-[5rem]">
+                Where <span className="bg-gradient-to-r from-emerald-200 via-lime-100 to-white bg-clip-text text-transparent">Billionaires</span> Are Made.
               </h1>
-              <p className="mt-6 max-w-2xl text-base leading-relaxed text-white/75 sm:text-lg">
-                Discover the startups shaping the continent. Meet the people building them. Find the ideas, collaborators and opportunities moving the ecosystem forward.
+              <p className="mt-7 max-w-2xl text-base leading-relaxed text-white/75 sm:text-lg">
+                The next great company can come from anywhere. Discover ambitious African startups, meet the founders building them, and find the people and opportunities that help big ideas grow.
               </p>
-              <form action="/startups" method="get" role="search" aria-label="Search Buna" className="mt-8 flex max-w-2xl flex-col gap-2 rounded-2xl border border-white/15 bg-white/10 p-2 shadow-2xl shadow-black/10 backdrop-blur sm:flex-row">
+              <form action="/startups" method="get" role="search" aria-label="Search Buna" className="mt-8 flex max-w-2xl flex-col gap-2 rounded-2xl border border-white/15 bg-white/[0.09] p-2 shadow-2xl shadow-black/20 backdrop-blur-xl sm:flex-row">
                 <label htmlFor="home-q" className="sr-only">Search startups, founders and products</label>
                 <div className="relative min-w-0 flex-1">
-                  <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-white/55" aria-hidden="true" />
-                  <input id="home-q" name="q" type="search" maxLength={80} placeholder="Search startups, products, founders..." className="h-12 w-full rounded-xl border-0 bg-transparent pl-12 pr-4 text-sm text-white outline-none placeholder:text-white/55 focus:ring-2 focus:ring-emerald-200/60" />
+                  <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-white/50" aria-hidden="true" />
+                  <input id="home-q" name="q" type="search" maxLength={80} placeholder="Find a startup, product or founder..." className="h-12 w-full rounded-xl border-0 bg-transparent pl-12 pr-4 text-sm text-white outline-none placeholder:text-white/50 focus:ring-2 focus:ring-emerald-200/60" />
                 </div>
-                <button type="submit" className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-white px-6 text-sm font-bold text-primary-deep transition hover:bg-emerald-50">Explore Buna <ArrowRight className="h-4 w-4" /></button>
+                <button type="submit" className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-emerald-200 px-6 text-sm font-extrabold text-[#08251C] shadow-lg shadow-emerald-950/20 transition hover:bg-white">Explore Buna <ArrowRight className="h-4 w-4" /></button>
               </form>
               <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
-                <Link href="/startups" className="text-sm font-semibold text-white/85 underline decoration-white/30 underline-offset-4 hover:text-white">Explore startups</Link>
-                <Link href="/founders" className="text-sm font-semibold text-white/85 underline decoration-white/30 underline-offset-4 hover:text-white">Meet founders</Link>
-                <Link href="/launches" className="text-sm font-semibold text-white/85 underline decoration-white/30 underline-offset-4 hover:text-white">Discover launches</Link>
-                <span className="hidden h-4 w-px bg-white/25 sm:block" />
-                <Link href={user ? "/dashboard/startup/new" : "/signup?next=%2Fdashboard%2Fstartup%2Fnew"} className="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-200 hover:text-white">Submit your startup <ArrowUpRight className="h-4 w-4" /></Link>
+                <Link href="/startups" className="text-sm font-semibold text-white/80 underline decoration-white/25 underline-offset-4 transition hover:text-emerald-100">Explore startups</Link>
+                <Link href="/founders" className="text-sm font-semibold text-white/80 underline decoration-white/25 underline-offset-4 transition hover:text-emerald-100">Meet founders</Link>
+                <Link href="/launches" className="text-sm font-semibold text-white/80 underline decoration-white/25 underline-offset-4 transition hover:text-emerald-100">Discover launches</Link>
+                <span className="hidden h-4 w-px bg-white/20 sm:block" />
+                <Link href={user ? "/dashboard/startup/new" : "/signup?next=%2Fdashboard%2Fstartup%2Fnew"} className="inline-flex items-center gap-1.5 text-sm font-extrabold text-emerald-200 transition hover:text-white">Build something great <ArrowUpRight className="h-4 w-4" /></Link>
               </div>
-              <p className="mt-7 text-xs text-white/55">Browse freely. Join when you’re ready to publish, vote, follow or take part.</p>
+              <div className="mt-8 flex items-center gap-3 text-xs text-white/55">
+                <span className="flex -space-x-1.5" aria-hidden="true"><span className="h-2.5 w-2.5 rounded-full border border-[#071F19] bg-emerald-200" /><span className="h-2.5 w-2.5 rounded-full border border-[#071F19] bg-lime-300" /><span className="h-2.5 w-2.5 rounded-full border border-[#071F19] bg-teal-300" /></span>
+                <span>For founders, investors and everyone building what comes next.</span>
+              </div>
             </div>
 
             <div className="relative mx-auto w-full max-w-md lg:ml-auto">
-              <div aria-hidden="true" className="absolute -inset-5 rotate-[-5deg] rounded-[2rem] border border-white/10 bg-white/[0.04]" />
-              <div className="relative overflow-hidden rounded-[1.65rem] border border-white/15 bg-[#F7FBF8] p-5 text-ink shadow-2xl shadow-black/20 sm:p-6">
+              <div aria-hidden="true" className="absolute -inset-5 rotate-[4deg] rounded-[2rem] border border-emerald-100/15 bg-emerald-100/[0.035]" />
+              <div aria-hidden="true" className="absolute -inset-2 -rotate-[3deg] rounded-[1.8rem] border border-white/10" />
+              <div className="relative overflow-hidden rounded-[1.65rem] border border-white/70 bg-[#F7FBF8] p-5 text-ink shadow-[0_30px_90px_rgba(0,0,0,.35)] sm:p-6">
                 <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-primary-deep"><span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-pale"><Flame className="h-4 w-4" /></span> On Buna right now</div>
-                  <span className="rounded-full bg-primary-pale px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-primary-deep">Live discovery</span>
+                  <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.14em] text-primary-deep"><span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-pale"><Flame className="h-4 w-4" /></span> On Buna right now</div>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-emerald-900"><span className="h-1.5 w-1.5 rounded-full bg-emerald-600" /> Live discovery</span>
                 </div>
                 <FeaturedSpotlightCarousel startups={featured} fallbackLaunch={spotlight} />
                 <div className="mt-5 grid grid-cols-2 gap-2">
-                  <div className="rounded-xl bg-white p-3"><p className="text-[10px] font-semibold uppercase tracking-wide text-muted">Explore</p><p className="mt-1 text-sm font-bold">Startups & founders</p></div>
-                  <div className="rounded-xl bg-white p-3"><p className="text-[10px] font-semibold uppercase tracking-wide text-muted">Participate</p><p className="mt-1 text-sm font-bold">Vote & connect</p></div>
+                  <div className="rounded-xl border border-[#E5EEE8] bg-white p-3"><p className="text-[10px] font-bold uppercase tracking-wide text-muted">Discover</p><p className="mt-1 text-sm font-extrabold">New possibilities</p></div>
+                  <div className="rounded-xl border border-[#E5EEE8] bg-white p-3"><p className="text-[10px] font-bold uppercase tracking-wide text-muted">Get involved</p><p className="mt-1 text-sm font-extrabold">Vote & connect</p></div>
                 </div>
               </div>
-              <div className="relative mt-4 flex items-center justify-center gap-2 text-xs text-white/55"><span className="h-px flex-1 bg-white/20" /><span>Built for the people building Africa</span><span className="h-px flex-1 bg-white/20" /></div>
+              <div className="relative mt-5 flex items-center justify-center gap-2 text-xs font-medium tracking-wide text-emerald-100/55"><span className="h-px flex-1 bg-white/15" /><span>Big ambition. Shared opportunity.</span><span className="h-px flex-1 bg-white/15" /></div>
             </div>
           </div>
         </div>
