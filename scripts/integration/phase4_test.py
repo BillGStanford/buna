@@ -31,7 +31,7 @@ check(sql(f"select count(*) from public.saved_opportunities where user_id = '{VO
 print("  -- inquiries")
 st, fs, html = forms("/startups/owner-works-co", None)
 inq = next((f for f in fs if field(f, "startupId") == STARTUP and any(n == "subject" for n, _, _ in f["fields"])), None)
-check(inq is not None and "Contact this startup" in html, "contact form renders for visitors")
+check(inq is not None and "Contact team" in html, "contact form renders for visitors")
 base = {"name": "Sam Sender", "email": "Sam@Example.com", "category": "customer", "subject": "Pricing question", "message": "Hello, could you tell me about pricing for small shops?"}
 submit(inq, {**base, "website": "http://spam.example"}, None, "/startups/owner-works-co")
 check(sql("select count(*) from public.inquiries where subject = 'Pricing question'") == "0", "honeypot submissions are discarded")

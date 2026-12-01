@@ -43,7 +43,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
     </header>
 
     <div className="mt-6 grid items-start gap-6 lg:grid-cols-[10.5rem_minmax(0,1fr)_15rem] xl:grid-cols-[11.5rem_minmax(0,1fr)_16rem]">
-      <aside className="space-y-5 lg:sticky lg:top-24">
+      <aside aria-label="Community navigation" className="space-y-5 lg:sticky lg:top-24">
         <Link href="#start-discussion" className={buttonStyles("primary", "md", "w-full")}>Create discussion</Link>
         <section className="border-b border-line pb-4">
           <h2 className="text-xs font-bold uppercase tracking-wide text-muted">Categories</h2>
@@ -66,7 +66,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
         <p className="text-xs leading-relaxed text-muted">Bring real questions, share what you have learned, and leave room for people to disagree respectfully.</p>
       </aside>
 
-      <main className="min-w-0">
+      <section aria-label="Discussion feed" className="min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-lg font-semibold">{category ? communityCategoryLabel(category) : "All conversations"}</h2>
           <nav className="flex items-center gap-4 text-sm" aria-label="Sort discussions">
@@ -98,9 +98,9 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
             </div>
           </article>) : <div className="rounded-xl border border-dashed border-line p-8 text-center"><h3 className="font-semibold">No discussions found</h3><p className="mt-1 text-sm text-muted">Try another search or start the first conversation in this category.</p></div>}
         </div>
-      </main>
+      </section>
 
-      <aside className="space-y-5">
+      <aside aria-label="Trending discussions and community guidance" className="space-y-5">
         <section className="rounded-xl border border-line bg-surface p-4">
           <h2 className="text-sm font-bold"># trending discussions</h2>
           <div className="mt-3 space-y-4">

@@ -5,10 +5,10 @@ insert into auth.users (id, email, email_confirmed_at) values
 update public.profiles set display_name = 'Olivia Owner', username = 'olivia', is_public_profile = true where id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 
 -- a real (non-demo) published startup owned by Olivia, with children and a public team member
-insert into public.startups (id, name, slug, created_by, tagline, description, country, city, category_id, stage, founded_year, website_url, status, published_at, tags)
+insert into public.startups (id, name, slug, created_by, tagline, description, country, city, category_id, stage, founded_year, website_url, logo_url, status, published_at, tags)
 values ('11111111-1111-4111-8111-111111111111', 'Owner Works', 'owner-works', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
   'We make owner things', E'First paragraph about owner works.\n\nSecond paragraph.', 'ET', 'Addis Ababa',
-  (select id from public.categories where slug = 'fintech'), 'mvp', 2024, 'https://owner.example', 'published', now(), array['payments']);
+  (select id from public.categories where slug = 'fintech'), 'mvp', 2024, 'https://owner.example', 'https://example.com/owner-works-logo.png', 'published', now(), array['payments']);
 update public.startup_members set public_title = 'Founder' where startup_id = '11111111-1111-4111-8111-111111111111';
 insert into public.startup_products (startup_id, name, description, url) values
   ('11111111-1111-4111-8111-111111111111', 'Owner App', 'The app', 'https://owner.example/app');
@@ -109,8 +109,8 @@ insert into public.comments (launch_id, author_id, body) values ('a0000000-0000-
 
 -- ====================== Phase 5 fixtures ======================
 -- a startup waiting for review (owner: Stan), a pending verification request for Owner Works, reports on a comment and a user
-insert into public.startups (id, name, slug, created_by, tagline, description, country, category_id, status) values
-  ('66666666-6666-4666-8666-666666666661', 'Pending Co', 'pending-co', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'Waiting for review', 'A startup in the queue', 'KE', (select id from public.categories where slug = 'edtech'), 'pending_review');
+insert into public.startups (id, name, slug, created_by, tagline, description, country, category_id, logo_url, status) values
+  ('66666666-6666-4666-8666-666666666661', 'Pending Co', 'pending-co', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'Waiting for review', 'A startup in the queue', 'KE', (select id from public.categories where slug = 'edtech'), 'https://example.com/pending-co-logo.png', 'pending_review');
 insert into public.verification_requests (startup_id, requested_by, notes, evidence_paths) values
   ('11111111-1111-4111-8111-111111111111', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'Registered in Ethiopia, registry number 12345; website shows our names.', '{}');
 insert into public.reports (reporter_id, target_type, target_id, reason, details)
