@@ -197,6 +197,8 @@ expect_code "country ecosystem landing page loads" 200 "$B/ecosystem/countries/e
 expect_has "country landing page has a unique title" "Startups in Ethiopia" "$B/ecosystem/countries/et"
 expect_code "sector ecosystem landing page loads" 200 "$B/ecosystem/sectors/fintech"
 expect_has "sector landing page has a unique title" "Fintech Startups in Africa" "$B/ecosystem/sectors/fintech"
+expect_has "sitemap includes country landing pages" "/ecosystem/countries/et" "$B/sitemap.xml"
+expect_has "sitemap includes sector landing pages" "/ecosystem/sectors/fintech" "$B/sitemap.xml"
 expect_has  "sitemap lists static and directory pages" "/opportunities/real-grant" "$B/sitemap.xml"
 SM2=$(curl -s "$B/sitemap.xml"); echo "$SM2" | grep -q "demo-seed-grant\|demo-capital-partners\|draft-opportunity\|hidden-fund" && bad "sitemap leaks demo or non-public pages" || ok "sitemap excludes demo, draft and unpublished pages"
 echo "$SM2" | grep -q "/privacy" && echo "$SM2" | grep -q "/founders/olivia" && ok "sitemap includes legal pages and opted-in founders" || bad "sitemap legal/founders"
