@@ -64,8 +64,8 @@ expect_code "community board renders" 200 "$B/community"
 expect_has "community board shows the seeded founder question" "How do I register a company in Ethiopia?" "$B/community"
 expect_has "community category filter works" "How do I register a company in Ethiopia?" "$B/community?category=legal-registration"
 expect_has "community thread detail shows its answer" "Start by checking the current registration requirements" "$B/community/$COMMUNITY_THREAD"
-expect_has  "home shows recently added startup section" "Recently added startups" "$B/"
-expect_has  "home shows category discovery" "Browse categories" "$B/"
+expect_has  "home shows recently added startup section" "Just added" "$B/"
+expect_has  "home shows category discovery" "Browse by sector" "$B/"
 PUB=$(psql -tA -d $DB -c "select count(*) from public.startups where status = 'published'")
 expect_has  "directory total count matches the database ($PUB)" ">${PUB}<" "$B/startups"
 expect_lacks "directory hides draft"       "Secret Draft Labs" "$B/startups?q=secret"
@@ -113,6 +113,7 @@ echo "$SM" | grep -q "owner-works-co" && ok "sitemap lists real published startu
 echo "$SM" | grep -q "demo-ledgerly" && bad "sitemap leaks demo startup" || ok "sitemap excludes demo startups"
 echo "$SM" | grep -q "secret-draft\|gone-dark" && bad "sitemap leaks non-public startup" || ok "sitemap excludes draft and unpublished"
 expect_code "dashboard redirects anonymous users" 307 "$B/dashboard/startup"
+expect_code "personalized feed redirects anonymous users" 307 "$B/dashboard/for-you"
 
 echo "== launches (anonymous) =="
 expect_has  "launch feed lists demo launches" "Ledgerly Mobile (Demo)" "$B/launches?sort=latest"
@@ -191,24 +192,29 @@ expect_has  "guidelines explain moderation and appeals" "Appeals" "$B/guidelines
 expect_has  "help explains that votes are final" "Votes are final" "$B/help"
 expect_has  "signup requires accepting the terms" "I agree to the" "$B/signup"
 expect_has  "about page has no invented statistics" "Honest numbers" "$B/about"
-expect_has  "startup page has the contact form" "Contact this startup" "$B/startups/owner-works-co"
+expect_has  "startup page has the contact form" "Contact team" "$B/startups/owner-works-co"
+expect_code "country ecosystem landing page loads" 200 "$B/ecosystem/countries/et"
+expect_has "country landing page has a unique title" "Startups in Ethiopia" "$B/ecosystem/countries/et"
+expect_code "sector ecosystem landing page loads" 200 "$B/ecosystem/sectors/fintech"
+expect_has "sector landing page has a unique title" "Fintech Startups in Africa" "$B/ecosystem/sectors/fintech"
 expect_has  "sitemap lists static and directory pages" "/opportunities/real-grant" "$B/sitemap.xml"
 SM2=$(curl -s "$B/sitemap.xml"); echo "$SM2" | grep -q "demo-seed-grant\|demo-capital-partners\|draft-opportunity\|hidden-fund" && bad "sitemap leaks demo or non-public pages" || ok "sitemap excludes demo, draft and unpublished pages"
 echo "$SM2" | grep -q "/privacy" && echo "$SM2" | grep -q "/founders/olivia" && ok "sitemap includes legal pages and opted-in founders" || bad "sitemap legal/founders"
 echo "== generated images and assets =="
-for u in /opengraph-image /startups/owner-works-co/opengraph-image /launches/owner-launch/opengraph-image /opportunities/real-grant/opengraph-image /apple-icon.png /favicon.ico /icons/icon-512.png /icons/maskable-512.png /logo.svg /illustrations/hero.svg; do
+for u in /api/marketing/startups/owner-works-co?format=card&lang=en&theme=green /api/marketing/launches/owner-launch?format=card&lang=en&theme=green /apple-icon.png /favicon.ico /icons/icon-512.png /icons/maskable-512.png /logo.svg /illustrations/hero.svg; do
   T=$(curl -s -o /tmp/asset.bin -w "%{http_code} %{content_type} %{size_download}" "$B$u"); CODE=${T%% *}; SIZE=${T##* }
   [ "$CODE" = "200" ] && [ "$SIZE" -gt 400 ] && ok "$u ($T)" || bad "$u ($T)"
 done
 file /tmp/asset.bin >/dev/null 2>&1
-curl -s -o /tmp/og.bin "$B/opengraph-image"; head -c 8 /tmp/og.bin | od -An -c | grep -q "P   N   G" && ok "social image is a real PNG" || bad "social image is not a PNG"
+curl -s -o /tmp/og.bin "$B/api/marketing/startups/owner-works-co?format=card&lang=en&theme=green"; head -c 8 /tmp/og.bin | od -An -c | grep -q "P   N   G" && ok "social image is a real PNG" || bad "social image is not a PNG"
 expect_has  "manifest names the app and icons" "maskable" "$B/manifest.webmanifest"
 expect_has  "startup page advertises a large social card" "twitter:card\" content=\"summary_large_image" "$B/startups/owner-works-co"
-expect_has  "startup page links its generated social image" "opengraph-image" "$B/startups/owner-works-co"
-expect_code "unknown startup's social image falls back (not an error)" 200 "$B/startups/nope-nope/opengraph-image"
+expect_has  "startup page links its generated social image" "api/marketing/startups/owner-works-co" "$B/startups/owner-works-co"
+expect_code "unknown startup social image is not found" 404 "$B/api/marketing/startups/nope-nope?format=card&lang=en&theme=green"
 
 echo "== signed-in owner =="
 expect_code "dashboard" 200 "$B/dashboard" -H "Cookie: $OWNER_COOKIE"
+expect_code "personalized feed loads for members" 200 "$B/dashboard/for-you" -H "Cookie: $OWNER_COOKIE"
 expect_has  "my startups lists draft and published" "Secret Draft Labs" "$B/dashboard/startup" -H "Cookie: $OWNER_COOKIE"
 expect_has  "my startups lists published startup" "Owner Works" "$B/dashboard/startup" -H "Cookie: $OWNER_COOKIE"
 expect_lacks "my startups excludes others' startups" "Stranger Co" "$B/dashboard/startup" -H "Cookie: $OWNER_COOKIE"
