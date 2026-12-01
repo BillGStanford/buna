@@ -14,5 +14,11 @@ begin
   if has_function_privilege('anon', v_oid, 'EXECUTE') then
     raise exception 'anonymous users must not execute personalized recommendations';
   end if;
+  if to_regprocedure('public.get_personalized_founders(integer)') is null then
+    raise exception 'personalized founder recommendation function is missing';
+  end if;
+  if has_function_privilege('anon', 'public.get_personalized_founders(integer)', 'EXECUTE') then
+    raise exception 'anonymous users must not execute personalized founder recommendations';
+  end if;
 end $$;
 rollback;

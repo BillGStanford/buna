@@ -68,3 +68,60 @@ $$;
 
 revoke all on function public.get_personalized_startups(integer) from public, anon;
 grant execute on function public.get_personalized_startups(integer) to authenticated;
+
+
+create or replace function public.get_personalized_founders(p_limit integer default 12)
+returns table (
+  id uuid,
+  username text,
+  display_name text,
+  avatar_url text,
+  headline text,
+  professional_role text,
+  country text,
+  expertise text[],
+  interests text[],
+  open_to text[],
+  match_reasons text[]
+)
+language sql
+stable
+security invoker
+set search_path = ''
+as $$
+  with viewer as (
+    select p.id, p.country, coalesce(p.interests, '{}'::text[]) as interests,
+           coalesce(p.expertise, '{}'::text[]) as expertise
+      from public.profiles p
+     where p.id = auth.uid() and not p.is_suspended
+  ), candidates as (
+    select pp.id, pp.username, pp.display_name, pp.avatar_url, pp.headline,
+           pp.professional_role, pp.country, pp.expertise, pp.interests, pp.open_to,
+           (
+             case when coalesce(pp.interests, '{}'::text[]) && v.interests then 5 else 0 end
+             + case when coalesce(pp.expertise, '{}'::text[]) && v.expertise then 4 else 0 end
+             + case when pp.country = v.country and v.country is not null then 1 else 0 end
+           ) as match_score,
+           array_remove(array[
+             case when coalesce(pp.interests, '{}'::text[]) && v.interests then 'Shares your interests' end,
+             case when coalesce(pp.expertise, '{}'::text[]) && v.expertise then 'Related expertise' end,
+             case when pp.country = v.country and v.country is not null then 'In your country' end
+           ], null) as match_reasons
+      from viewer v
+      join public.public_profiles pp on pp.id <> v.id
+     where pp.is_public_profile and pp.is_discoverable_founder
+       and cardinality(coalesce(pp.open_to, '{}'::text[])) > 0
+       and not exists (
+         select 1 from public.follows f
+          where f.follower_id = v.id and f.target_type = 'user' and f.target_id = pp.id
+       )
+  )
+  select c.id, c.username, c.display_name, c.avatar_url, c.headline,
+         c.professional_role, c.country, c.expertise, c.interests, c.open_to, c.match_reasons
+    from candidates c
+   order by c.match_score desc, c.display_name, c.id
+   limit least(greatest(coalesce(p_limit, 12), 1), 24);
+$$;
+
+revoke all on function public.get_personalized_founders(integer) from public, anon;
+grant execute on function public.get_personalized_founders(integer) to authenticated;
