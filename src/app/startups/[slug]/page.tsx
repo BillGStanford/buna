@@ -29,6 +29,8 @@ import { SaveStartupForInvestorButton } from "@/components/investors/save-startu
 import { requestStartupDocumentsAction } from "@/app/dashboard/investor/actions";
 import { createClient } from "@/lib/supabase/server";
 import { StartupAnalyticsTracker } from "@/components/startups/startup-analytics-tracker";
+import { MarketingKit } from "@/components/marketing/marketing-kit";
+import { marketingImagePath } from "@/lib/marketing/constants";
 import { submitStartupCorrectionAction } from "./actions";
 
 type Props = { params: Promise<{ slug: string }>; searchParams?: Promise<Record<string, string | string[] | undefined>> };
@@ -51,8 +53,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: s.tagline ? `${s.name} — ${s.tagline}` : s.name,
       description,
       url: `/startups/${s.slug}`,
+      ...(indexable ? { images: [{ url: marketingImagePath("startups", s.slug), width: 1200, height: 630, alt: `${s.name} on Buna` }] } : {}),
     },
-    twitter: { card: "summary_large_image", title: s.name, description },
+    twitter: { card: "summary_large_image", title: s.name, description, ...(indexable ? { images: [{ url: marketingImagePath("startups", s.slug), alt: `${s.name} on Buna` }] } : {}) },
   };
 }
 
@@ -130,6 +133,7 @@ export default async function StartupProfilePage({ params, searchParams }: Props
     url: site ?? pageUrl,
     description: s.tagline ?? undefined,
     logo: s.logo_url ?? undefined,
+    image: `${getSiteUrl()}${marketingImagePath("startups", s.slug)}`,
     foundingDate: s.founded_year ? String(s.founded_year) : undefined,
     address: s.country ? { "@type": "PostalAddress", addressCountry: s.country, addressLocality: s.city ?? undefined } : undefined,
     sameAs: s.links.map((l) => safeExternal(l.url)).filter(Boolean),
@@ -178,6 +182,7 @@ export default async function StartupProfilePage({ params, searchParams }: Props
             {investorPortal?.investor && !isPreview ? <SaveStartupForInvestorButton startupId={s.id} saved={investorHasSaved} /> : null}
             {investorPortal?.investor && !isPreview ? <form action={requestStartupDocumentsAction} className="inline-flex items-center gap-2"><input type="hidden" name="startupId" value={s.id}/><input name="message" aria-label="Message to startup team" placeholder="Message (optional)" className="w-36 rounded-md border border-line bg-canvas px-2 py-2 text-xs"/><button type="submit" className={buttonStyles("secondary","sm")}>Request data room</button></form> : null}
             <ShareButton url={pageUrl} title={s.name} />
+            {!isPreview && !s.is_demo ? <MarketingKit kind="startups" slug={s.slug} name={s.name} tagline={s.tagline} site={getSiteUrl()} /> : null}
             {!isPreview ? <Link href="#contact" className={buttonStyles("secondary","sm")}>Contact team</Link> : null}
             {!isPreview && !s.is_demo ? (
               user ? (

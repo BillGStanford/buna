@@ -23,6 +23,8 @@ import { LAUNCH_STATUS_LABELS } from "@/lib/launches/constants";
 import { countVisible } from "@/lib/launches/comments";
 import { getComments, getLaunchPage, getRelatedLaunches } from "@/lib/launches/queries";
 import { listCategories } from "@/lib/startups/queries";
+import { MarketingKit } from "@/components/marketing/marketing-kit";
+import { marketingImagePath } from "@/lib/marketing/constants";
 
 type Props = { params: Promise<{ slug: string }> };
 const SLUG_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -39,13 +41,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!l) return { title: "Launch not found", robots: { index: false } };
   const description = (l.tagline || l.description || `${l.name} on Buna`).slice(0, 160);
   const indexable = l.status === "published" && !l.is_demo;
+  const hasImage = (l.status === "published" || l.status === "scheduled") && !l.is_demo;
+  const image = hasImage ? marketingImagePath("launches", l.slug) : null;
   return {
     title: `${l.name} — ${l.tagline}`.slice(0, 70),
     description,
     alternates: { canonical: `/launches/${l.slug}` },
     robots: indexable ? undefined : { index: false, follow: false },
-    openGraph: { type: "website", title: `${l.name} — ${l.tagline}`, description, url: `/launches/${l.slug}` },
-    twitter: { card: "summary_large_image", title: l.name, description },
+    openGraph: { type: "website", title: `${l.name} — ${l.tagline}`, description, url: `/launches/${l.slug}`, ...(image ? { images: [{ url: image, width: 1200, height: 630, alt: `${l.name} on Buna` }] } : {}) },
+    twitter: { card: "summary_large_image", title: l.name, description, ...(image ? { images: [{ url: image, alt: `${l.name} on Buna` }] } : {}) },
   };
 }
 
@@ -114,6 +118,7 @@ export default async function LaunchPageRoute({ params }: Props) {
             ) : null}
             {upcoming ? <LaunchReminderButton launchId={launch.id} following={Boolean(reminder)} signedIn={Boolean(user)} loginHref={loginHref} /> : null}
             {visibleToAll ? <ShareButton url={pageUrl} title={launch.name} /> : null}
+            {visibleToAll && !launch.is_demo ? <MarketingKit kind="launches" slug={launch.slug} name={launch.name} tagline={launch.tagline} site={getSiteUrl()} upcoming={upcoming} /> : null}
             {(live || launch.canEdit) ? <details className="relative ml-auto"><summary aria-label="More launch actions" className="flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-md border border-line text-lg text-muted hover:bg-surface">•••</summary><div className="absolute right-0 z-20 mt-2 min-w-40 rounded-lg border border-line bg-canvas p-2 shadow-lg">{live ? <div className="px-2 py-1"><ReportDialog targetType="launch" targetId={launch.id} targetName={launch.name} signedIn={Boolean(user)} loginHref={loginHref}/></div> : null}{launch.canEdit ? <Link href={`/dashboard/launches/${launch.id}`} className="block rounded px-2 py-2 text-sm text-ink no-underline hover:bg-surface">Edit launch</Link> : null}</div></details> : null}
           </div>
         </div>
