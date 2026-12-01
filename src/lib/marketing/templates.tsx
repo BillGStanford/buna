@@ -146,7 +146,7 @@ function ShareFrame({ data, options, siteHost, format }: { data: MarketingData; 
     </div>
   );
   const title = (
-    <div style={{ display: "flex", fontSize: nameSize(name, L.nameBase), fontWeight: 800, lineHeight: lh, letterSpacing: -2, textAlign: L.centered ? "center" : "left", justifyContent: L.centered ? "center" : "flex-start", maxWidth: "100%", textWrap: "balance" }}>{name}</div>
+    <div style={{ display: "flex", fontSize: nameSize(name, L.nameBase), fontWeight: 800, lineHeight: lh, letterSpacing: -2, textAlign: L.centered ? "center" : "left", justifyContent: L.centered ? "center" : "flex-start", ...(L.centered ? { width: "100%" } : {}) }}>{name}</div>
   );
   const tagline = facts.tagline ? (
     <div style={{ display: "flex", fontSize: L.tag, fontWeight: 500, lineHeight: am ? 1.4 : 1.3, color: t.sub, textAlign: L.centered ? "center" : "left", justifyContent: L.centered ? "center" : "flex-start", maxWidth: L.centered ? "100%" : 880, textWrap: "balance" }}>
