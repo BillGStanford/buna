@@ -35,7 +35,7 @@ as $$
     select s.id, s.slug, s.name, s.tagline, s.logo_url, s.country, s.city, s.stage,
            s.verification_status, s.is_featured, s.is_demo, s.published_at, s.updated_at,
            c.slug as category_slug, c.name as category_name,
-           (select count(*)::integer from public.follows follower where follower.target_type = 'startup' and follower.target_id = s.id) as follower_count,
+           public.follower_count('startup', s.id)::integer as follower_count,
            (
              case when c.slug = any(v.interests) then 6 else 0 end
              + case when coalesce(s.tags, '{}'::text[]) && v.interests then 4 else 0 end
