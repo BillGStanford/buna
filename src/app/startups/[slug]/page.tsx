@@ -10,6 +10,7 @@ import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { ReportDialog } from "@/components/startups/report-dialog";
 import { ShareButton } from "@/components/startups/share-button";
 import { StartupLogo } from "@/components/startups/startup-logo";
+import { StartupActivity, type StartupActivityItem } from "@/components/startups/startup-activity";
 import { WebsiteFavicon } from "@/components/websites/website-favicon";
 import { getUser } from "@/lib/auth/session";
 import { getSiteUrl } from "@/lib/env";
@@ -126,6 +127,15 @@ export default async function StartupProfilePage({ params, searchParams }: Props
     isFollowing(user?.id ?? null, "startup", s.id).catch(() => false),
   ]);
 
+  const activityItems: StartupActivityItem[] = [
+    ...s.announcements.map((item) => ({ id: "announcement:" + item.id, kind: item.announcement_type.replace(/_/g, " "), title: item.title, description: item.body, date: item.published_at })),
+    ...s.changelog.map((item) => ({ id: "release:" + item.id, kind: "Product release", title: item.title, description: item.body, date: item.released_on })),
+    ...s.milestones.map((item) => ({ id: "milestone:" + item.id, kind: item.completed_at ? "Milestone completed" : "Milestone", title: item.title, description: item.description, date: item.completed_at ?? item.target_date ?? "" })),
+    ...launches.map((item) => ({ id: "launch:" + item.id, kind: "Launch", title: item.name, description: item.tagline, date: item.published_at ?? "" })),
+  ].filter((item) => Boolean(item.date) && !Number.isNaN(new Date(item.date).getTime()))
+    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+    .slice(0, 10);
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -228,6 +238,8 @@ export default async function StartupProfilePage({ params, searchParams }: Props
               )}
             </CardBody>
           </Card>
+
+          <StartupActivity items={activityItems} />
 
           {(s.problem_statement || s.solution || s.market_opportunity || s.target_customers.length || s.target_geographies.length) ? (
             <Card>

@@ -11,13 +11,15 @@ import type { CategoryOption } from "@/lib/startups/queries";
 export function DirectoryFilters({ params, categories }: { params: DirectoryParams; categories: CategoryOption[] }) {
   return (
     <form action="/startups" method="get" role="search" aria-label="Search startups" className="space-y-4 rounded-lg border border-line bg-primary-pale p-4">
+      <input type="hidden" name="feed" value={params.feed} />
+      {params.sort !== "newest" ? <input type="hidden" name="sort" value={params.sort} /> : null}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
         <div className="flex-1">
           <TextField label="Search" name="q" type="search" placeholder="Name or what they build" defaultValue={params.q} maxLength={80} />
         </div>
         <Button type="submit" className="sm:w-36"><Search className="h-4 w-4" aria-hidden="true" />Search</Button>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <SelectField label="Sector" name="category" defaultValue={params.category}>
           <option value="">All sectors</option>
           {categories.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
@@ -28,10 +30,21 @@ export function DirectoryFilters({ params, categories }: { params: DirectoryPara
           <option value="">Any stage</option>
           {STAGES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
         </SelectField>
-        <SelectField label="Sort by" name="sort" defaultValue={params.sort}>
-          <option value="newest">Recently added</option>
-          <option value="featured">Featured first</option>
-          <option value="name">Name (A–Z)</option>
+        <SelectField label="Fundraising" name="fundraisingStatus" defaultValue={params.fundraisingStatus}>
+          <option value="">Any fundraising status</option><option value="raising">Currently raising</option>
+          <option value="open_to_conversations">Open to conversations</option><option value="not_raising">Not raising</option><option value="closed">Round closed</option>
+        </SelectField>
+        <SelectField label="Funding round" name="fundingRound" defaultValue={params.fundingRound}>
+          <option value="">Any round</option><option value="pre_seed">Pre-seed</option><option value="seed">Seed</option>
+          <option value="series_a">Series A</option><option value="series_b">Series B</option><option value="series_c">Series C</option>
+          <option value="growth">Growth</option><option value="debt">Debt</option><option value="grant">Grant</option><option value="other">Other</option>
+        </SelectField>
+        <TextField label="Business model" name="businessModel" defaultValue={params.businessModel} maxLength={80} placeholder="e.g. SaaS" />
+        <TextField label="Target geography" name="targetGeography" defaultValue={params.targetGeography} maxLength={60} placeholder="e.g. East Africa" />
+        <SelectField label="Verification" name="verificationStatus" defaultValue={params.verificationStatus}>
+          <option value="">Any verification status</option><option value="verified">Verified by Buna</option>
+          <option value="pending">Verification pending</option><option value="unverified">Not yet verified</option>
+          <option value="rejected">Not approved</option><option value="revoked">Verification withdrawn</option>
         </SelectField>
       </div>
       {hasActiveFilters(params) ? <Link href="/startups" className="inline-block text-sm font-medium">Clear all filters</Link> : null}

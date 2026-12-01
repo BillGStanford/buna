@@ -32,6 +32,8 @@ export function StartupCard({ startup }: { startup: StartupCardData }) {
           {startup.category ? <Badge>{startup.category.name}</Badge> : null}
           {stage ? <span>{stage}</span> : null}
           {location ? <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" aria-hidden="true" />{location}</span> : null}
+          {startup.follower_count ? <span>{startup.follower_count.toLocaleString()} {startup.follower_count === 1 ? "follower" : "followers"}</span> : null}
+          {startup.activity_at && Date.now() - new Date(startup.activity_at).getTime() < 7 * 24 * 60 * 60 * 1000 ? <Badge>Active this week</Badge> : null}
         </div>
       </div>
     </li>

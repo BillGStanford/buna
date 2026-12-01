@@ -22,9 +22,9 @@ end $$;
 -- ===== A creates a startup =====
 set role authenticated;
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
-insert into public.startups (name, slug, created_by, tagline, description, country, category_id)
+insert into public.startups (name, slug, created_by, tagline, description, logo_url, country, category_id)
 values ('Alpha Labs', 'alpha-labs', '00000000-0000-0000-0000-00000000000a',
-        'We build things', 'A long description', 'ET', (select id from public.categories where slug = 'fintech'));
+        'We build things', 'A long description', 'https://example.test/alpha-logo.png', 'ET', (select id from public.categories where slug = 'fintech'));
 
 do $$ declare n int; begin
   select count(*) into n from public.startup_members where role = 'owner';

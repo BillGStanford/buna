@@ -8,12 +8,22 @@ import { DirectoryFilters } from "@/components/startups/directory-filters";
 import { Pagination } from "@/components/startups/pagination";
 import { StartupGrid } from "@/components/startups/startup-card";
 import { DIRECTORY_PAGE_SIZE } from "@/lib/startups/constants";
-import { buildDirectoryHref, hasActiveFilters, parseDirectoryParams } from "@/lib/startups/params";
+import { buildDirectoryHref, hasActiveFilters, parseDirectoryParams, type DirectoryFeed } from "@/lib/startups/params";
 import { listCategories, listStartups, type CategoryOption, type StartupCardData } from "@/lib/startups/queries";
 import { createLogger } from "@/lib/logger";
 import { isSupabaseConfigured } from "@/lib/env";
 
 const log = createLogger("directory");
+const DISCOVERY_FEEDS: { value: DirectoryFeed; label: string; description: string }[] = [
+  { value: "discover", label: "Discover", description: "A balanced view of companies to know" },
+  { value: "trending", label: "Trending", description: "Companies receiving recent attention" },
+  { value: "rising", label: "Rising", description: "Companies gaining momentum" },
+  { value: "popular", label: "Most followed", description: "Companies with the largest follower communities" },
+  { value: "newest", label: "Newest", description: "Recently published companies" },
+  { value: "updated", label: "Recently updated", description: "Companies sharing public progress" },
+  { value: "featured", label: "Featured", description: "Editorially selected companies" },
+  { value: "fundraising", label: "Fundraising", description: "Companies currently raising" },
+];
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }): Promise<Metadata> {
   const p = parseDirectoryParams(await searchParams);
@@ -48,9 +58,18 @@ export default async function StartupsPage({ searchParams }: { searchParams: Pro
   return (
     <div className="container-page space-y-6 py-10">
       <div>
-        <h1 className="text-3xl font-bold">Startups</h1>
-        <p className="mt-2 max-w-2xl text-muted">Technology companies building in Africa. Information is provided by each startup unless it is marked verified.</p>
+        <h1 className="text-3xl font-bold">Discover African startups</h1>
+        <p className="mt-2 max-w-2xl text-muted">Find companies building across Africa, follow their progress, and connect with the people behind them. Company information is founder-provided unless marked verified.</p>
       </div>
+      <nav aria-label="Startup discovery feeds" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+        {DISCOVERY_FEEDS.map((feed) => (
+          <Link key={feed.value} href={buildDirectoryHref({ feed: feed.value, page: 1 }, params)}
+            aria-current={params.feed === feed.value ? "page" : undefined} title={feed.description}
+            className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium no-underline transition-colors ${params.feed === feed.value ? "border-primary bg-primary text-white" : "border-line bg-surface text-muted hover:border-primary/40 hover:text-ink"}`}>
+            {feed.label}
+          </Link>
+        ))}
+      </nav>
       <DirectoryFilters params={params} categories={categories} />
 
       {failed ? (
