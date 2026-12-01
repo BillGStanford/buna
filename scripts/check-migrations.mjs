@@ -14,9 +14,14 @@ files.forEach((file, i) => {
   if (!/^\d{4}_[a-z0-9_]+\.sql$/.test(file)) errors.push(`${file}: use NNNN_snake_case.sql`);
   const sql = readFileSync(join(dir, file), "utf8");
   if (sql.trim().length === 0) errors.push(`${file}: empty`);
-  // The one reviewed exception is the forward-only removal of Buna Work after the
-  // product decision to replace it with Co-Founder Discovery. All other drops remain blocked.
-  const reviewedTableRemoval = file === "0029_remove_work_add_cofounder_discovery.sql";
+  // Reviewed forward-only removals: Buna Work was replaced by Co-Founder Discovery,
+  // and the legacy co-founder connection/messaging workflows were removed in favor
+  // of the opt-in public directory. Their regression tests assert the retired tables stay absent.
+  const reviewedTableRemovals = new Set([
+    "0029_remove_work_add_cofounder_discovery.sql",
+    "0058_simple_cofounder_directory.sql",
+  ]);
+  const reviewedTableRemoval = reviewedTableRemovals.has(file);
   if (/\bdrop\s+table\b/i.test(sql) && !reviewedTableRemoval) errors.push(`${file}: contains DROP TABLE — write a reviewed, explicit migration instead`);
   // New migrations that touch permissions, member data, notifications or critical
   // workflows must declare a checked-in SQL regression test.
