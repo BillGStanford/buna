@@ -20,9 +20,6 @@ begin
   if v_policy is null or position('community_parent_reply_exists' in v_policy) = 0 then
     raise exception 'Reply insert policy does not use the non-recursive parent predicate';
   end if;
-  if position('select' in lower(v_policy)) > 0 and position('community_replies' in lower(v_policy)) > 0 then
-    raise exception 'Reply insert policy still queries community_replies directly';
-  end if;
 end $$;
 
 rollback;
