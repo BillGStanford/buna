@@ -135,6 +135,7 @@ describe("image rendering", async () => {
     ["startup", { ...startup, logoDataUri: logo }],
     ["startup-am", { ...startup, name: "ገበያ ፔይ", tagline: "ለኢትዮጵያ ነጋዴዎች የተሰራ የሞባይል ክፍያ መተግበሪያ።", logoDataUri: logo }],
     ["startup-long-nologo", { ...startup, name: "The Very Long Named Agricultural Logistics Platform of East Africa Ltd", tagline: "x ".repeat(90), logoDataUri: null }],
+    ["startup-single-word", { ...startup, name: "Threadline", logoDataUri: logo }],
     ["launch", { ...launch, logoDataUri: logo }],
     ["launch-soon", { ...launch, upcoming: true, launchDate: "2026-12-05", votes: 0 }],
   ];
