@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { countryName } from "@/lib/geo";
+import { listCategories } from "@/lib/startups/queries";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { createClient } from "@/lib/supabase/server";
 
@@ -11,15 +12,17 @@ export const metadata: Metadata = {
 type Overview = { total_companies: number | string; countries: number | string; sectors: number | string; disclosed_funding_rounds: number | string };
 export default async function EcosystemPage() {
  const supabase=await createClient();
- const [overview,countries,sectors]=await Promise.all([
+ const [overview,countries,sectors,categories]=await Promise.all([
   supabase.rpc("published_ecosystem_overview"),
   supabase.rpc("published_ecosystem_country_breakdown"),
-  supabase.rpc("published_category_counts"),
+  supabase.rpc("published_ecosystem_sector_breakdown"),
+  listCategories(),
  ]);
  if(overview.error) throw overview.error; if(countries.error) throw countries.error; if(sectors.error) throw sectors.error;
  const row=((overview.data??[]) as Overview[])[0];
  const countryRows=(countries.data??[]) as {country:string;company_count:number|string}[];
- const sectorRows=(sectors.data??[]) as {slug:string;name:string;startup_count:number|string}[];
+ const sectorRows=(sectors.data??[]) as {sector:string;company_count:number|string}[];
+ const categorySlugs=new Map(categories.map((category)=>[category.name,category.slug]));
  const stats=[
   ["Companies listed",Number(row?.total_companies??0).toLocaleString()],
   ["Countries represented",Number(row?.countries??0).toLocaleString()],

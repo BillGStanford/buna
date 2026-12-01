@@ -102,7 +102,7 @@ export async function getHomeData(): Promise<{ featured: StartupCardData[]; rece
       .order("published_at", { ascending: false, nullsFirst: false }).limit(1000),
     supabase.from("startups").select(CARD_COLUMNS).eq("status", "published")
       .order("published_at", { ascending: false, nullsFirst: false }).order("id").limit(6),
-    supabase.rpc("published_category_counts"),
+    supabase.rpc("published_ecosystem_sector_breakdown"),
   ]);
   if (featured.error) throw featured.error;
   if (recent.error) throw recent.error;
@@ -311,7 +311,9 @@ export async function getSitemapDiscoveryLandings(): Promise<{ countries: string
   if (countriesResult.error) throw countriesResult.error;
   if (sectorsResult.error) throw sectorsResult.error;
   const countries = [...new Set(((countriesResult.data ?? []) as { country: string }[]).map((row) => row.country).filter((country) => Boolean(country) && isKnownCountry(country)))];
-  const sectors = [...new Set(((sectorsResult.data ?? []) as { slug: string; startup_count: number | string }[])
-    .filter((row) => Number(row.startup_count) > 0).map((row) => row.slug).filter(Boolean))];
+  const categories = await listCategories();
+  const categorySlugs = new Map(categories.map((category) => [category.name, category.slug]));
+  const sectors = [...new Set(((sectorsResult.data ?? []) as { sector: string; company_count: number | string }[])
+    .filter((row) => Number(row.company_count) > 0).map((row) => categorySlugs.get(row.sector)).filter((slug): slug is string => Boolean(slug)))];
   return { countries, sectors };
 }
