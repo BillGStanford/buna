@@ -306,7 +306,7 @@ export async function getSitemapDiscoveryLandings(): Promise<{ countries: string
   const supabase = await createClient();
   const [countriesResult, sectorsResult] = await Promise.all([
     supabase.rpc("published_ecosystem_country_breakdown"),
-    supabase.rpc("published_category_counts"),
+    supabase.rpc("published_ecosystem_sector_breakdown"),
   ]);
   if (countriesResult.error) throw countriesResult.error;
   if (sectorsResult.error) throw sectorsResult.error;
