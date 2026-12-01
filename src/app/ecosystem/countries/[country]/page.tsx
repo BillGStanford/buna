@@ -52,7 +52,7 @@ export default async function CountryStartupsPage({ params }: Props) {
     },
   };
   return (
-    <main className="container-page space-y-6 py-10">
+    <div className="container-page space-y-6 py-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
       <header className="max-w-3xl space-y-3">
         <p className="text-sm font-semibold uppercase tracking-wide text-primary"><Link href="/ecosystem">Buna Ecosystem</Link> / Countries</p>
@@ -62,6 +62,6 @@ export default async function CountryStartupsPage({ params }: Props) {
       </header>
       {data.items.length ? <StartupGrid startups={data.items} /> : <EmptyState illustration="startups" title={`No startups listed in ${data.name} yet`}>Check back as founders add their companies, or <Link href="/startups" className="font-medium underline">browse all African startups</Link>.</EmptyState>}
       <Card><CardBody className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-muted">Explore more of the African startup ecosystem.</p><Link href="/ecosystem" className="text-sm font-semibold underline">View ecosystem overview</Link></CardBody></Card>
-    </main>
+    </div>
   );
 }

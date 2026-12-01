@@ -52,7 +52,7 @@ export default async function SectorStartupsPage({ params }: Props) {
     },
   };
   return (
-    <main className="container-page space-y-6 py-10">
+    <div className="container-page space-y-6 py-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
       <header className="max-w-3xl space-y-3">
         <p className="text-sm font-semibold uppercase tracking-wide text-primary"><Link href="/ecosystem">Buna Ecosystem</Link> / Sectors</p>
@@ -62,6 +62,6 @@ export default async function SectorStartupsPage({ params }: Props) {
       </header>
       {data.items.length ? <StartupGrid startups={data.items} /> : <EmptyState illustration="startups" title={`No ${data.category.name} startups listed yet`}>Browse the <Link href="/startups" className="font-medium underline">full startup directory</Link> or return to the <Link href="/ecosystem" className="font-medium underline">ecosystem overview</Link>.</EmptyState>}
       <Card><CardBody className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-muted">Explore other sectors and markets.</p><Link href="/ecosystem" className="text-sm font-semibold underline">View ecosystem overview</Link></CardBody></Card>
-    </main>
+    </div>
   );
 }
