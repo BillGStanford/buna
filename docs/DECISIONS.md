@@ -73,3 +73,11 @@
 - **Community nested-reply RLS:** parent-reply validation is delegated to a narrowly scoped SECURITY DEFINER predicate to avoid recursive evaluation of the community_replies INSERT policy. The helper only returns whether a published parent belongs to the same thread; it exposes no row contents.
 
 - **Co-Founder Discovery access:** the directory is member-only. A visitor must be signed in and have an active, opted-in, approved listing to browse other members. Anonymous visitors and nonmembers see a sign-up/opt-in prompt; owners can still read and manage their own off-state listing.
+
+
+## Public discovery phase 5 — personalization
+- Recommendations use the member's private profile interests, expertise and country against public startup category/tags/location. The private profile is never exposed through the recommendation result. Public browsing remains account-free; personalization is an additional signed-in experience. Existing follow-based activity feed and investor thesis alerts remain separate systems with their existing privacy boundaries.
+
+## Public discovery phase 7 — trust and integrity
+- Public company intelligence uses explicit provenance labels: founder-reported, evidence reviewed by Buna, publicly reported, estimated, disputed and not disclosed. Unknown statuses are never silently described as verified.
+- Verification is evidence review, not an endorsement, investment recommendation or guarantee. Existing correction requests, content reports, staff moderation, company-claim review and audit logging remain the authoritative trust workflows; this phase improves their public explanation rather than creating duplicate queues.

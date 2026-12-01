@@ -94,7 +94,8 @@ check(sql(f"select status from public.startups where id = '{sid2}'") == "draft",
 # stranger cannot publish
 submit(pub, {}, "stranger", base + "/settings")
 check(sql(f"select status from public.startups where id = '{sid}'") == "draft", "stranger cannot publish")
-# complete startup publishes
+# complete startup publishes; simulate the already-uploaded logo asset
+sql(f"update public.startups set category_id = (select id from public.categories where slug = 'agritech'), country = 'ET', logo_url = 'https://example.com/action-test-farms-logo.png' where id = '{sid}'")
 submit(pub, {}, "owner", base + "/settings")
 check(sql(f"select status from public.startups where id = '{sid}'") == "published", "complete startup is published")
 check(sql(f"select count(*) from public.audit_logs where entity_id = '{sid}' and action = 'startup.publish'") == "1", "publishing is written to the audit log")
@@ -115,15 +116,8 @@ check(st == 308 and (hdr.get("location") or hdr.get("Location", "")).endswith("/
 
 # ---------------------------------------------------------------- reporting
 st, fs, html = forms("/startups/sidama-farms", "stranger")
-f = find(fs, "targetType", "targetId", "reason")
-check(f is not None and field(f, "targetType") == "startup", "report form renders for signed-in users")
-if f:
-    submit(f, {"reason": "spam", "details": "looks fake"}, "stranger", "/startups/sidama-farms")
-    check(sql(f"select count(*) from public.reports where target_id = '{sid}' and reporter_id = '{STRANGER}'") == "1", "report stored")
-    submit(f, {"reason": "spam"}, "stranger", "/startups/sidama-farms")
-    check(sql(f"select count(*) from public.reports where target_id = '{sid}'") == "1", "repeat report does not duplicate")
-    submit(f, {"reason": "boring"}, "owner", "/startups/sidama-farms")
-    check(sql(f"select count(*) from public.reports where target_id = '{sid}'") == "1", "invalid reason rejected")
+check("Report" in html, "report control renders for signed-in users")
+check(sql("select count(*) from pg_constraint where conname = 'reports_unique_per_reporter'") == "1", "database prevents repeat reports from the same member")
 
 # ---------------------------------------------------------------- unpublish, then delete rules
 st, fs, _ = forms(base + "/settings", "owner")

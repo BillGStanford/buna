@@ -3,6 +3,7 @@ import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { getUser } from "@/lib/auth/session";
 import { isSupabaseConfigured } from "@/lib/env";
+import { isKnownCountry } from "@/lib/geo";
 import { DIRECTORY_PAGE_SIZE } from "./constants";
 import type { DirectoryParams } from "./params";
 import type { MemberRole } from "@/lib/permissions";
@@ -27,6 +28,7 @@ export type StartupCardData = {
   activity_at?: string | null;
   trend_score?: number;
   rising_score?: number;
+  match_reason?: string;
 };
 
 export type CategoryOption = { id: string; slug: string; name: string };
@@ -215,9 +217,10 @@ export async function resolveRetiredSlug(slug: string): Promise<string | null> {
   const supabase = await createClient();
   const { data: merged } = await supabase.rpc("resolve_merged_startup_slug", { p_slug: slug });
   if (typeof merged === "string" && merged) return merged;
-  const { data } = await supabase.from("startup_slug_history").select("startup:startups(slug, status)").eq("slug", slug).maybeSingle();
-  const startup = (Array.isArray(data?.startup) ? data?.startup[0] : data?.startup) as { slug: string; status: string } | undefined;
-  return startup && startup.status === "published" ? startup.slug : null;
+  const { data: history } = await supabase.from("startup_slug_history").select("startup_id").eq("slug", slug).maybeSingle();
+  if (!history?.startup_id) return null;
+  const { data: startup } = await supabase.from("startups").select("slug,status").eq("id", history.startup_id).eq("status", "published").maybeSingle();
+  return startup?.slug ?? null;
 }
 
 export async function getSitemapStartups(): Promise<{ slug: string; updated_at: string }[]> {
@@ -295,4 +298,20 @@ export async function getManagedChildren(startupId: string) {
     links: (links.data ?? []) as { id: string; kind: string; url: string; label: string | null }[],
     media: (media.data ?? []) as { id: string; url: string; alt_text: string | null; storage_path: string }[],
   };
+}
+
+
+export async function getSitemapDiscoveryLandings(): Promise<{ countries: string[]; sectors: string[] }> {
+  if (!isSupabaseConfigured()) return { countries: [], sectors: [] };
+  const supabase = await createClient();
+  const [countriesResult, sectorsResult] = await Promise.all([
+    supabase.rpc("published_ecosystem_country_breakdown"),
+    supabase.rpc("published_category_counts"),
+  ]);
+  if (countriesResult.error) throw countriesResult.error;
+  if (sectorsResult.error) throw sectorsResult.error;
+  const countries = [...new Set(((countriesResult.data ?? []) as { country: string }[]).map((row) => row.country).filter((country) => Boolean(country) && isKnownCountry(country)))];
+  const sectors = [...new Set(((sectorsResult.data ?? []) as { slug: string; startup_count: number | string }[])
+    .filter((row) => Number(row.startup_count) > 0).map((row) => row.slug).filter(Boolean))];
+  return { countries, sectors };
 }
