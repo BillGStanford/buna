@@ -29,9 +29,9 @@ update public.profiles set username = 'own5' where id = '00000000-0000-0000-0000
 update public.profiles set username = 'usr5' where id = '00000000-0000-0000-0000-0000000005c2';
 update public.profiles set username = 'usr5b', display_name = 'Una Five' where id = '00000000-0000-0000-0000-0000000005c3';
 
-insert into public.startups (id, name, slug, created_by, tagline, description, country, category_id, status, published_at) values
-  ('55550000-0000-4000-8000-000000000001', 'Five Pending', 'five-pending', '00000000-0000-0000-0000-0000000005c1', 't', 'd', 'ET', (select id from public.categories where slug = 'fintech'), 'pending_review', null),
-  ('55550000-0000-4000-8000-000000000002', 'Five Live', 'five-live', '00000000-0000-0000-0000-0000000005c1', 't', 'd', 'ET', (select id from public.categories where slug = 'fintech'), 'published', now());
+insert into public.startups (id, name, slug, created_by, tagline, description, logo_url, country, category_id, status, published_at) values
+  ('55550000-0000-4000-8000-000000000001', 'Five Pending', 'five-pending', '00000000-0000-0000-0000-0000000005c1', 't', 'd', 'https://example.test/five-pending.png', 'ET', (select id from public.categories where slug = 'fintech'), 'pending_review', null),
+  ('55550000-0000-4000-8000-000000000002', 'Five Live', 'five-live', '00000000-0000-0000-0000-0000000005c1', 't', 'd', 'https://example.test/five-live.png', 'ET', (select id from public.categories where slug = 'fintech'), 'published', now());
 
 -- ===== staff gates: ordinary users and anonymous callers get nothing =====
 set role authenticated; select pg_temp.act_as('00000000-0000-0000-0000-0000000005c2') \gset
