@@ -225,7 +225,7 @@ export default async function StartupProfilePage({ params, searchParams }: Props
       </header>
 
       <nav aria-label="Startup profile sections" className="sticky top-16 z-30 -mx-1 flex gap-1 overflow-x-auto border-y border-line bg-canvas px-1 py-2">
-        {[{ label: "Overview", href: "#overview" }, { label: "Metrics & Funding", href: "#metrics-funding" }, { label: "Launches & News", href: "#launches-news" }, { label: "Team", href: "#team" }, { label: "Contact", href: "#contact" }].map((item) => <a key={item.href} href={item.href} className="shrink-0 rounded-md px-3 py-2 text-sm font-medium text-muted no-underline hover:bg-surface hover:text-ink">{item.label}</a>)}
+        {[{ label: "Overview", href: "#overview" }, ...(activityItems.length ? [{ label: "Activity", href: "#activity" }] : []), { label: "Metrics & Funding", href: "#metrics-funding" }, { label: "Launches & News", href: "#launches-news" }, { label: "Team", href: "#team" }, { label: "Contact", href: "#contact" }].map((item) => <a key={item.href} href={item.href} className="shrink-0 rounded-md px-3 py-2 text-sm font-medium text-muted no-underline hover:bg-surface hover:text-ink">{item.label}</a>)}
       </nav>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]">
