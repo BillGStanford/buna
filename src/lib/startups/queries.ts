@@ -69,15 +69,24 @@ export async function listStartups(p: DirectoryParams, _categories: CategoryOpti
     options?: { count?: "exact" }
   ) => { range: (from: number, to: number) => PromiseLike<{ data: unknown[] | null; count: number | null; error: { code?: string; message: string } | null }> };
 
-  const from = (p.page - 1) * DIRECTORY_PAGE_SIZE;
-  const query = rpc.call(supabase, "discover_public_startups", {
+  const args = {
     p_feed: p.feed, p_query: p.q, p_country: p.country, p_city: p.city,
     p_category_slug: p.category, p_stage: p.stage, p_fundraising_status: p.fundraisingStatus,
     p_funding_round: p.fundingRound, p_business_model: p.businessModel,
     p_target_geography: p.targetGeography, p_verification_status: p.verificationStatus, p_sort: p.sort,
-  }, { count: "exact" });
+  };
+  const from = (p.page - 1) * DIRECTORY_PAGE_SIZE;
+  const query = rpc.call(supabase, "discover_public_startups", args, { count: "exact" });
   const { data, count, error } = await query.range(from, from + DIRECTORY_PAGE_SIZE - 1);
 
+  // PostgREST returns 416/PGRST103 when the requested range starts after the final row.
+  // Re-run the first range to obtain the exact count so the page can redirect to the last page.
+  if (error?.code === "PGRST103") {
+    const firstPage = await rpc.call(supabase, "discover_public_startups", args, { count: "exact" })
+      .range(0, DIRECTORY_PAGE_SIZE - 1);
+    if (firstPage.error) throw firstPage.error;
+    return { items: [], total: firstPage.count ?? 0 };
+  }
   if (error) throw error;
   return { items: (data ?? []).map(asCard), total: count ?? 0 };
 }
