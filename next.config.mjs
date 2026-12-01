@@ -15,6 +15,8 @@ const nextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   experimental: { serverActions: { bodySizeLimit: "6mb" } },
+  // The marketing-image renderer reads its fonts from disk at request time; make sure serverless deploys ship them.
+  outputFileTracingIncludes: { "/api/marketing/**": ["./src/assets/fonts/**/*"] },
   images: {
     remotePatterns: supabaseHost
       ? [{ protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/public/**" }]
