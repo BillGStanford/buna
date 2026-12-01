@@ -220,3 +220,6 @@ Authorization is enforced by Postgres: every table has row-level security, privi
 ## 10. Account data and deletion
 
 Deleting an auth user cascades to their profile, votes, follows and notifications, but **not** to companies: `startups.created_by` is set to null and memberships remain, so shared company records survive a founder leaving. The full deletion flow (ownership transfer, retention rules, data export) is built in phase 4 — see `docs/DECISIONS.md`.
+
+
+- **Personalized startup discovery:** signed-in members can open `/dashboard/for-you` for published, non-demo startups ranked against their private profile interests, expertise and country. The recommendation function runs with caller privileges, does not expose profile preferences, and excludes startups they already follow or manage. Anonymous startup browsing remains open.

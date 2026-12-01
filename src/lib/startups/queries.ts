@@ -27,6 +27,7 @@ export type StartupCardData = {
   activity_at?: string | null;
   trend_score?: number;
   rising_score?: number;
+  match_reason?: string;
 };
 
 export type CategoryOption = { id: string; slug: string; name: string };
