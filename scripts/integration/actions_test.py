@@ -95,7 +95,7 @@ check(sql(f"select status from public.startups where id = '{sid2}'") == "draft",
 submit(pub, {}, "stranger", base + "/settings")
 check(sql(f"select status from public.startups where id = '{sid}'") == "draft", "stranger cannot publish")
 # complete startup publishes; simulate the already-uploaded logo asset
-sql(f"update public.startups set logo_url = 'https://example.com/action-test-farms-logo.png' where id = '{sid}'")
+sql(f"update public.startups set category_id = (select id from public.categories where slug = 'agritech'), country = 'ET', logo_url = 'https://example.com/action-test-farms-logo.png' where id = '{sid}'")
 submit(pub, {}, "owner", base + "/settings")
 check(sql(f"select status from public.startups where id = '{sid}'") == "published", "complete startup is published")
 check(sql(f"select count(*) from public.audit_logs where entity_id = '{sid}' and action = 'startup.publish'") == "1", "publishing is written to the audit log")

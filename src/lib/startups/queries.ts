@@ -216,9 +216,10 @@ export async function resolveRetiredSlug(slug: string): Promise<string | null> {
   const supabase = await createClient();
   const { data: merged } = await supabase.rpc("resolve_merged_startup_slug", { p_slug: slug });
   if (typeof merged === "string" && merged) return merged;
-  const { data } = await supabase.from("startup_slug_history").select("startup:startups(slug, status)").eq("slug", slug).maybeSingle();
-  const startup = (Array.isArray(data?.startup) ? data?.startup[0] : data?.startup) as { slug: string; status: string } | undefined;
-  return startup && startup.status === "published" ? startup.slug : null;
+  const { data: history } = await supabase.from("startup_slug_history").select("startup_id").eq("slug", slug).maybeSingle();
+  if (!history?.startup_id) return null;
+  const { data: startup } = await supabase.from("startups").select("slug,status").eq("id", history.startup_id).eq("status", "published").maybeSingle();
+  return startup?.slug ?? null;
 }
 
 export async function getSitemapStartups(): Promise<{ slug: string; updated_at: string }[]> {
