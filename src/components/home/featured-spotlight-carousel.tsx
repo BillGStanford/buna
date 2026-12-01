@@ -33,6 +33,7 @@ export function FeaturedSpotlightCarousel({ startups, fallbackLaunch }: Props) {
 
   if (itemsCount > 0) {
     const startup = startups[activeIndex] ?? startups[0];
+    if (!startup) return null;
     return (
       <div
         className="mt-7"

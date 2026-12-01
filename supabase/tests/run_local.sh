@@ -20,6 +20,7 @@ psql -v ON_ERROR_STOP=1 -q -d $DB -f supabase/tests/rls_phase4.sql
 psql -v ON_ERROR_STOP=1 -q -d $DB -f supabase/tests/rls_phase5.sql
 psql -v ON_ERROR_STOP=1 -q -d $DB -f supabase/tests/rls_phase6.sql
 psql -v ON_ERROR_STOP=1 -q -d $DB -f supabase/tests/rls_phase7.sql
+psql -v ON_ERROR_STOP=1 -q -d $DB -f supabase/tests/rls_community_reply_parent_guard.sql
 psql -v ON_ERROR_STOP=1 -q -d $DB -f supabase/tests/rls_community_forum.sql
 psql -v ON_ERROR_STOP=1 -q -d $DB -f supabase/tests/rls_phase8.sql
 psql -v ON_ERROR_STOP=1 -q -d $DB -f supabase/tests/rls_phase9.sql
@@ -27,6 +28,11 @@ psql -v ON_ERROR_STOP=1 -q -d $DB -f supabase/tests/rls_phase10_company_intellig
 psql -v ON_ERROR_STOP=1 -q -d $DB -f supabase/tests/rls_phase11_launch_self_voting.sql
 psql -v ON_ERROR_STOP=1 -q -d $DB -f supabase/tests/published_launch_discussions.sql
 psql -v ON_ERROR_STOP=1 -q -d $DB -f supabase/tests/rls_phase12_cofounder_discovery.sql
+psql -v ON_ERROR_STOP=1 -q -d $DB -f supabase/tests/cofounder_directory.sql
+psql -v ON_ERROR_STOP=1 -q -d $DB -f supabase/tests/startup_management.sql
+psql -v ON_ERROR_STOP=1 -q -d $DB -f supabase/tests/startup_management_permissions.sql
+psql -v ON_ERROR_STOP=1 -q -d $DB -f supabase/tests/startup_publication_logo.sql
+psql -v ON_ERROR_STOP=1 -q -d $DB -f supabase/tests/public_startup_discovery.sql
 
 echo "demo data: refuses without the flag, loads with it, clears completely"
 OUT=$(psql -q -d $DB -f supabase/demo/seed.sql 2>&1 || true)

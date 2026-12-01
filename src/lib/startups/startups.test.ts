@@ -28,6 +28,12 @@ describe("parseDirectoryParams", () => {
     const p = parseDirectoryParams({ q: " pay ", country: "et", category: "Fintech", stage: "mvp", sort: "name", page: "3", city: "Addis" });
     expect(p).toMatchObject({ q: "pay", country: "ET", category: "fintech", stage: "mvp", sort: "name", page: 3, city: "Addis" });
   });
+  it("accepts only known discovery feeds and supported company filters", () => {
+    expect(parseDirectoryParams({ feed: "rising", fundraisingStatus: "raising", fundingRound: "seed", businessModel: "SaaS", targetGeography: "East Africa", verificationStatus: "verified" }))
+      .toMatchObject({ feed: "rising", fundraisingStatus: "raising", fundingRound: "seed", businessModel: "SaaS", targetGeography: "East Africa", verificationStatus: "verified" });
+    expect(parseDirectoryParams({ feed: "paid", fundraisingStatus: "invented", verificationStatus: "fake" }))
+      .toMatchObject({ feed: "discover", fundraisingStatus: "", verificationStatus: "" });
+  });
   it("drops unknown or hostile values instead of passing them on", () => {
     const p = parseDirectoryParams({ country: "ZZ", category: "x;drop table", stage: "unicorn", sort: "price", page: "-4" });
     expect(p).toEqual(DEFAULT_PARAMS);
@@ -47,11 +53,14 @@ describe("buildDirectoryHref / hasActiveFilters", () => {
   });
   it("encodes user text", () => {
     expect(buildDirectoryHref({ q: "a&b=c" })).toBe("/startups?q=a%26b%3Dc");
+    expect(buildDirectoryHref({ feed: "rising", country: "ET", fundraisingStatus: "raising" }))
+      .toBe("/startups?country=ET&feed=rising&fundraisingStatus=raising");
   });
   it("detects active filters but not pagination alone", () => {
     expect(hasActiveFilters(DEFAULT_PARAMS)).toBe(false);
     expect(hasActiveFilters({ ...DEFAULT_PARAMS, page: 4 })).toBe(false);
     expect(hasActiveFilters({ ...DEFAULT_PARAMS, stage: "idea" })).toBe(true);
+    expect(hasActiveFilters({ ...DEFAULT_PARAMS, feed: "trending" })).toBe(true);
     expect(hasActiveFilters({ ...DEFAULT_PARAMS, sort: "name" })).toBe(true);
   });
 });

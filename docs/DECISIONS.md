@@ -19,7 +19,7 @@
 ## Phase 2 additions
 - **Startup workspace route shape.** The original route list had a single `/dashboard/startup/*`. Phase 2 uses `/dashboard/startup` (list) and `/dashboard/startup/[id]/…` so one person can run several startups and later phases (team, launches, analytics, inquiries) add tabs under `[id]`. Nothing the spec requires is lost.
 - **Preview** is the public URL itself: team members see their draft at `/startups/<slug>` with a "Preview" banner and `noindex`; everyone else gets a real 404.
-- **Directory search** = substring match on name OR full-text match (English) over name, tagline and description. Sorting offers recently added, featured first, and name; relevance ranking is not offered because PostgREST cannot order by `ts_rank` (revisit in phase 5 with an RPC if search quality matters).
+- **Public startup discovery (phases 1–3):** the directory uses a server-side `discover_public_startups` RPC. It supports Discover, Trending, Rising, Most Followed, Newest, Recently Updated, Featured and Fundraising feeds; search uses PostgreSQL full-text rank plus exact-name preference and substring matching. Filters are constrained to real startup fields. Every feed explicitly restricts results to published companies.
 - **Deleting a startup** is only possible while it has never been published (owner, draft). After that, unpublish instead. Full deletion with ownership rules comes with account deletion in phase 4.
 - **Child limits** (12 products, 10 links, 6 screenshots) are enforced by database triggers, not just the UI.
 - **No `loading.tsx` on `/startups/[slug]` or the workspace.** A loading boundary makes Next send HTTP 200 before `notFound()`/`redirect()` run, which would turn missing profiles into soft 404s and old-slug redirects into client-side redirects. Only the directory list keeps a skeleton (its out-of-range redirect is client-side and `noindex`).
@@ -63,3 +63,13 @@
 - **Reference data** (sectors, default settings) ships as a migration, not seed data, because production needs it. Demo data (phase 2) will be a separate, clearly flagged script that is never run in production.
 - **No generated DB types yet:** run `npm run db:types` after linking the Supabase CLI to replace the hand-written `Profile` and `Category` types.
 - **Language/currency expansion:** countries are ISO codes in the database; UI strings are English-only for now. Localisation (Amharic) is outside the five phases and will need an i18n layer.
+
+
+## Public discovery phases 1–3
+- **Ranking is signal-based, not pay-to-rank.** Trending combines recent first-party startup events deduplicated by visitor and event type, public company updates, unique profile visitors and public follower counts. Rising compares the latest seven-day activity window with the preceding seven-day window. Most Followed uses the public follower-count aggregate. Repeated page loads from the same visitor do not multiply the engagement score. No private investor saves, private profile edits, or confidential analytics are used.
+- **Public activity timeline:** company announcements, public changelog entries, public milestones and published launches are combined on the startup profile. Private updates and internal profile-change audit logs are excluded.
+- **Fairness:** feeds use bounded page sizes, stable tie-break ordering, and do not use lifetime launch votes as a proxy for company popularity. Editorial Featured status remains a separate curated feed.
+
+- **Community nested-reply RLS:** parent-reply validation is delegated to a narrowly scoped SECURITY DEFINER predicate to avoid recursive evaluation of the community_replies INSERT policy. The helper only returns whether a published parent belongs to the same thread; it exposes no row contents.
+
+- **Co-Founder Discovery access:** the directory is member-only. A visitor must be signed in and have an active, opted-in, approved listing to browse other members. Anonymous visitors and nonmembers see a sign-up/opt-in prompt; owners can still read and manage their own off-state listing.

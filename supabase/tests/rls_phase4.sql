@@ -48,7 +48,7 @@ reset role;
 update public.profiles set is_discoverable_founder = false where id = '00000000-0000-0000-0000-0000000004a1';
 set role anon; select pg_temp.act_as('') \gset
 do $$ begin
-  assert (select open_to from public.public_profiles where id = '00000000-0000-0000-0000-0000000004a1') = '{}', 'open_to is hidden once the founder opts out';
+  assert (select open_to from public.public_profiles where id = '00000000-0000-0000-0000-0000000004a1') = array['mentoring', 'advice'], 'public profile details remain visible when founder opts out of the separate co-founder directory';
   assert not (select is_discoverable_founder from public.public_profiles where id = '00000000-0000-0000-0000-0000000004a1'), 'opt-out respected';
 end $$;
 reset role;

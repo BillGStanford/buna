@@ -22,6 +22,11 @@ export type StartupCardData = {
   published_at: string | null;
   updated_at: string;
   category: { slug: string; name: string } | null;
+  follower_count?: number;
+  views_7d?: number;
+  activity_at?: string | null;
+  trend_score?: number;
+  rising_score?: number;
 };
 
 export type CategoryOption = { id: string; slug: string; name: string };
@@ -33,7 +38,14 @@ const CARD_COLUMNS =
 function asCard(row: unknown): StartupCardData {
   const r = row as StartupCardData & { category: unknown };
   const category = Array.isArray(r.category) ? (r.category[0] ?? null) : r.category;
-  return { ...r, category: (category as StartupCardData["category"]) ?? null };
+  return {
+    ...r,
+    category: (category as StartupCardData["category"]) ?? null,
+    follower_count: Number(r.follower_count ?? 0),
+    views_7d: Number(r.views_7d ?? 0),
+    trend_score: Number(r.trend_score ?? 0),
+    rising_score: Number(r.rising_score ?? 0),
+  };
 }
 
 export const listCategories = cache(async (): Promise<CategoryOption[]> => {
@@ -48,46 +60,34 @@ export const listCategories = cache(async (): Promise<CategoryOption[]> => {
  * Public directory query. `status = published` is explicit: row-level security would also show a
  * signed-in founder their own drafts, which must never appear in public listings.
  */
-export async function listStartups(p: DirectoryParams, categories: CategoryOption[]): Promise<{ items: StartupCardData[]; total: number }> {
+export async function listStartups(p: DirectoryParams, _categories: CategoryOption[]): Promise<{ items: StartupCardData[]; total: number }> {
   if (!isSupabaseConfigured()) return { items: [], total: 0 };
   const supabase = await createClient();
+  const rpc = supabase.rpc as unknown as (
+    name: string,
+    args: Record<string, unknown>,
+    options?: { count?: "exact" }
+  ) => { range: (from: number, to: number) => PromiseLike<{ data: unknown[] | null; count: number | null; error: { code?: string; message: string } | null }> };
 
-  let categoryId: string | null = null;
-  if (p.category) {
-    categoryId = categories.find((c) => c.slug === p.category)?.id ?? null;
-    if (!categoryId) return { items: [], total: 0 };
-  }
-
-  const build = (columns: string, options?: { count?: "exact"; head?: boolean }) => {
-    let query = supabase.from("startups").select(columns, options).eq("status", "published");
-    if (p.q) {
-      // q is sanitised by parseDirectoryParams (no commas, quotes, parentheses or wildcards).
-      query = query.or(`name.ilike."*${p.q}*",search.wfts(english)."${p.q}"`);
-    }
-    if (p.country) query = query.eq("country", p.country);
-    if (p.city) query = query.ilike("city", `%${p.city}%`);
-    if (p.stage) query = query.eq("stage", p.stage);
-    if (categoryId) query = query.eq("category_id", categoryId);
-    return query;
+  const args = {
+    p_feed: p.feed, p_query: p.q, p_country: p.country, p_city: p.city,
+    p_category_slug: p.category, p_stage: p.stage, p_fundraising_status: p.fundraisingStatus,
+    p_funding_round: p.fundingRound, p_business_model: p.businessModel,
+    p_target_geography: p.targetGeography, p_verification_status: p.verificationStatus, p_sort: p.sort,
   };
-
-  let query = build(CARD_COLUMNS, { count: "exact" });
-  if (p.sort === "name") query = query.order("name", { ascending: true });
-  else if (p.sort === "featured") query = query.order("is_featured", { ascending: false }).order("published_at", { ascending: false, nullsFirst: false });
-  else query = query.order("published_at", { ascending: false, nullsFirst: false });
-  query = query.order("id", { ascending: true }); // stable pagination
-
   const from = (p.page - 1) * DIRECTORY_PAGE_SIZE;
+  const query = rpc.call(supabase, "discover_public_startups", args, { count: "exact" });
   const { data, count, error } = await query.range(from, from + DIRECTORY_PAGE_SIZE - 1);
-  if (error) {
-    // PostgREST answers 416 when the offset is past the last row. Report the real total so the page can redirect.
-    if (error.code === "PGRST103") {
-      const { count: total, error: countError } = await build("id", { count: "exact", head: true });
-      if (countError) throw countError;
-      return { items: [], total: total ?? 0 };
-    }
-    throw error;
+
+  // PostgREST returns 416/PGRST103 when the requested range starts after the final row.
+  // Re-run the first range to obtain the exact count so the page can redirect to the last page.
+  if (error?.code === "PGRST103") {
+    const firstPage = await rpc.call(supabase, "discover_public_startups", args, { count: "exact" })
+      .range(0, DIRECTORY_PAGE_SIZE - 1);
+    if (firstPage.error) throw firstPage.error;
+    return { items: [], total: firstPage.count ?? 0 };
   }
+  if (error) throw error;
   return { items: (data ?? []).map(asCard), total: count ?? 0 };
 }
 

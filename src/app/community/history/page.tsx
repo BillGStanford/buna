@@ -15,7 +15,8 @@ export default async function CommunityHistoryPage() {
     supabase.from("community_thread_subscriptions").select("thread_id, created_at").eq("user_id", profile.id).order("created_at", { ascending: false }).limit(100),
   ]);
   if (threadError) throw threadError;
-  if (replyError) throw replyError;\n  if (followError) throw followError;
+  if (replyError) throw replyError;
+  if (followError) throw followError;
   const ids = [...new Set([...(replies ?? []).map((reply) => reply.thread_id), ...(follows ?? []).map((follow) => follow.thread_id)])];
   const { data: parentThreads } = ids.length ? await supabase.from("community_threads").select("id, title, status").in("id", ids) : { data: [] };
   const parents = new Map((parentThreads ?? []).map((thread) => [thread.id, thread]));

@@ -147,7 +147,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
           <div className="min-w-0">
             <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-              <div><div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-primary"><Flame className="h-4 w-4" /> What's moving</div><h3 className="mt-1 text-xl font-bold">Trending launches</h3><p className="mt-1 text-sm text-muted">New products earning attention from the community.</p></div>
+              <div><div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-primary"><Flame className="h-4 w-4" /> What&apos;s moving</div><h3 className="mt-1 text-xl font-bold">Trending launches</h3><p className="mt-1 text-sm text-muted">New products earning attention from the community.</p></div>
               <Link href="/launches" className="text-sm font-bold text-primary hover:underline">View all <ArrowRight className="inline h-4 w-4" /></Link>
             </div>
             {trending.length ? <LaunchList launches={trending} signedIn={Boolean(user)} /> : (
