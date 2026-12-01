@@ -26,7 +26,6 @@ export default async function ForYouPage() {
   const startups: StartupCardData[] = rows.map((row) => ({
     ...row,
     category: row.category_slug && row.category_name ? { slug: row.category_slug, name: row.category_name } : null,
-    follower_count: 0,
     match_reason: row.match_reasons?.[0] ?? undefined,
   }));
   const hasPreferences = profile.interests.length > 0 || profile.expertise.length > 0 || Boolean(profile.country);

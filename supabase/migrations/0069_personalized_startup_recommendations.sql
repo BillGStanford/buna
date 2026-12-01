@@ -18,6 +18,7 @@ returns table (
   updated_at timestamptz,
   category_slug text,
   category_name text,
+  follower_count integer,
   match_reasons text[]
 )
 language sql
@@ -34,6 +35,7 @@ as $$
     select s.id, s.slug, s.name, s.tagline, s.logo_url, s.country, s.city, s.stage,
            s.verification_status, s.is_featured, s.is_demo, s.published_at, s.updated_at,
            c.slug as category_slug, c.name as category_name,
+           (select count(*)::integer from public.follows follower where follower.target_type = 'startup' and follower.target_id = s.id) as follower_count,
            (
              case when c.slug = any(v.interests) then 6 else 0 end
              + case when coalesce(s.tags, '{}'::text[]) && v.interests then 4 else 0 end
@@ -60,7 +62,7 @@ as $$
   )
   select c.id, c.slug, c.name, c.tagline, c.logo_url, c.country, c.city, c.stage,
          c.verification_status, c.is_featured, c.is_demo, c.published_at, c.updated_at,
-         c.category_slug, c.category_name, c.match_reasons
+         c.category_slug, c.category_name, c.follower_count, c.match_reasons
     from candidates c
    order by c.match_score desc, c.published_at desc nulls last, c.id
    limit least(greatest(coalesce(p_limit, 24), 1), 48);
