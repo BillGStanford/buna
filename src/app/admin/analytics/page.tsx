@@ -15,7 +15,6 @@ type DailyRow = {
 };
 type PathRow = { day: string; path: string; event_count: number; unique_visitors: number };
 
-const DAY = 86_400_000;
 const fmt = (value: number) => value.toLocaleString();
 const pct = (numerator: number, denominator: number) =>
   denominator ? `${((numerator / denominator) * 100).toFixed(1)}%` : "—";
