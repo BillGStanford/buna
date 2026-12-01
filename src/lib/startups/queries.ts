@@ -70,12 +70,13 @@ export async function listStartups(p: DirectoryParams, _categories: CategoryOpti
   ) => { range: (from: number, to: number) => PromiseLike<{ data: unknown[] | null; count: number | null; error: { code?: string; message: string } | null }> };
 
   const from = (p.page - 1) * DIRECTORY_PAGE_SIZE;
-  const { data, count, error } = await rpc("discover_public_startups", {
+  const query = rpc.call(supabase, "discover_public_startups", {
     p_feed: p.feed, p_query: p.q, p_country: p.country, p_city: p.city,
     p_category_slug: p.category, p_stage: p.stage, p_fundraising_status: p.fundraisingStatus,
     p_funding_round: p.fundingRound, p_business_model: p.businessModel,
     p_target_geography: p.targetGeography, p_verification_status: p.verificationStatus, p_sort: p.sort,
-  }, { count: "exact" }).range(from, from + DIRECTORY_PAGE_SIZE - 1);
+  }, { count: "exact" });
+  const { data, count, error } = await query.range(from, from + DIRECTORY_PAGE_SIZE - 1);
 
   if (error) throw error;
   return { items: (data ?? []).map(asCard), total: count ?? 0 };
