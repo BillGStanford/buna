@@ -69,3 +69,5 @@
 - **Ranking is signal-based, not pay-to-rank.** Trending combines recent first-party startup events, public company updates, recent profile views and public follower counts. Rising compares the latest seven-day activity window with the preceding seven-day window. Most Followed uses the public follower-count aggregate. No private investor saves, private profile edits, or confidential analytics are used.
 - **Public activity timeline:** company announcements, public changelog entries, public milestones and published launches are combined on the startup profile. Private updates and internal profile-change audit logs are excluded.
 - **Fairness:** feeds use bounded page sizes, stable tie-break ordering, and do not use lifetime launch votes as a proxy for company popularity. Editorial Featured status remains a separate curated feed.
+
+- **Community nested-reply RLS:** parent-reply validation is delegated to a narrowly scoped SECURITY DEFINER predicate to avoid recursive evaluation of the community_replies INSERT policy. The helper only returns whether a published parent belongs to the same thread; it exposes no row contents.
