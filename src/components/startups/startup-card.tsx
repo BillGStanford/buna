@@ -20,7 +20,7 @@ export function StartupCard({ startup }: { startup: StartupCardData }) {
             </Link>
           </h3>
           {startup.verification_status === "verified" ? (
-            <span className="inline-flex items-center gap-1 text-xs font-medium text-primary-deep" title="Verified by Buna">
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-primary-deep" title="Buna reviewed supporting evidence for this listing. Verification is not an endorsement, investment recommendation or guarantee.">
               <BadgeCheck className="h-4 w-4" aria-hidden="true" /><span className="sr-only">Verified by Buna</span>
             </span>
           ) : null}

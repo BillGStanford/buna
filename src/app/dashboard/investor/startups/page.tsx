@@ -29,7 +29,7 @@ export default async function InvestorSavedStartupsPage() {
     supabase.from("startup_announcements").select("id,startup_id,title,body,published_at,announcement_type").in("startup_id", startupIds).eq("is_public", true).not("published_at", "is", null).order("published_at", { ascending: false }).limit(30),
     supabase.from("startup_changelog").select("id,startup_id,title,body,released_on").in("startup_id", startupIds).eq("is_public", true).order("released_on", { ascending: false }).limit(30),
     supabase.from("startup_milestones").select("id,startup_id,title,description,completed_at,target_date").in("startup_id", startupIds).eq("is_public", true).order("completed_at", { ascending: false, nullsFirst: false }).limit(30),
-  ]) : [{ data: [] }, { data: [] }, { data: [] }, { data: [] }];
+  ]) : [{ data: [], error: null }, { data: [], error: null }, { data: [], error: null }, { data: [], error: null }];
   for (const result of [updatesResult, announcementsResult, releasesResult, milestonesResult]) {
     if (result.error) throw result.error;
   }
