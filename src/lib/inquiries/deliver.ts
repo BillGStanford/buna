@@ -70,12 +70,30 @@ export async function deliverInquiryEmails(inquiryId: string): Promise<"sent" | 
   }
 }
 
+export type RetryResult = { attempted: number; sent: number; failed: number; notConfigured: number; errors: number };
+
 /** Retries recent inquiries whose email didn't go out (called by the daily job). */
-export async function retryPendingInquiryEmails(limit = 25): Promise<number> {
-  if (!isServiceRoleConfigured()) return 0;
+export async function retryPendingInquiryEmails(limit = 25): Promise<RetryResult> {
+  const result: RetryResult = { attempted: 0, sent: 0, failed: 0, notConfigured: 0, errors: 0 };
+  if (!isServiceRoleConfigured()) return result;
   const admin = createAdminClient();
-  const { data } = await admin.rpc("pending_inquiry_emails", { p_limit: limit });
-  const ids = ((data ?? []) as { id: string }[]).map((r) => r.id);
-  for (const id of ids) await deliverInquiryEmails(id);
-  return ids.length;
+  const { data, error } = await admin.rpc("pending_inquiry_emails", { p_limit: limit });
+  if (error) {
+    log.error("pending_inquiry_emails failed", error);
+    result.errors++;
+    return result;
+  }
+  for (const { id } of (data ?? []) as { id: string }[]) {
+    result.attempted++;
+    try {
+      const status = await deliverInquiryEmails(id);
+      if (status === "sent") result.sent++;
+      else if (status === "failed") result.failed++;
+      else result.notConfigured++;
+    } catch (err) {
+      log.error("inquiry retry threw", err);
+      result.errors++;
+    }
+  }
+  return result;
 }

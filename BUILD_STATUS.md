@@ -38,7 +38,7 @@ The GitHub changes do not prove that live services are configured or that produc
 
 Before production release:
 
-1. Inspect the linked Supabase project's migration history and compare it with migrations 0033–0037.
+1. Inspect the linked Supabase project's migration history and compare it with every file in `supabase/migrations/` (0001–0070).
 2. Back up production and apply migrations only after resolving any existing schema drift.
 3. Verify Supabase Auth, RLS, private Storage, and signed-document access in the live project.
 4. Verify Vercel environment variables and production build.

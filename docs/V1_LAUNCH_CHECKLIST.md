@@ -6,9 +6,9 @@ This is the operator runbook for taking the current Buna V1 codebase from GitHub
 
 - [ ] Work from the latest `main`; do not deploy an old feature branch.
 - [ ] Confirm the GitHub Actions **app** and **sql** jobs pass.
-- [ ] Resolve the failing **integration** job on the current main commit. Do not mark V1 ready while it fails. Record each failing assertion, fix the product or test fixture as appropriate, and rerun the complete workflow.
+- [ ] Confirm the GitHub Actions **integration** job passes.
 - [ ] Run locally: `npm ci`, `npm run check`, `npm run db:test`, `npm run build`, and `npm run test:integration` (the integration suite requires its documented Postgres and PostgREST setup).
-- [ ] Run `npm audit` and review production and development dependencies separately. The current install reports 20 vulnerabilities (including 2 critical and 3 high); identify the affected packages, update safely, rerun the full suite, and do not use `npm audit fix --force` blindly.
+- [ ] Run `npm audit --omit=dev` and review the results. Do not use `npm audit fix --force` blindly.
 - [ ] Review the final diff and migration list. Database changes must be additive, tested, and committed before deployment.
 - [ ] PR #23 is merged. Before using investor multi-role functionality in production, verify migration `0026_investor_multi_role_memberships.sql` is applied; the app uses the `roles` column and RPC.
 
@@ -32,7 +32,8 @@ Namecheap DNS instructions: https://www.namecheap.com/support/knowledgebase/arti
 4. Ensure there is only one SPF TXT record for a given hostname. If another email service already has SPF, merge the authorized senders into one SPF record rather than creating a second SPF record.
 5. Add a DMARC TXT record for the sending domain. Start with a monitoring policy such as `p=none` and a monitored reporting address; tighten policy after observing legitimate delivery.
 6. Wait for Resend to show the domain as verified. Send test messages to more than one provider (for example Gmail and Outlook) and inspect inbox, spam, headers, and authentication results (SPF, DKIM, DMARC).
-7. Disable click/open link tracking for authentication messages so Resend does not rewrite or consume Supabase confirmation URLs.8. Create a dedicated Resend API key for production. Store it only in Vercel environment variables and Supabase SMTP settings. Never commit it or paste it into chat.
+7. Disable click/open link tracking for authentication messages so Resend does not rewrite or consume Supabase confirmation URLs.
+8. Create a dedicated Resend API key for production. Store it only in Vercel environment variables and Supabase SMTP settings. Never commit it or paste it into chat.
 
 Resend SMTP credentials for Supabase Auth:
 - Host: `smtp.resend.com`

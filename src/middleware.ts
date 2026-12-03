@@ -14,7 +14,8 @@ function createContentSecurityPolicy(nonce: string): string {
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`,
     "style-src 'self' 'unsafe-inline'",
-    `img-src 'self' data: blob: ${supabaseOrigin}`.trim(),
+    // Founders can link a logo hosted anywhere, and website icons redirect to Google's service.
+    `img-src 'self' data: blob: https: ${supabaseOrigin}`.trim(),
     "font-src 'self' data:",
     `connect-src 'self' ${supabaseOrigin} ${websocketOrigin}`.trim(),
     "object-src 'none'",
