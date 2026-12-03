@@ -7,6 +7,7 @@ import { createLogger } from "@/lib/logger";
 import crypto from "node:crypto";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 const log = createLogger("cron");
 
 function authorized(request: NextRequest): boolean {
@@ -46,6 +47,10 @@ export async function GET(request: NextRequest) {
   const platformAnalyticsPruned = await admin.rpc("prune_platform_analytics_events");
   if (platformAnalyticsPruned.error) log.error("prune_platform_analytics_events failed", platformAnalyticsPruned.error);
   if (analyticsPruned.error) log.error("prune_startup_analytics_events failed", analyticsPruned.error);
+  const databaseOk = [published, announcements, featuredCampaigns, expired, reminders, launchReminders, pruned, analyticsPruned, platformAnalyticsPruned].every((r) => !r.error);
+  const emailOk = [inquiryRetries, emails].every((r) => r.failed === 0 && r.errors === 0);
+  const ok = databaseOk && emailOk;
+  // A non-2xx status makes a partial failure visible in the scheduler's logs.
   return NextResponse.json({
     launchesPublished: published.data ?? 0,
     announcementsDispatched: announcements.data ?? 0,
@@ -57,6 +62,6 @@ export async function GET(request: NextRequest) {
     emails,
     analyticsEventsPruned: analyticsPruned.data ?? 0,
     platformAnalyticsEventsPruned: platformAnalyticsPruned.data ?? 0,
-    ok: !published.error && !announcements.error && !featuredCampaigns.error && !pruned.error && !expired.error && !reminders.error && !launchReminders.error && !analyticsPruned.error && !platformAnalyticsPruned.error,
-  });
+    ok,
+  }, { status: ok ? 200 : 500 });
 }

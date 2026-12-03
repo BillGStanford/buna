@@ -9,6 +9,7 @@ import { idleState } from "@/lib/types";
 
 export function AvatarForm({ name, avatarUrl }: { name: string; avatarUrl: string | null }) {
   const [state, action] = useActionState(uploadAvatarAction, idleState);
+  const [removeState, removeAction] = useActionState(removeAvatarAction, idleState);
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
       <Avatar name={name} src={avatarUrl} size={72} />
@@ -22,10 +23,11 @@ export function AvatarForm({ name, avatarUrl }: { name: string; avatarUrl: strin
         <p className="text-xs text-muted">JPEG, PNG or WebP, up to 2 MB.</p>
         <FormMessage state={state} />
         {avatarUrl ? (
-          <form action={removeAvatarAction}>
+          <form action={removeAction}>
             <SubmitButton size="sm" variant="ghost">Remove photo</SubmitButton>
           </form>
         ) : null}
+        <FormMessage state={removeState} />
       </div>
     </div>
   );

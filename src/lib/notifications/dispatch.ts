@@ -8,7 +8,7 @@ import { safeRedirectPath } from "@/lib/utils";
 
 const log = createLogger("notifications");
 
-export type DispatchResult = { claimed: number; sent: number; failed: number; notConfigured: number };
+export type DispatchResult = { claimed: number; sent: number; failed: number; notConfigured: number; errors: number };
 
 /**
  * Sends queued notification emails. Rows are claimed atomically in the database (so concurrent runs
@@ -16,21 +16,31 @@ export type DispatchResult = { claimed: number; sent: number; failed: number; no
  * not_configured (the email provider isn't set up — the in-app notification still exists).
  */
 export async function dispatchNotificationEmails(limit = 25): Promise<DispatchResult> {
-  const result: DispatchResult = { claimed: 0, sent: 0, failed: 0, notConfigured: 0 };
+  const result: DispatchResult = { claimed: 0, sent: 0, failed: 0, notConfigured: 0, errors: 0 };
   if (!isServiceRoleConfigured()) return result;
   const admin = createAdminClient();
   const { data, error } = await admin.rpc("claim_notification_emails", { p_limit: limit });
   if (error) {
     log.error("claim failed", error);
+    result.errors++;
     return result;
   }
   const rows = (data ?? []) as { id: string; email: string; title: string; body: string | null; url: string | null }[];
   result.claimed = rows.length;
   const configured = isEmailConfigured();
 
+  // A status that can't be saved is reported, not swallowed.
+  const finish = async (id: string, status: "sent" | "failed" | "not_configured", reason: string | null) => {
+    const { error: finishError } = await admin.rpc("finish_notification_email", { p_id: id, p_status: status, p_error: reason });
+    if (finishError) {
+      log.error("could not record email status", finishError);
+      result.errors++;
+    }
+  };
+
   for (const row of rows) {
     if (!configured) {
-      await admin.rpc("finish_notification_email", { p_id: row.id, p_status: "not_configured", p_error: null });
+      await finish(row.id, "not_configured", null);
       result.notConfigured++;
       continue;
     }
@@ -43,10 +53,10 @@ export async function dispatchNotificationEmails(limit = 25): Promise<DispatchRe
     });
     const sent = await sendEmail({ to: row.email, subject: row.title, html, text });
     if (sent.status === "sent") {
-      await admin.rpc("finish_notification_email", { p_id: row.id, p_status: "sent", p_error: null });
+      await finish(row.id, "sent", null);
       result.sent++;
     } else {
-      await admin.rpc("finish_notification_email", { p_id: row.id, p_status: "failed", p_error: sent.status === "failed" ? sent.error : "not configured" });
+      await finish(row.id, "failed", sent.status === "failed" ? sent.error : "not configured");
       result.failed++;
     }
   }

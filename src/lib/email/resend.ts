@@ -22,10 +22,8 @@ export async function sendEmail(input: {
   text: string;
   replyTo?: string;
 }): Promise<SendResult> {
-  const sender = process.env.EMAIL_FROM?.trim() ?? "";
-  const isPlaceholderSender = /your-verified-domain\.com|example\.(com|org|net)/i.test(sender);
-  if (!isEmailConfigured() || isPlaceholderSender) {
-    if (isPlaceholderSender) log.error("EMAIL_FROM still uses the example placeholder; configure a sender on a domain verified in Resend");
+  if (!isEmailConfigured()) {
+    if (process.env.EMAIL_FROM?.trim()) log.error("email is not sent: check RESEND_API_KEY and that EMAIL_FROM is a real sender address");
     return { status: "not_configured" };
   }
   try {

@@ -116,12 +116,21 @@ export async function uploadAvatarAction(_prev: ActionState, formData: FormData)
   return { status: "success", message: "Photo updated." };
 }
 
-export async function removeAvatarAction(): Promise<void> {
+export async function removeAvatarAction(_prev: ActionState, _formData: FormData): Promise<ActionState> {
   const profile = await requireActiveProfile();
   const supabase = await createClient();
   const old = storagePathFromPublicUrl(profile.avatar_url, "avatars");
-  await supabase.from("profiles").update({ avatar_url: null }).eq("id", profile.id);
-  if (old) await supabase.storage.from("avatars").remove([old]);
+  const { error } = await supabase.from("profiles").update({ avatar_url: null }).eq("id", profile.id);
+  if (error) {
+    log.error("avatar removal failed", error);
+    return { status: "error", message: "We couldn’t remove your photo. Please try again." };
+  }
+  if (old) {
+    // The profile no longer shows the photo; a leftover file is logged for cleanup.
+    const { error: storageError } = await supabase.storage.from("avatars").remove([old]);
+    if (storageError) log.error("avatar file delete failed", storageError);
+  }
   revalidatePath("/", "layout");
+  return { status: "success", message: "Photo removed." };
 }
 

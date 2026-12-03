@@ -69,11 +69,39 @@ export function isServiceRoleConfigured(): boolean {
   }).success;
 }
 
-export function isEmailConfigured(): boolean {
-  return Boolean(process.env.RESEND_API_KEY?.trim() && process.env.EMAIL_FROM?.trim());
+const PLACEHOLDER_SENDER = /your-verified-domain|your-domain|@(?:[\w-]+\.)*example\.(?:com|org|net)\b/i;
+const ADDRESS = /^[^\s@<>,]+@[^\s@<>,]+\.[^\s@<>,]+$/;
+
+/** A bare address or `Name <address>`, and not a copied example value. */
+export function isValidSender(value: string | null | undefined): boolean {
+  const sender = value?.trim() ?? "";
+  const address = /^[^<>]*<([^<>]+)>$/.exec(sender)?.[1] ?? sender;
+  return ADDRESS.test(address) && !PLACEHOLDER_SENDER.test(sender);
 }
 
+/** The single rule used by both the sender and the health check. */
+export function isEmailConfigured(): boolean {
+  return (process.env.RESEND_API_KEY?.trim().length ?? 0) >= 10 && isValidSender(process.env.EMAIL_FROM);
+}
+
+/** True for a public https origin (not localhost). */
+export function isProductionSiteUrl(value: string | null | undefined): boolean {
+  try {
+    const url = new URL(value?.trim() ?? "");
+    return url.protocol === "https:" && !["localhost", "127.0.0.1", "[::1]", "0.0.0.0"].includes(url.hostname);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The public origin. A Vercel production deployment must set it explicitly, so a build fails
+ * instead of sending localhost links to members. Elsewhere it falls back for development.
+ */
 export function getSiteUrl(): string {
-  const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim() || "http://localhost:3000";
-  return raw.replace(/\/+$/, "");
+  const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (process.env.VERCEL_ENV === "production" && !isProductionSiteUrl(raw)) {
+    throw new EnvError(["NEXT_PUBLIC_SITE_URL"]);
+  }
+  return (raw || "http://localhost:3000").replace(/\/+$/, "");
 }
