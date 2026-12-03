@@ -113,6 +113,7 @@ export function MarketingKit({ kind, slug, name, tagline, site, upcoming = false
 
   const opts = { format, lang, theme } as const;
   const previewSrc = marketingImagePath(kind, slug, opts);
+  const landscapePreviewSrc = marketingImagePath(kind, slug, { format: "card", lang, theme });
   const downloadHref = marketingImagePath(kind, slug, { ...opts, download: true });
   const filename = marketingFilename(kind, slug, opts);
   const caption = buildCaption({ lang, kind, name, tagline, upcoming, url: trackedPageUrl(site, kind, slug, "buna_share", "caption") });
@@ -184,9 +185,19 @@ export function MarketingKit({ kind, slug, name, tagline, site, upcoming = false
 
   return (
     <>
-      <Button variant="secondary" size="sm" onClick={() => setOpen(true)}>
-        <ImageDown className="h-4 w-4" aria-hidden="true" />Download Marketing Image
-      </Button>
+      <div className="flex w-full flex-col items-start gap-3">
+        <Button variant="secondary" size="sm" onClick={() => setOpen(true)}>
+          <ImageDown className="h-4 w-4" aria-hidden="true" />Download Marketing Image
+        </Button>
+        <div className="w-full max-w-[480px]">
+          <Preview
+            src={landscapePreviewSrc}
+            width={MARKETING_FORMATS.card.width}
+            height={MARKETING_FORMATS.card.height}
+            alt={`Landscape preview of the marketing image for ${name}`}
+          />
+        </div>
+      </div>
       <Dialog open={open} onClose={() => setOpen(false)} wide title="Share this on social media"
         description={`Pick a size and language. Every image carries your ${label}’s details and links back to Buna.`}>
         {open ? (
