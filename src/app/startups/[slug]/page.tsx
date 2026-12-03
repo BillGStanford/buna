@@ -193,7 +193,7 @@ export default async function StartupProfilePage({ params, searchParams }: Props
             {investorPortal?.investor && !isPreview ? <SaveStartupForInvestorButton startupId={s.id} saved={investorHasSaved} /> : null}
             {investorPortal?.investor && !isPreview ? <form action={requestStartupDocumentsAction} className="inline-flex items-center gap-2"><input type="hidden" name="startupId" value={s.id}/><input name="message" aria-label="Message to startup team" placeholder="Message (optional)" className="w-36 rounded-md border border-line bg-canvas px-2 py-2 text-xs"/><button type="submit" className={buttonStyles("secondary","sm")}>Request data room</button></form> : null}
             <ShareButton url={pageUrl} title={s.name} />
-            {!isPreview && !s.is_demo ? <MarketingKit kind="startups" slug={s.slug} name={s.name} tagline={s.tagline} site={getSiteUrl()} /> : null}
+            
             {!isPreview ? <Link href="#contact" className={buttonStyles("secondary","sm")}>Contact team</Link> : null}
             {!isPreview && !s.is_demo ? (
               user ? (
@@ -231,6 +231,7 @@ export default async function StartupProfilePage({ params, searchParams }: Props
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]">
         <div className="min-w-0 space-y-6">
+          {!isPreview && !s.is_demo ? <MarketingKit kind="startups" slug={s.slug} name={s.name} tagline={s.tagline} site={getSiteUrl()} /> : null}
           <Card id="overview">
             <CardHeader><h2 className="font-semibold">About</h2></CardHeader>
             <CardBody className="space-y-3">
