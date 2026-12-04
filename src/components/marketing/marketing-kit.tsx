@@ -12,7 +12,7 @@ import {
   FORMAT_INFO, LANG_INFO, MARKETING_FORMATS, MARKETING_LANGS, MARKETING_THEMES, SHARE_FORMATS, THEME_INFO,
   marketingFilename, marketingImagePath, type MarketingKind, type MarketingLang, type MarketingTheme,
 } from "@/lib/marketing/constants";
-import { REFERRAL_CODE_RE, withReferral } from "@/lib/share";
+import { REFERRAL_CODE_RE, REFERRAL_REWARD_TEXT, withReferral } from "@/lib/share";
 import { buildCaption } from "@/lib/marketing/copy";
 import { embedHtml, embedMarkdown, trackedPageUrl } from "@/lib/marketing/embed";
 
@@ -162,7 +162,7 @@ export function MarketingKit({ kind, slug, name, tagline, site, upcoming = false
           ) : null}
         </div>
       </div>
-      {ref ? <p className="text-sm font-medium text-primary-deep md:col-span-2">Your referral code is on this image and in the caption. You earn 100 points for each person who joins with it.</p> : null}
+      {ref ? <p className="text-sm font-medium text-primary-deep md:col-span-2">Your referral code is on this image and in the caption. {REFERRAL_REWARD_TEXT}</p> : null}
       <div className="md:col-span-2">
         <CopyField label="Ready-to-post caption" value={caption} rows={5} />
       </div>

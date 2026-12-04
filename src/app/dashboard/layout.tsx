@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { DashboardNav } from "@/components/dashboard/dashboard-nav";
+import { Avatar } from "@/components/ui/avatar";
 import { Alert } from "@/components/ui/alert";
 import { availableNav, dashboardNavFor } from "@/config/site";
 import { requireProfile } from "@/lib/auth/session";
@@ -24,17 +25,16 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const needsInterests = (profile.interests?.length ?? 0) === 0;
 
   return (
-    <div className="container-page grid gap-6 py-6 sm:py-8 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-8">
-      <aside>
-        <p className="mb-2 hidden px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted lg:block">
-          {profile.professional_role === "Investor" ? "Investor workspace" :
-            profile.professional_role === "Founder / Co-founder" || profile.professional_role === "Entrepreneur / Aspiring founder" ? "Founder workspace" : "Your Buna"}
-        </p>
+    <div className="container-page grid gap-6 py-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-10 lg:py-8">
+      <aside aria-label="Workspace menu" className="min-w-0 lg:border-r lg:border-line lg:pr-5">
+        <div className="mb-5 flex items-center gap-3">
+          <Avatar name={profile.display_name} src={profile.avatar_url} size={44} />
+          <div className="min-w-0">
+            <p className="truncate font-bold">{profile.display_name}</p>
+            <p className="text-sm text-muted">{profile.professional_role === "Investor" ? "Investor mode" : "Non-investor mode"}</p>
+          </div>
+        </div>
         <DashboardNav items={navItems} />
-        <p className="mt-3 hidden px-3 text-xs text-muted lg:block">
-          Your menu reflects your account role and approved access.{" "}
-          <Link href="/dashboard/settings" className="underline">Manage account</Link>.
-        </p>
       </aside>
       <div className="min-w-0 space-y-7">
         {profile.is_suspended ? (

@@ -21,3 +21,6 @@ export function shareTargets(url: string, text: string) {
     { name: "Email", href: `mailto:?subject=${t}&body=${u}` },
   ];
 }
+
+/** The existing referral rewards, worded once for every share surface. */
+export const REFERRAL_REWARD_TEXT = "Each signup earns you 100 points toward Buna rewards: Founding Supporter (3), Founder Circle (5) and Community Builder (10).";
