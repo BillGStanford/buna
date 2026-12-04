@@ -41,3 +41,14 @@
 
 @keyframes skeleton-pulse { 50% { opacity: 0.5; } }
 .animate-skeleton { animation: skeleton-pulse 1.6s ease-in-out infinite; }
+
+/* Dashboard pages: editorial layout shared by every page behind the sidebar. */
+.workspace h1 { font-size: 1.875rem; line-height: 2.25rem; letter-spacing: -0.03em; font-weight: 800; }
+.workspace > div > :first-child:has(h1) { border-bottom: 2px solid rgb(var(--ink)); padding-bottom: 1rem; }
+.workspace [data-card]:has(> [data-card-head]) { border: 0; border-radius: 0; box-shadow: none; background: transparent; }
+.workspace [data-card] > [data-card-head] { background: transparent; border-bottom: 2px solid rgb(var(--ink)); padding: 0 0 0.5rem; }
+.workspace [data-card] > [data-card-head] :is(h2, h3) { font-size: 1.125rem; font-weight: 700; }
+.workspace [data-card] > [data-card-head] ~ [data-card-body] { padding-left: 0; padding-right: 0; }
+.workspace [data-card]:not(:has(> [data-card-head])) { border-radius: 1rem; box-shadow: none; }
+.workspace ul.divide-y.border { border-radius: 1rem; overflow: hidden; }
+.workspace table th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: rgb(var(--muted)); }

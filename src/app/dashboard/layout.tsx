@@ -36,7 +36,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         </div>
         <DashboardNav items={navItems} />
       </aside>
-      <div className="min-w-0 space-y-7">
+      <div className="workspace min-w-0 space-y-7">
         {profile.is_suspended ? (
           <Alert tone="error" title="Your account is suspended">
             You can sign in and view your information, but you can’t create or change public content.
