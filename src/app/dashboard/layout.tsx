@@ -31,7 +31,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           <Avatar name={profile.display_name} src={profile.avatar_url} size={44} />
           <div className="min-w-0">
             <p className="truncate font-bold">{profile.display_name}</p>
-            <p className="text-sm text-muted">{profile.professional_role === "Investor" ? "Investor mode" : "Non-investor mode"}</p>
+            <p className="text-sm text-muted">{profile.professional_role === "Investor" ? "Investor mode" : "Business Owner"}</p>
           </div>
         </div>
         <DashboardNav items={navItems} />

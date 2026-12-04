@@ -1,11 +1,11 @@
 import Link from "next/link";
 import {
-  ArrowRight, ArrowUpRight, BriefcaseBusiness, CalendarClock, Compass, Flame,
-  Globe2, MessageSquare, Rocket, Search, Sparkles, Users,
+  ArrowRight, ArrowUpRight, BriefcaseBusiness, ChevronUp, Flame,
+  Globe2, MessageSquare, Search, Users,
 } from "lucide-react";
 import { StartupGrid } from "@/components/startups/startup-card";
 import { StartupLogo } from "@/components/startups/startup-logo";
-import { FeaturedSpotlightCarousel } from "@/components/home/featured-spotlight-carousel";
+import { buttonStyles } from "@/components/ui/button";
 import { getUser } from "@/lib/auth/session";
 import { createLogger } from "@/lib/logger";
 import { getHomeData } from "@/lib/startups/queries";
@@ -40,144 +40,93 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const { featured, recent, categories } = data;
   const populated = categories.filter((category) => category.startup_count > 0).slice(0, 10);
   const newest = recent.slice(0, 5);
-  const spotlight = trending[0] ?? null;
+  const showLaunches = trending.length >= 3;
+  const board: { id: string; href: string; name: string; tagline: string | null; logo: string | null; votes: number | null }[] = showLaunches
+    ? trending.slice(0, 5).map((l) => ({ id: l.id, href: "/launches/" + l.slug, name: l.name, tagline: l.tagline, logo: l.logo_url, votes: l.vote_count }))
+    : newest.map((n) => ({ id: n.id, href: "/startups/" + n.slug, name: n.name, tagline: n.tagline, logo: n.logo_url, votes: null }));
 
   return (
     <>
       {notice === "account_deleted" ? <div className="container-page pt-5"><Alert tone="success">Your account has been deleted. Thanks for being part of Buna.</Alert></div> : null}
 
-      <section className="relative isolate overflow-hidden bg-[#071F19] text-white">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-36 -top-44 h-[42rem] w-[42rem] rounded-full bg-emerald-400/20 blur-[110px]" />
-        <div aria-hidden="true" className="pointer-events-none absolute -bottom-72 left-[12%] h-[38rem] w-[38rem] rounded-full bg-primary/35 blur-[100px]" />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.08]" style={{ backgroundImage: "linear-gradient(rgba(255,255,255,.24) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.24) 1px, transparent 1px)", backgroundSize: "72px 72px" }} />
-        <div aria-hidden="true" className="pointer-events-none absolute right-[7%] top-1/2 hidden h-[32rem] w-[32rem] -translate-y-1/2 rounded-full border border-emerald-100/10 lg:block" />
-        <div className="container-page relative py-16 sm:py-20 lg:py-24">
-          <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1.12fr)_minmax(21rem,.88fr)] lg:gap-16">
-            <div className="max-w-3xl">
-              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200/25 bg-emerald-100/[0.08] px-3.5 py-2 text-[11px] font-bold tracking-[0.12em] text-emerald-100 backdrop-blur">
-                <Globe2 className="h-3.5 w-3.5" aria-hidden="true" />
-                ETHIOPIA ROOTED. AFRICA CONNECTED.
-                <span className="ml-1 h-1.5 w-1.5 rounded-full bg-emerald-300 shadow-[0_0_12px_rgba(110,231,183,.9)]" />
-              </div>
-              <h1 className="mt-7 max-w-4xl text-[3.15rem] font-extrabold leading-[0.98] tracking-[-0.065em] text-white sm:text-6xl lg:text-[5rem]">
-                Where <span className="bg-gradient-to-r from-emerald-200 via-lime-100 to-white bg-clip-text text-transparent">Billionaires</span> Are Made.
-              </h1>
-              <p className="mt-7 max-w-2xl text-base leading-relaxed text-white/75 sm:text-lg">
-                The next great company can come from anywhere. Discover ambitious African startups, meet the founders building them, and find the people and opportunities that help big ideas grow.
-              </p>
-              <form action="/startups" method="get" role="search" aria-label="Search Buna" className="mt-8 flex max-w-2xl flex-col gap-2 rounded-2xl border border-white/15 bg-white/[0.09] p-2 shadow-2xl shadow-black/20 backdrop-blur-xl sm:flex-row">
-                <label htmlFor="home-q" className="sr-only">Search startups, founders and products</label>
-                <div className="relative min-w-0 flex-1">
-                  <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-white/50" aria-hidden="true" />
-                  <input id="home-q" name="q" type="search" maxLength={80} placeholder="Find a startup, product or founder..." className="h-12 w-full rounded-xl border-0 bg-transparent pl-12 pr-4 text-sm text-white outline-none placeholder:text-white/50 focus:ring-2 focus:ring-emerald-200/60" />
-                </div>
-                <button type="submit" className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-emerald-200 px-6 text-sm font-extrabold text-[#08251C] shadow-lg shadow-emerald-950/20 transition hover:bg-white">Explore Buna <ArrowRight className="h-4 w-4" /></button>
-              </form>
-              <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
-                <Link href="/startups" className="text-sm font-semibold text-white/80 underline decoration-white/25 underline-offset-4 transition hover:text-emerald-100">Explore startups</Link>
-                <Link href="/founders" className="text-sm font-semibold text-white/80 underline decoration-white/25 underline-offset-4 transition hover:text-emerald-100">Meet founders</Link>
-                <Link href="/launches" className="text-sm font-semibold text-white/80 underline decoration-white/25 underline-offset-4 transition hover:text-emerald-100">Discover launches</Link>
-                <span className="hidden h-4 w-px bg-white/20 sm:block" />
-                <Link href={user ? "/dashboard/startup/new" : "/signup?next=%2Fdashboard%2Fstartup%2Fnew"} className="inline-flex items-center gap-1.5 text-sm font-extrabold text-emerald-200 transition hover:text-white">Build something great <ArrowUpRight className="h-4 w-4" /></Link>
-              </div>
-              <div className="mt-8 flex items-center gap-3 text-xs text-white/55">
-                <span className="flex -space-x-1.5" aria-hidden="true"><span className="h-2.5 w-2.5 rounded-full border border-[#071F19] bg-emerald-200" /><span className="h-2.5 w-2.5 rounded-full border border-[#071F19] bg-lime-300" /><span className="h-2.5 w-2.5 rounded-full border border-[#071F19] bg-teal-300" /></span>
-                <span>For founders, investors and everyone building what comes next.</span>
-              </div>
-            </div>
-
-            <div className="relative mx-auto w-full max-w-md lg:ml-auto">
-              <div aria-hidden="true" className="absolute -inset-5 rotate-[4deg] rounded-[2rem] border border-emerald-100/15 bg-emerald-100/[0.035]" />
-              <div aria-hidden="true" className="absolute -inset-2 -rotate-[3deg] rounded-[1.8rem] border border-white/10" />
-              <div className="relative overflow-hidden rounded-[1.65rem] border border-white/70 bg-[#F7FBF8] p-5 text-ink shadow-[0_30px_90px_rgba(0,0,0,.35)] sm:p-6">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.14em] text-primary-deep"><span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-pale"><Flame className="h-4 w-4" /></span> On Buna right now</div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-emerald-900"><span className="h-1.5 w-1.5 rounded-full bg-emerald-600" /> Live discovery</span>
-                </div>
-                <FeaturedSpotlightCarousel startups={featured} fallbackLaunch={spotlight} />
-                <div className="mt-5 grid grid-cols-2 gap-2">
-                  <div className="rounded-xl border border-[#E5EEE8] bg-white p-3"><p className="text-[10px] font-bold uppercase tracking-wide text-muted">Discover</p><p className="mt-1 text-sm font-extrabold">New possibilities</p></div>
-                  <div className="rounded-xl border border-[#E5EEE8] bg-white p-3"><p className="text-[10px] font-bold uppercase tracking-wide text-muted">Get involved</p><p className="mt-1 text-sm font-extrabold">Vote & connect</p></div>
-                </div>
-              </div>
-              <div className="relative mt-5 flex items-center justify-center gap-2 text-xs font-medium tracking-wide text-emerald-100/55"><span className="h-px flex-1 bg-white/15" /><span>Big ambition. Shared opportunity.</span><span className="h-px flex-1 bg-white/15" /></div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="border-b border-line bg-surface" aria-label="Latest activity">
-        <div className="container-page flex min-h-14 items-center gap-4 overflow-hidden py-3">
-          <span className="shrink-0 text-[10px] font-bold uppercase tracking-[0.16em] text-primary">Discovering</span>
-          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-5 gap-y-2">
-            {(trending.length ? trending.slice(0, 4).map((launch) => ({ id: launch.id, name: launch.name, href: "/launches/" + launch.slug, meta: launch.vote_count + " votes" })) : newest.slice(0, 4).map((startup) => ({ id: startup.id, name: startup.name, href: "/startups/" + startup.slug, meta: "New startup" }))).map((item) => (
-              <Link key={item.id} href={item.href} className="inline-flex items-center gap-2 text-xs font-semibold text-ink no-underline hover:text-primary"><span className="h-1.5 w-1.5 rounded-full bg-primary" />{item.name}<span className="font-normal text-muted">{item.meta}</span></Link>
-            ))}
-            {!trending.length && !newest.length ? <span className="text-xs text-muted">New discoveries will appear here as the ecosystem grows.</span> : null}
-          </div>
-          <Link href="/launches" className="hidden shrink-0 items-center gap-1 text-xs font-bold text-primary hover:underline sm:inline-flex">All launches <ArrowRight className="h-3.5 w-3.5" /></Link>
-        </div>
-      </section>
-
-      <section className="container-page py-10 sm:py-14" aria-label="Explore the ecosystem">
-        <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
-          <div><p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">The ecosystem, in motion</p><h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Find your next discovery.</h2><p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">A live window into the products, companies and people shaping what comes next.</p></div>
-          <Link href="/startups" className="inline-flex items-center gap-2 text-sm font-bold text-primary hover:underline">Explore the full ecosystem <ArrowRight className="h-4 w-4" /></Link>
-        </div>
-
-        <div className="grid items-start gap-5 lg:grid-cols-[minmax(13rem,.78fr)_minmax(0,1.65fr)_minmax(14rem,.82fr)]">
-          <aside className="space-y-5">
-            <section className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
-              <div className="flex items-center justify-between"><h3 className="text-sm font-bold">Browse by sector</h3><Compass className="h-4 w-4 text-primary" /></div>
-              <nav className="mt-4 space-y-1" aria-label="Startup categories">
-                {populated.length ? populated.map((category) => (
-                  <Link key={category.slug} href={"/startups?category=" + category.slug} className="flex items-center justify-between gap-2 rounded-lg px-2.5 py-2.5 text-sm text-ink no-underline transition hover:bg-primary-pale hover:text-primary"><span className="truncate">{category.name}</span><span className="text-xs tabular-nums text-muted">{category.startup_count}</span></Link>
-                )) : <p className="rounded-lg bg-primary-pale p-3 text-sm text-muted">Categories will appear as more startups are listed.</p>}
-              </nav>
-              <Link href="/startups" className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline">All categories <ArrowRight className="h-4 w-4" /></Link>
-            </section>
-            <section className="overflow-hidden rounded-2xl bg-primary-pale p-5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-primary"><Rocket className="h-5 w-5" /></div>
-              <p className="mt-4 text-[10px] font-bold uppercase tracking-[0.16em] text-primary-deep">For founders</p>
-              <h3 className="mt-1 text-lg font-bold leading-snug">Make your work discoverable.</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted">Give your startup a public home and reach the people looking for what Africa is building.</p>
-              <Link href={user ? "/dashboard/startup/new" : "/signup?next=%2Fdashboard%2Fstartup%2Fnew"} className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-primary-deep hover:underline">Submit your startup <ArrowUpRight className="h-4 w-4" /></Link>
-            </section>
-          </aside>
-
+      <section className="border-b border-line bg-gradient-to-b from-primary-pale to-surface">
+        <div className="container-page grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,.9fr)] lg:gap-14 lg:py-20">
           <div className="min-w-0">
-            <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-              <div><div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-primary"><Flame className="h-4 w-4" /> What&apos;s moving</div><h3 className="mt-1 text-xl font-bold">Trending launches</h3><p className="mt-1 text-sm text-muted">New products earning attention from the community.</p></div>
-              <Link href="/launches" className="text-sm font-bold text-primary hover:underline">View all <ArrowRight className="inline h-4 w-4" /></Link>
+            <p className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-bold text-primary-deep"><Globe2 className="h-3.5 w-3.5" aria-hidden="true" />Ethiopia rooted. Africa connected.</p>
+            <h1 className="mt-5 text-5xl font-extrabold leading-[1.02] tracking-[-0.045em] sm:text-6xl xl:text-[4rem]">Where <span className="text-primary">Billionaires</span> Are Made.</h1>
+            <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted">Discover ambitious African startups, meet the founders building them, and find the people and opportunities that help big ideas grow.</p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link href={user ? "/dashboard/startup/new" : "/signup?next=%2Fdashboard%2Fstartup%2Fnew"} className={buttonStyles("primary", "md")}>Submit your startup <ArrowUpRight className="h-4 w-4" aria-hidden="true" /></Link>
+              <Link href="/launches" className={buttonStyles("secondary", "md")}>Explore launches</Link>
             </div>
-            {trending.length ? <LaunchList launches={trending} signedIn={Boolean(user)} /> : (
-              <div className="rounded-2xl border border-dashed border-line bg-surface p-7 text-center"><div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-pale text-primary"><Rocket className="h-6 w-6" /></div><h4 className="mt-4 font-bold">The next launch could be yours.</h4><p className="mx-auto mt-1 max-w-sm text-sm text-muted">There are no live launches yet. Be among the first to introduce a product to the Buna community.</p><Link href={user ? "/launches/submit" : "/signup"} className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-primary">Submit a launch <ArrowRight className="h-4 w-4" /></Link></div>
-            )}
+            <form action="/startups" method="get" role="search" aria-label="Search Buna" className="mt-6 flex max-w-xl items-center gap-2 rounded-full border border-line bg-surface p-1.5 pl-4 shadow-sm focus-within:border-primary">
+              <Search className="h-5 w-5 shrink-0 text-muted" aria-hidden="true" />
+              <label htmlFor="home-q" className="sr-only">Search startups and products</label>
+              <input id="home-q" name="q" type="search" maxLength={80} placeholder="Search startups and products..." className="h-10 min-w-0 flex-1 border-0 bg-transparent text-sm outline-none" />
+              <button type="submit" className="h-10 rounded-full bg-ink px-5 text-sm font-bold text-white">Search</button>
+            </form>
           </div>
 
-          <aside className="space-y-5">
-            <section className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
-              <div className="flex items-center justify-between"><h3 className="text-sm font-bold">Just added</h3><Sparkles className="h-4 w-4 text-primary" /></div>
-              {newest.length ? <ul className="mt-3 divide-y divide-line">{newest.map((startup) => (
-                <li key={startup.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0"><StartupLogo name={startup.name} src={startup.logo_url} size={40} /><div className="min-w-0"><Link href={"/startups/" + startup.slug} className="text-sm font-bold text-ink no-underline hover:text-primary">{startup.name}</Link><p className="mt-0.5 truncate text-xs text-muted">{startup.tagline || startup.category?.name || "African startup"}</p></div></li>
-              ))}</ul> : <p className="mt-3 text-sm text-muted">New startup profiles will appear here as founders publish them.</p>}
-              <Link href="/startups?sort=newest" className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline">See all startups <ArrowRight className="h-4 w-4" /></Link>
-            </section>
-            <section className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
-              <div className="flex items-center justify-between"><h3 className="text-sm font-bold">Coming up</h3><CalendarClock className="h-4 w-4 text-primary" /></div>
-              {upcoming.length ? <ul className="mt-3 space-y-3">{upcoming.map((launch) => <li key={launch.id} className="border-b border-line pb-3 last:border-0 last:pb-0"><Link href={"/launches/" + launch.slug} className="text-sm font-bold text-ink no-underline hover:text-primary">{launch.name}</Link><p className="mt-1 line-clamp-2 text-xs text-muted">{launch.tagline}</p><p className="mt-2 text-xs font-semibold text-primary">{launch.launch_date ? formatDate(launch.launch_date) : "Coming soon"}</p></li>)}</ul> : <p className="mt-3 text-sm text-muted">Scheduled launches will appear here before they go live.</p>}
-              <Link href="/launches?sort=upcoming" className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline">Launch calendar <ArrowRight className="h-4 w-4" /></Link>
-            </section>
-          </aside>
+          <div className="min-w-0 overflow-hidden rounded-2xl border border-line bg-surface shadow-xl">
+            <div className="flex items-center justify-between border-b border-line px-5 py-4">
+              <h2 className="flex items-center gap-2 font-bold"><Flame className="h-4 w-4 text-primary" aria-hidden="true" />{showLaunches ? "Top launches on Buna" : "New on Buna"}</h2>
+              <Link href={showLaunches ? "/launches" : "/startups?sort=newest"} className="text-sm font-semibold text-primary-deep no-underline hover:underline">View all</Link>
+            </div>
+            {board.length ? <ol className="divide-y divide-line">{board.map((item, index) => (
+              <li key={item.id}>
+                <Link href={item.href} className="flex items-center gap-4 px-5 py-3.5 no-underline hover:bg-primary-pale">
+                  <span className="w-4 text-sm font-bold tabular-nums text-muted" aria-hidden="true">{index + 1}</span>
+                  <StartupLogo name={item.name} src={item.logo} size={44} />
+                  <span className="min-w-0 flex-1"><span className="block truncate font-bold text-ink">{item.name}</span><span className="block truncate text-sm text-muted">{item.tagline}</span></span>
+                  {item.votes !== null ? <span className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl border border-line bg-surface text-ink"><ChevronUp className="h-4 w-4 text-primary" aria-hidden="true" /><span className="text-xs font-bold tabular-nums">{item.votes}</span><span className="sr-only">votes</span></span> : <ArrowRight className="h-4 w-4 text-muted" aria-hidden="true" />}
+                </Link>
+              </li>
+            ))}</ol> : <p className="p-8 text-center text-sm text-muted">The first launches will appear here. Yours could be one of them.</p>}
+          </div>
         </div>
       </section>
 
+      <nav className="container-page flex items-center gap-2 overflow-x-auto py-5" aria-label="Browse by sector">
+        <span className="shrink-0 pr-2 text-sm font-bold">Browse by sector</span>
+        {populated.map((category) => <Link key={category.slug} href={"/startups?category=" + category.slug} className="shrink-0 rounded-full border border-line px-3.5 py-2 text-sm font-medium text-ink no-underline hover:border-primary hover:bg-primary-pale">{category.name} <span className="text-muted">{category.startup_count}</span></Link>)}
+        {populated.length ? null : <Link href="/startups" className="shrink-0 rounded-full border border-line px-3.5 py-2 text-sm font-medium text-ink no-underline hover:bg-primary-pale">All startups</Link>}
+      </nav>
+
+      <div className="container-page grid gap-10 py-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <section className="min-w-0" aria-labelledby="trending-heading">
+          <div className="mb-4 flex items-baseline justify-between gap-3 border-b-2 border-ink pb-2">
+            <h2 id="trending-heading" className="text-xl font-bold">Trending launches</h2>
+            <Link href="/launches" className="text-sm font-semibold text-primary-deep">View all</Link>
+          </div>
+          {trending.length ? <LaunchList launches={trending} signedIn={Boolean(user)} /> : (
+            <div className="py-10 text-center"><p className="font-bold">The next launch could be yours.</p><p className="mx-auto mt-1 max-w-sm text-sm text-muted">There are no live launches yet.</p><Link href={user ? "/launches/submit" : "/signup"} className="mt-3 inline-block text-sm font-bold text-primary-deep">Submit a launch</Link></div>
+          )}
+        </section>
+
+        <aside className="space-y-8" aria-label="New and upcoming">
+          <section>
+            <h2 className="border-b-2 border-ink pb-2 font-bold">Just added</h2>
+            {newest.length ? <ul className="divide-y divide-line">{newest.map((startup) => (
+              <li key={startup.id} className="flex items-center gap-3 py-3"><StartupLogo name={startup.name} src={startup.logo_url} size={40} /><div className="min-w-0"><Link href={"/startups/" + startup.slug} className="text-sm font-bold text-ink no-underline hover:text-primary">{startup.name}</Link><p className="truncate text-xs text-muted">{startup.tagline || startup.category?.name || "African startup"}</p></div></li>
+            ))}</ul> : <p className="py-3 text-sm text-muted">New startup profiles will appear here.</p>}
+            <Link href="/startups?sort=newest" className="text-sm font-semibold text-primary-deep">See all startups</Link>
+          </section>
+          <section>
+            <h2 className="border-b-2 border-ink pb-2 font-bold">Coming up</h2>
+            {upcoming.length ? <ul className="divide-y divide-line">{upcoming.map((launch) => <li key={launch.id} className="py-3"><Link href={"/launches/" + launch.slug} className="text-sm font-bold text-ink no-underline hover:text-primary">{launch.name}</Link><p className="line-clamp-2 text-xs text-muted">{launch.tagline}</p><p className="mt-1 text-xs font-semibold text-primary-deep">{launch.launch_date ? formatDate(launch.launch_date) : "Coming soon"}</p></li>)}</ul> : <p className="py-3 text-sm text-muted">Scheduled launches will appear here.</p>}
+            <Link href="/launches?sort=upcoming" className="text-sm font-semibold text-primary-deep">Launch calendar</Link>
+          </section>
+        </aside>
+      </div>
+
+      {featured.length ? (
       <section className="border-y border-line bg-[#F6FAF7] py-12 sm:py-16" aria-labelledby="featured-heading">
         <div className="container-page">
           <div className="mb-7 flex flex-wrap items-end justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">Worth a closer look</p><h2 id="featured-heading" className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Startups to know.</h2><p className="mt-2 text-sm text-muted">A selection of companies building across the ecosystem.</p></div><Link href="/startups?sort=featured" className="inline-flex items-center gap-2 text-sm font-bold text-primary hover:underline">Explore the directory <ArrowRight className="h-4 w-4" /></Link></div>
-          {featured.length ? <StartupGrid startups={featured.slice(0, 4)} /> : <div className="rounded-2xl border border-dashed border-line bg-white p-7"><p className="text-sm text-muted">Featured companies will appear here as Buna highlights standout startups. Explore the full directory in the meantime.</p><Link href="/startups" className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-primary">Browse startups <ArrowRight className="h-4 w-4" /></Link></div>}
+          <StartupGrid startups={featured.slice(0, 4)} />
         </div>
       </section>
+      ) : null}
 
       {popular.length ? (
         <section className="container-page pt-12" aria-labelledby="popular-heading">
