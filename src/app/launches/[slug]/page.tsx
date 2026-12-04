@@ -118,7 +118,7 @@ export default async function LaunchPageRoute({ params }: Props) {
             ) : null}
             {upcoming ? <LaunchReminderButton launchId={launch.id} following={Boolean(reminder)} signedIn={Boolean(user)} loginHref={loginHref} /> : null}
             {visibleToAll ? <ShareButton url={pageUrl} title={launch.name} /> : null}
-            {visibleToAll && !launch.is_demo ? <MarketingKit kind="launches" slug={launch.slug} name={launch.name} tagline={launch.tagline} site={getSiteUrl()} upcoming={upcoming} /> : null}
+            
             {(live || launch.canEdit) ? <details className="relative ml-auto"><summary aria-label="More launch actions" className="flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-md border border-line text-lg text-muted hover:bg-surface">•••</summary><div className="absolute right-0 z-20 mt-2 min-w-40 rounded-lg border border-line bg-canvas p-2 shadow-lg">{live ? <div className="px-2 py-1"><ReportDialog targetType="launch" targetId={launch.id} targetName={launch.name} signedIn={Boolean(user)} loginHref={loginHref}/></div> : null}{launch.canEdit ? <Link href={`/dashboard/launches/${launch.id}`} className="block rounded px-2 py-2 text-sm text-ink no-underline hover:bg-surface">Edit launch</Link> : null}</div></details> : null}
           </div>
         </div>
@@ -127,6 +127,7 @@ export default async function LaunchPageRoute({ params }: Props) {
 
       <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
         <div className="min-w-0 space-y-6">
+          {visibleToAll && !launch.is_demo ? <MarketingKit kind="launches" slug={launch.slug} name={launch.name} tagline={launch.tagline} site={getSiteUrl()} upcoming={upcoming} /> : null}
           {launch.media.length > 0 ? <Card><CardHeader><h2 className="font-semibold">Product gallery</h2></CardHeader><CardBody><ul className="-mx-2 flex snap-x snap-mandatory gap-3 overflow-x-auto px-2 pb-2">{launch.media.map((m) => <li key={m.id} className="w-[min(82vw,34rem)] shrink-0 snap-start">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={m.url} alt={m.alt_text ?? launch.name + " screenshot"} loading="lazy" decoding="async" className="aspect-video w-full rounded-lg border border-line object-cover"/></li>)}</ul></CardBody></Card> : null}
           <Card><CardHeader><h2 className="font-semibold">About this product</h2></CardHeader><CardBody className="space-y-3">{paragraphs.length > 0 ? paragraphs.map((p, i) => <p key={i} className="whitespace-pre-line text-[15px] leading-relaxed">{p}</p>) : <p className="text-sm text-muted">No description yet.</p>}</CardBody></Card>
 
