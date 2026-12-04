@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Plus, Search } from "lucide-react";
 import { Logo } from "./logo";
 import { MobileNav } from "./mobile-nav";
 import { UserMenu } from "./user-menu";
@@ -19,9 +20,11 @@ export async function SiteHeader() {
   const unread = user ? await unreadCount(user.id) : 0;
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-surface/95 shadow-[0_1px_2px_rgba(23,43,36,0.04)] backdrop-blur">
-      <div className="container-page flex min-h-16 items-center justify-between gap-4">
-        <div className="flex min-w-0 items-center gap-7"><Logo /><PrimaryNav items={items} /></div>
+      <div className="container-page flex min-h-[4.5rem] items-center justify-between gap-4">
+        <div className="flex min-w-0 items-center gap-5"><Logo /><PrimaryNav items={items} /></div>
         <div className="flex shrink-0 items-center gap-2">
+          <Link href="/startups" aria-label="Search startups" className="hidden h-10 w-10 items-center justify-center rounded-full text-ink hover:bg-surface-subtle sm:flex"><Search className="h-[18px] w-[18px]" aria-hidden="true" /></Link>
+          {user && profile ? <Link href="/launches/submit" className={`hidden md:inline-flex ${buttonStyles("primary","md")}`}><Plus className="h-4 w-4" aria-hidden="true" />Submit</Link> : null}
           <ShareMenu url={`${getSiteUrl()}/`} text="Discover startups and founders on Buna" referralCode={profile?.referral_code} variant="ghost" />
           {user && profile ? <NotificationBell unread={unread} /> : null}
           {user && profile ? <UserMenu name={profile.display_name} username={profile.username} avatarUrl={profile.avatar_url} showAdmin={isStaff(profile.role)} /> :

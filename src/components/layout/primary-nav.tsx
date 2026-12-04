@@ -6,8 +6,8 @@ import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import type { NavItem } from "@/config/site";
 
-const directHrefs = ["/startups", "/ecosystem", "/launches", "/cofounders", "/investor"];
-const moreHrefs = ["/community", "/opportunities", "/founders", "/about"];
+const directHrefs = ["/launches", "/startups", "/founders", "/investor", "/opportunities"];
+const moreHrefs = ["/community", "/cofounders", "/ecosystem", "/about"];
 
 export function PrimaryNav({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
@@ -22,7 +22,7 @@ export function PrimaryNav({ items }: { items: NavItem[] }) {
     <nav aria-label="Primary" className="hidden items-center gap-0.5 xl:flex">
       {direct.map((item) => (
         <Link key={item.href} href={item.href} aria-current={active(item.href) ? "page" : undefined}
-          className={`rounded-md px-2.5 py-2 text-[13px] font-medium no-underline transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${active(item.href) ? "bg-primary-mint text-primary-deep" : "text-muted hover:bg-surface-subtle hover:text-ink"}`}>
+          className={`whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold no-underline transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${active(item.href) ? "bg-primary-pale text-primary-deep" : "text-ink hover:bg-surface-subtle"}`}>
           {item.label}
         </Link>
       ))}
