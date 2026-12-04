@@ -12,6 +12,7 @@ import {
   FORMAT_INFO, LANG_INFO, MARKETING_FORMATS, MARKETING_LANGS, MARKETING_THEMES, SHARE_FORMATS, THEME_INFO,
   marketingFilename, marketingImagePath, type MarketingKind, type MarketingLang, type MarketingTheme,
 } from "@/lib/marketing/constants";
+import { REFERRAL_CODE_RE, withReferral } from "@/lib/share";
 import { buildCaption } from "@/lib/marketing/copy";
 import { embedHtml, embedMarkdown, trackedPageUrl } from "@/lib/marketing/embed";
 
@@ -26,6 +27,8 @@ type Props = {
   site: string;
   /** Launches only: scheduled, not live yet. */
   upcoming?: boolean;
+  /** The signed-in sharer's referral code. */
+  referralCode?: string | null;
 };
 
 function Segmented<T extends string>({ label, value, onChange, options }: { label: string; value: T; onChange: (v: T) => void; options: { value: T; label: string; lang?: string; swatch?: string }[] }) {
@@ -94,7 +97,7 @@ function Preview({ src, alt, width, height }: { src: string; alt: string; width:
   );
 }
 
-export function MarketingKit({ kind, slug, name, tagline, site, upcoming = false }: Props) {
+export function MarketingKit({ kind, slug, name, tagline, site, upcoming = false, referralCode }: Props) {
   const { toast } = useToast();
   const [open, setOpen] = React.useState(false);
   const [format, setFormat] = React.useState<ShareFormat>("square");
@@ -112,12 +115,13 @@ export function MarketingKit({ kind, slug, name, tagline, site, upcoming = false
     }
   }, []);
 
-  const opts = { format, lang, theme } as const;
+  const ref = referralCode && REFERRAL_CODE_RE.test(referralCode) ? referralCode : undefined;
+  const opts = { format, lang, theme, ref } as const;
   const previewSrc = marketingImagePath(kind, slug, opts);
-  const landscapePreviewSrc = marketingImagePath(kind, slug, { format: "card", lang, theme });
+  const landscapePreviewSrc = marketingImagePath(kind, slug, { format: "card", lang, theme, ref });
   const downloadHref = marketingImagePath(kind, slug, { ...opts, download: true });
   const filename = marketingFilename(kind, slug, opts);
-  const caption = buildCaption({ lang, kind, name, tagline, upcoming, url: trackedPageUrl(site, kind, slug, "buna_share", "caption") });
+  const caption = buildCaption({ lang, kind, name, tagline, upcoming, url: withReferral(trackedPageUrl(site, kind, slug, "buna_share", "caption"), ref) });
   const embedInput = { site, kind, slug, name, lang, theme, upcoming } as const;
   const dims = MARKETING_FORMATS[format];
   const badge = MARKETING_FORMATS.badge;
@@ -158,6 +162,7 @@ export function MarketingKit({ kind, slug, name, tagline, site, upcoming = false
           ) : null}
         </div>
       </div>
+      {ref ? <p className="text-sm font-medium text-primary-deep md:col-span-2">Your referral code is on this image and in the caption. You earn 100 points for each person who joins with it.</p> : null}
       <div className="md:col-span-2">
         <CopyField label="Ready-to-post caption" value={caption} rows={5} />
       </div>

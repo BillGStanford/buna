@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { buttonStyles } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { ReportDialog } from "@/components/startups/report-dialog";
-import { ShareButton } from "@/components/startups/share-button";
+import { ShareMenu } from "@/components/social/share-menu";
 import { StartupLogo } from "@/components/startups/startup-logo";
 import { StartupActivity, type StartupActivityItem } from "@/components/startups/startup-activity";
 import { WebsiteFavicon } from "@/components/websites/website-favicon";
@@ -192,7 +192,7 @@ export default async function StartupProfilePage({ params, searchParams }: Props
             {!isPreview ? <FollowButton targetType="startup" targetId={s.id} name={s.name} following={following} count={followers} signedIn={Boolean(user)} loginHref={`/login?next=${encodeURIComponent(`/startups/${s.slug}`)}`} returnTo={`/startups/${s.slug}`} /> : null}
             {investorPortal?.investor && !isPreview ? <SaveStartupForInvestorButton startupId={s.id} saved={investorHasSaved} /> : null}
             {investorPortal?.investor && !isPreview ? <form action={requestStartupDocumentsAction} className="inline-flex items-center gap-2"><input type="hidden" name="startupId" value={s.id}/><input name="message" aria-label="Message to startup team" placeholder="Message (optional)" className="w-36 rounded-md border border-line bg-canvas px-2 py-2 text-xs"/><button type="submit" className={buttonStyles("secondary","sm")}>Request data room</button></form> : null}
-            <ShareButton url={pageUrl} title={s.name} />
+            <ShareMenu url={pageUrl} text={`${s.name} on Buna`} referralCode={viewerProfile?.referral_code} />
             
             {!isPreview ? <Link href="#contact" className={buttonStyles("secondary","sm")}>Contact team</Link> : null}
             {!isPreview && !s.is_demo ? (
@@ -231,7 +231,7 @@ export default async function StartupProfilePage({ params, searchParams }: Props
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]">
         <div className="min-w-0 space-y-6">
-          {!isPreview && !s.is_demo ? <MarketingKit kind="startups" slug={s.slug} name={s.name} tagline={s.tagline} site={getSiteUrl()} /> : null}
+          {!isPreview && !s.is_demo ? <MarketingKit referralCode={viewerProfile?.referral_code} kind="startups" slug={s.slug} name={s.name} tagline={s.tagline} site={getSiteUrl()} /> : null}
           <Card id="overview">
             <CardHeader><h2 className="font-semibold">About</h2></CardHeader>
             <CardBody className="space-y-3">
