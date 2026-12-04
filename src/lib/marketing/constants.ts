@@ -1,3 +1,4 @@
+import { REFERRAL_CODE_RE } from "../share";
 /**
  * Shared vocabulary for Buna's marketing images: the share frames, the embeddable badge and the
  * social/SEO preview card. Everything here is pure (no server imports) so the client dialog,
@@ -45,7 +46,7 @@ export const LANG_INFO: Record<MarketingLang, { label: string; htmlLang: string 
 export const MARKETING_SLUG_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 export const MARKETING_SLUG_MAX = 120;
 
-export type MarketingOptions = { format: MarketingFormat; lang: MarketingLang; theme: MarketingTheme };
+export type MarketingOptions = { format: MarketingFormat; lang: MarketingLang; theme: MarketingTheme; /** Sharer's referral code, printed on share images. */ ref?: string };
 export const DEFAULT_MARKETING_OPTIONS: MarketingOptions = { format: "card", lang: "en", theme: "green" };
 
 const isOneOf = <T extends string>(list: readonly T[], v: string): v is T => (list as readonly string[]).includes(v);
@@ -53,7 +54,7 @@ const isOneOf = <T extends string>(list: readonly T[], v: string): v is T => (li
 export const isMarketingKind = (v: string): v is MarketingKind => isOneOf(MARKETING_KINDS, v);
 export const isMarketingSlug = (v: string) => v.length > 0 && v.length <= MARKETING_SLUG_MAX && MARKETING_SLUG_RE.test(v);
 
-const ALLOWED_QUERY_KEYS = new Set(["format", "lang", "theme", "download"]);
+const ALLOWED_QUERY_KEYS = new Set(["format", "lang", "theme", "download", "ref"]);
 
 export type ParsedMarketingQuery = { ok: true; options: MarketingOptions; download: boolean } | { ok: false; error: string };
 
@@ -73,13 +74,16 @@ export function parseMarketingQuery(params: URLSearchParams): ParsedMarketingQue
   if (!isOneOf(MARKETING_THEMES, theme)) return { ok: false, error: "theme must be green, light or dark." };
   const download = params.get("download");
   if (download !== null && download !== "1") return { ok: false, error: "download must be 1 when present." };
-  return { ok: true, options: { format: format as MarketingFormat, lang, theme }, download: download === "1" };
+  const ref = params.get("ref");
+  if (ref !== null && (!REFERRAL_CODE_RE.test(ref) || format === "badge")) return { ok: false, error: "ref must be a referral code on a share image." };
+  return { ok: true, options: { format: format as MarketingFormat, lang, theme, ...(ref ? { ref } : {}) }, download: download === "1" };
 }
 
 /** Stable, public URL of a rendered image. Embedded badges depend on this path never changing. */
 export function marketingImagePath(kind: MarketingKind, slug: string, options: Partial<MarketingOptions> & { download?: boolean } = {}): string {
   const o = { ...DEFAULT_MARKETING_OPTIONS, ...options };
   const q = new URLSearchParams({ format: o.format, lang: o.lang, theme: o.theme });
+  if (o.ref && o.format !== "badge") q.set("ref", o.ref);
   if (options.download) q.set("download", "1");
   return `/api/marketing/${kind}/${slug}?${q.toString()}`;
 }

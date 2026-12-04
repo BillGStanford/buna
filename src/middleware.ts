@@ -1,4 +1,5 @@
 import type { NextRequest } from "next/server";
+import { REFERRAL_CODE_RE, REFERRAL_COOKIE } from "@/lib/share";
 import { updateSession } from "@/lib/supabase/middleware";
 
 function createContentSecurityPolicy(nonce: string): string {
@@ -26,8 +27,20 @@ function createContentSecurityPolicy(nonce: string): string {
   ].join("; ");
 }
 
+/** Remember who invited a visitor, so it still counts if they browse before signing up. */
+function rememberReferral(request: NextRequest, response: Response & { cookies?: import("next/server").NextResponse["cookies"] }) {
+  const code = request.nextUrl.searchParams.get("ref")?.toUpperCase();
+  if (code && REFERRAL_CODE_RE.test(code)) {
+    response.cookies?.set(REFERRAL_COOKIE, code, { maxAge: 60 * 60 * 24 * 30, sameSite: "lax", httpOnly: true, secure: process.env.NODE_ENV === "production", path: "/" });
+  }
+}
+
 export async function middleware(request: NextRequest) {
-  if (process.env.NODE_ENV !== "production") return updateSession(request);
+  if (process.env.NODE_ENV !== "production") {
+    const devResponse = await updateSession(request);
+    rememberReferral(request, devResponse);
+    return devResponse;
+  }
 
   // Next.js reads the nonce from the request CSP and applies it to framework-injected scripts.
   const nonce = btoa(crypto.randomUUID());
@@ -38,6 +51,7 @@ export async function middleware(request: NextRequest) {
 
   const response = await updateSession(request, requestHeaders);
   response.headers.set("Content-Security-Policy", csp);
+  rememberReferral(request, response);
   return response;
 }
 
