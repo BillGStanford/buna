@@ -37,15 +37,8 @@ export function InvestorDeskNavigation() {
   const pathname = usePathname();
   const current = guidance.find((item) => item.match(pathname)) ?? { title: "Investor Desk", description: "Your workspace for discovering and evaluating African startups.", how: "Use Discover to find companies, Watchlist to save them, Pipeline to track your process, and Inbox to manage founder conversations." };
   return (
-    <div className="mb-6 space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <p className="text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-primary-deep">Buna · Capital network</p>
-          <p className="mt-0.5 text-sm font-semibold">Investor Desk</p>
-        </div>
-        <Link href="/dashboard/investor-portal" className="text-xs font-medium text-muted underline underline-offset-4 hover:text-ink">Investor Portal & application</Link>
-      </div>
-      <nav aria-label="Investor Desk" className="flex flex-wrap gap-1 border-b border-line pb-2">
+    <div className="mb-3 space-y-3">
+      <nav aria-label="Investor Desk" className="flex flex-wrap gap-1 border-b border-line">
         {primary.map(({ href, label, icon: Icon, match }) => {
           const active = match(pathname);
           return <Link key={href} href={href} aria-current={active ? "page" : undefined} className={cn("inline-flex items-center gap-2 border-b-2 px-3 py-2 text-sm font-medium no-underline transition-colors", active ? "border-primary text-primary-deep" : "border-transparent text-muted hover:border-line hover:text-ink")}>
@@ -61,19 +54,12 @@ export function InvestorDeskNavigation() {
             </Link>)}
           </div>
         </details>
+        <Link href="/dashboard/investor-portal" className="self-center px-3 text-sm text-muted no-underline hover:text-ink">Application</Link>
       </nav>
-      <section className="border border-line bg-surface px-4 py-3" aria-labelledby="investor-page-heading">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p id="investor-page-heading" className="text-xs font-semibold uppercase tracking-[0.1em] text-primary-deep">Page guide · {current.title}</p>
-            <p className="mt-1 max-w-3xl text-sm text-muted">{current.description}</p>
-          </div>
-          <details className="max-w-full shrink-0">
-            <summary className="cursor-pointer border border-line px-3 py-1.5 text-xs font-semibold text-primary-deep hover:bg-primary-pale">How does this work?</summary>
-            <p className="mt-2 max-w-xl border border-line bg-surface p-3 text-sm leading-6 text-ink">{current.how}</p>
-          </details>
-        </div>
-      </section>
+      <details className="text-sm">
+        <summary className="cursor-pointer font-semibold text-primary-deep">How this page works</summary>
+        <p className="mt-2 max-w-3xl leading-6 text-muted">{current.description} {current.how}</p>
+      </details>
     </div>
   );
 }
