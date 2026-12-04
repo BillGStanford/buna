@@ -16,7 +16,7 @@ export function Section({ title, href, linkLabel, children }: { title: string; h
 
 export function StatStrip({ stats }: { stats: { label: string; value: number; href: string }[] }) {
   return (
-    <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-4">
+    <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-flow-col sm:auto-cols-fr sm:grid-cols-none">
       {stats.map((s) => (
         <li key={s.label} className="bg-surface">
           <Link href={s.href} className="group block p-4 no-underline hover:bg-primary-pale">
