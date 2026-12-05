@@ -1,3 +1,6 @@
+import { operatingLabel } from "@/lib/startups/operating";
+import { CompanyDiscussions } from "@/components/startups/company-discussions";
+import { LaunchHistory } from "@/components/startups/launch-history";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -22,7 +25,6 @@ import { canEditStartup } from "@/lib/permissions";
 import { StartupContactCard } from "@/components/startups/startup-contact-card";
 import { getProfile } from "@/lib/auth/session";
 import { FollowButton } from "@/components/social/follow-button";
-import { LaunchList } from "@/components/launches/launch-card";
 import { getStartupLaunches } from "@/lib/launches/queries";
 import { followerCount, isFollowing } from "@/lib/social/queries";
 import { getInvestorPortal } from "@/lib/investors/queries";
@@ -119,6 +121,8 @@ export default async function StartupProfilePage({ params, searchParams }: Props
     const { data } = await supabase.rpc("member_is_founding_supporter", { p_user: member.user_id });
     return data ? member.user_id : null;
   }))).filter((id): id is string => Boolean(id)));
+  const { data: operating } = await supabase.from("startups").select("operating_status").eq("id", s.id).maybeSingle();
+  const companyStatus = operatingLabel(operating?.operating_status);
   const pageUrl = `${getSiteUrl()}/startups/${s.slug}`;
   const paragraphs = (s.description ?? "").split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
   const canEdit = canEditStartup(s.viewerRole);
@@ -177,9 +181,10 @@ export default async function StartupProfilePage({ params, searchParams }: Props
             ) : null}
           </div>
           {s.tagline ? <p className="mt-2 max-w-2xl text-lg text-muted">{s.tagline}</p> : null}
+          {s.team.length ? <p className="mt-2 text-sm"><span className="text-muted">Who’s behind it: </span>{s.team.slice(0, 4).map((m, i) => <span key={m.user_id}>{i ? ", " : ""}<Link href={`/users/${m.username}`} className="font-semibold">{m.display_name || `@${m.username}`}</Link>{m.public_title ? <span className="text-muted"> ({m.public_title})</span> : null}</span>)}</p> : null}
           <div className="mt-3 flex flex-wrap items-center gap-2">
             {s.category ? <Badge tone="green">{s.category.name}</Badge> : null}
-            {stage ? <Badge>{stage}</Badge> : null}{s.is_product_live ? <Badge tone="green">Product live</Badge> : null}{s.hiring_status === "open_roles" ? <Badge tone="green">Hiring</Badge> : s.hiring_status === "always_open" ? <Badge>Open to candidates</Badge> : null}
+            {companyStatus ? <Badge tone={operating?.operating_status === "operating" ? "green" : "warning"}>{companyStatus}</Badge> : null}{stage ? <Badge>{stage}</Badge> : null}{s.is_product_live ? <Badge tone="green">Product live</Badge> : null}{s.hiring_status === "open_roles" ? <Badge tone="green">Hiring</Badge> : s.hiring_status === "always_open" ? <Badge>Open to candidates</Badge> : null}
             {s.tags.slice(0,4).map((t) => <Badge key={t}>{t}</Badge>)}
             {s.tags.length > 4 ? <details className="relative"><summary className="cursor-pointer list-none"><Badge>+{s.tags.length - 4} more</Badge></summary><div className="absolute left-0 z-20 mt-2 flex min-w-48 flex-wrap gap-1.5 rounded-lg border border-line bg-canvas p-3 shadow-lg">{s.tags.slice(4).map((t) => <Badge key={t}>{t}</Badge>)}</div></details> : null}
           </div>
@@ -331,7 +336,7 @@ export default async function StartupProfilePage({ params, searchParams }: Props
           ) : null}
 
           {s.announcements.length > 0 ? (
-            <Card id={launches.length > 0 ? undefined : "launches-news"}>
+            <Card id={!isPreview ? undefined : "launches-news"}>
               <CardHeader><h2 className="font-semibold">Company news and product releases</h2></CardHeader>
               <CardBody className="divide-y divide-line">{s.announcements.map((a) => (
                 <article key={a.id} className="py-3 first:pt-0 last:pb-0">
@@ -343,7 +348,7 @@ export default async function StartupProfilePage({ params, searchParams }: Props
           ) : null}
 
           {s.changelog.length > 0 ? (
-            <Card id={s.announcements.length || launches.length ? undefined : "launches-news"}>
+            <Card id={s.announcements.length || !isPreview ? undefined : "launches-news"}>
               <CardHeader><h2 className="font-semibold">Product changelog</h2></CardHeader>
               <CardBody className="divide-y divide-line">{s.changelog.map((entry) => (
                 <article key={entry.id} className="py-3 first:pt-0 last:pb-0">
@@ -354,12 +359,8 @@ export default async function StartupProfilePage({ params, searchParams }: Props
             </Card>
           ) : null}
 
-          {launches.length > 0 ? (
-            <section aria-labelledby="launches-heading" className="space-y-3">
-              <h2 id="launches-news" className="text-lg font-semibold">Launches</h2>
-              <LaunchList launches={launches} signedIn={Boolean(user)} />
-            </section>
-          ) : null}
+          {!isPreview ? <LaunchHistory startupId={s.id} /> : null}
+          {!isPreview && !s.is_demo ? <CompanyDiscussions startupId={s.id} slug={s.slug} /> : null}
 
           {!isPreview && !s.is_demo ? <MarketingKit referralCode={viewerProfile?.referral_code} kind="startups" slug={s.slug} name={s.name} tagline={s.tagline} site={getSiteUrl()} /> : null}
 

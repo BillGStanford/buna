@@ -34,6 +34,7 @@ psql -v ON_ERROR_STOP=1 -q -d $DB -f supabase/tests/startup_management.sql
 psql -v ON_ERROR_STOP=1 -q -d $DB -f supabase/tests/startup_management_permissions.sql
 psql -v ON_ERROR_STOP=1 -q -d $DB -f supabase/tests/startup_publication_logo.sql
 psql -v ON_ERROR_STOP=1 -q -d $DB -f supabase/tests/public_launch_rules.sql
+psql -v ON_ERROR_STOP=1 -q -d $DB -f supabase/tests/company_discussions_notifications.sql
 psql -v ON_ERROR_STOP=1 -q -d $DB -f supabase/tests/public_startup_discovery.sql
 
 echo "demo data: refuses without the flag, loads with it, clears completely"

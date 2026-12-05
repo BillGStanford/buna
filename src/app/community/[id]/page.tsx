@@ -67,6 +67,8 @@ export default async function CommunityThreadPage({ params, searchParams }: { pa
   const { thread, replies } = result;
   const supabase = await createClient();
   const { data: subscription } = profile ? await supabase.from("community_thread_subscriptions").select("thread_id").eq("thread_id", id).eq("user_id", profile.id).maybeSingle() : { data: null };
+  const { data: link } = await supabase.from("community_threads").select("startup:startups(slug, name)").eq("id", id).maybeSingle();
+  const about = (Array.isArray(link?.startup) ? link?.startup[0] : link?.startup) as { slug: string; name: string } | null | undefined;
   const category = COMMUNITY_CATEGORIES.find((item) => item.value === thread.category);
   const isOwner = profile?.id === thread.author_id;
   const isStaff = profile?.role === "admin" || profile?.role === "moderator";
@@ -80,6 +82,7 @@ export default async function CommunityThreadPage({ params, searchParams }: { pa
         {thread.is_locked ? <span className="rounded-full border border-line px-3 py-1 text-xs text-muted">Locked by moderators</span> : null}
       </div>
       <h1 className="text-2xl font-bold sm:text-3xl">{thread.title}</h1>
+      {about ? <p className="text-sm">About <Link href={"/startups/" + about.slug} className="font-semibold">{about.name}</Link></p> : null}
       <p className="text-sm text-muted">Started by <Link href={thread.author ? "/users/" + thread.author.username : "/founders"} className="font-medium underline">{thread.author?.display_name || "Buna member"}</Link> · <time dateTime={thread.created_at}>{new Date(thread.created_at).toLocaleString()}</time></p>
       <div className="whitespace-pre-wrap leading-relaxed">{thread.body}</div>
       <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4">
@@ -114,7 +117,7 @@ export default async function CommunityThreadPage({ params, searchParams }: { pa
       <h2 className="text-lg font-bold">Join the discussion</h2>
       {thread.is_locked ? <p className="mt-2 text-sm text-muted">A moderator has locked this discussion. Existing replies remain available to read.</p> : profile ? <form action={createCommunityReplyAction} className="mt-3 space-y-3">
         <input type="hidden" name="threadId" value={id} />
-        <TextAreaField label="Your reply" name="body" required maxLength={3000} rows={5} placeholder="Share practical experience, steps, or a thoughtful question." />
+        <TextAreaField label="Your reply" name="body" required maxLength={3000} rows={5} placeholder="Share practical experience, steps, or a thoughtful question. Mention someone with @username." />
         <button className={buttonStyles("primary", "md")}>Post reply</button>
       </form> : <p className="mt-2 text-sm"><Link href={"/login?next=" + encodeURIComponent("/community/" + id)} className="underline">Sign in</Link> to reply.</p>}
     </section>

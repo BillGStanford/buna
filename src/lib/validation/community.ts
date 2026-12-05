@@ -3,6 +3,7 @@ import { uuidField } from "@/lib/validation/startup";
 
 export const createCommunityThreadSchema = z.object({
   category: z.enum(["founder-networking", "hiring-talent", "investor-questions", "legal-registration", "feedback"]),
+  startupId: z.string().uuid().optional(),
   title: z.string().trim().min(8, "Use at least 8 characters.").max(140),
   body: z.string().trim().min(20, "Add a little more context (at least 20 characters).").max(5000),
 });
