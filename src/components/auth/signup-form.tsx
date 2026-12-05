@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { signUpAction } from "@/app/(auth)/actions";
 import Link from "next/link";
 import { TextField } from "@/components/ui/fields";
@@ -10,6 +10,8 @@ import { idleState } from "@/lib/types";
 
 export function SignupForm({ referralCode = "" }: { referralCode?: string }) {
   const [state, action] = useActionState(signUpAction, idleState);
+  const [show, setShow] = useState(false);
+  const [length, setLength] = useState(0);
   return (
     <form action={action} className="space-y-4" noValidate>
       <FormMessage state={state} />
@@ -25,10 +27,11 @@ export function SignupForm({ referralCode = "" }: { referralCode?: string }) {
 
       <p className="text-sm text-muted">After confirming your email, we’ll ask a couple of quick questions to personalize your discovery experience.</p>
 
-      <TextField label="Password" name="password" type="password" autoComplete="new-password" required
-        hint="At least 10 characters." error={firstError(state, "password")} />
-      <TextField label="Confirm password" name="confirmPassword" type="password" autoComplete="new-password" required
+      <TextField label="Password" name="password" type={show ? "text" : "password"} onChange={(e) => setLength(e.target.value.length)} autoComplete="new-password" required
+        hint={length === 0 ? "At least 10 characters." : length < 10 ? `${10 - length} more characters to go.` : "✓ Long enough."} error={firstError(state, "password")} />
+      <TextField label="Confirm password" name="confirmPassword" type={show ? "text" : "password"} autoComplete="new-password" required
         error={firstError(state, "confirmPassword")} />
+      <label className="flex items-center gap-2 text-sm text-muted"><input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} className="h-4 w-4 accent-[rgb(var(--primary))]" />Show password</label>
       <div>
         <div className="flex items-start gap-3">
           <input id="f-acceptTerms" type="checkbox" name="acceptTerms" className="mt-0.5 h-4 w-4 rounded border-line accent-[rgb(var(--primary))]" aria-describedby={firstError(state, "acceptTerms") ? "f-acceptTerms-error" : undefined} />

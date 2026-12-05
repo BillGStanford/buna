@@ -1,28 +1,40 @@
 from itlib import *
 
-# ---------------------------------------------------------------- create a startup
-st, fs, _ = forms("/dashboard/startup/new", "owner")
-f = find(fs, "name", "tagline", "country")
-check(f is not None, "create form renders")
-cat = sql("select id from public.categories where slug = 'agritech'")
-status, hdr, _ = submit(f, {"name": "Action Test Farms", "tagline": "Farm things", "categoryId": cat, "country": "ET", "city": "Hawassa"}, "owner", "/dashboard/startup/new")
+# ---------------------------------------------------------------- create a startup through the guided setup
+NEW = "/onboarding/startup?new=1"
+st, fs, _ = forms(NEW, "owner")
+f = find(fs, "step", "startupId", "name")
+check(f is not None, "guided setup name form renders")
+status, hdr, _ = submit(f, {"name": "Action Test Farms"}, "owner", NEW)
 loc = hdr.get("location") or hdr.get("Location") or ""
-check(status in (303, 307) and "/dashboard/startup/" in loc, f"create redirects to the new workspace ({status} {loc})")
+check(status in (303, 307) and "step=tagline" in loc, f"saving the name moves to the next question ({status} {loc})")
 sid = sql("select id from public.startups where name = 'Action Test Farms'")
 check(bool(sid), "startup row was created")
 check(sql(f"select status || '/' || created_by || '/' || slug from public.startups where id = '{sid}'") == f"draft/{OWNER}/action-test-farms", "created as a draft owned by the user with a generated slug")
 check(sql(f"select role from public.startup_members where startup_id = '{sid}' and user_id = '{OWNER}'") == "owner", "creator became owner")
+cat = sql("select id from public.categories where slug = 'agritech'")
+def answer(step, values, who="owner"):
+    path = f"/onboarding/startup?id={sid}&step={step}"
+    _, fs, _ = forms(path, "owner")
+    return submit(find(fs, "step", "startupId"), values, who, path)
+answer("tagline", {"tagline": "Farm things"})
+answer("category", {"categoryId": cat})
+answer("location", {"country": "ET", "city": "Hawassa"})
+row = sql(f"select tagline || '|' || category_id || '|' || country || '|' || city from public.startups where id = '{sid}'")
+check(row == f"Farm things|{cat}|ET|Hawassa", f"each answer is saved to the draft ({row})")
+answer("tagline", {"tagline": "Hijacked"}, "stranger")
+check(sql(f"select tagline from public.startups where id = '{sid}'") == "Farm things", "a stranger cannot answer for someone else's company")
 
 # duplicate name gets a distinct slug, not an error
-st, fs, _ = forms("/dashboard/startup/new", "owner")
-submit(find(fs, "name", "tagline"), {"name": "Action Test Farms"}, "owner", "/dashboard/startup/new")
+st, fs, _ = forms(NEW, "owner")
+submit(find(fs, "step", "name"), {"name": "Action Test Farms"}, "owner", NEW)
 check(sql("select count(*) from public.startups where name = 'Action Test Farms'") == "2" and sql("select count(distinct slug) from public.startups where name = 'Action Test Farms'") == "2", "duplicate names receive unique slugs")
 check(sql("select count(*) from public.startups where slug = 'action-test-farms-2'") == "1", "second slug is action-test-farms-2")
 
 # invalid input is rejected and nothing is written
 before = sql("select count(*) from public.startups")
-st, fs, _ = forms("/dashboard/startup/new", "owner")
-submit(find(fs, "name", "tagline"), {"name": "x"}, "owner", "/dashboard/startup/new")
+st, fs, _ = forms(NEW, "owner")
+submit(find(fs, "step", "name"), {"name": "x"}, "owner", NEW)
 check(sql("select count(*) from public.startups") == before, "too-short name is rejected server-side")
 
 # ---------------------------------------------------------------- edit profile
@@ -84,12 +96,14 @@ check(sql(f"select count(*) from public.startup_links where startup_id = '{sid}'
 # ---------------------------------------------------------------- publishing
 st, fs, html = forms(base + "/settings", "owner")
 check("Publishing checklist" in html and "Choose a sector" not in html, "checklist shows only what is missing")
+check(find(fs, "startupId", "publish") is None and f"/onboarding/startup?id={sid}&amp;step=logo&amp;fix=1" in html, "publish leads to the missing question")
+sql(f"update public.startups set logo_url = 'https://example.com/action-test-farms-logo.png' where id = '{sid}'")
+st, fs, _ = forms(base + "/settings", "owner")
 pub = find(fs, "startupId", "publish")
-check(pub is not None, "publish form renders")
+check(pub is not None, "publish form renders once complete")
 # incomplete startup (second duplicate has no description) must be refused by the database function
 sid2 = sql("select id from public.startups where slug = 'action-test-farms-2'")
-st, fs2, _ = forms(f"/dashboard/startup/{sid2}/settings", "owner")
-submit(find(fs2, "startupId", "publish"), {}, "owner", f"/dashboard/startup/{sid2}/settings")
+submit(pub, {"startupId": sid2}, "owner", base + "/settings")
 check(sql(f"select status from public.startups where id = '{sid2}'") == "draft", "incomplete startup cannot be published")
 # stranger cannot publish
 submit(pub, {}, "stranger", base + "/settings")
