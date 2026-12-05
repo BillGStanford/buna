@@ -82,13 +82,24 @@ export default async function InvestorPage({ params }: Props) {
           <Alert tone="info" title="About investor listings">Details are taken from what the investor or organisation says publicly. Buna doesn’t verify fund sizes, portfolios or track records, doesn’t broker investments and doesn’t imply that any investor endorses any startup.</Alert>
         </div>
         <aside className="space-y-4">
+          <Card><CardHeader><h2 className="font-semibold">How to reach them</h2></CardHeader><CardBody className="space-y-1 text-sm">
+            <p>{[i.public_contact_email && "Email", i.public_contact_phone && "Phone", publicWhatsApp && "WhatsApp", publicTelegram && "Telegram", publicFacebook && "Facebook", publicOther && "Other link", contact && "Their application page"].filter(Boolean).join(", ") || "No public contact details."}</p>
+            <p className="text-muted">{acceptsIntroductions ? "Accepts introduction requests through Buna." : "Not accepting introduction requests through Buna."}</p>
+          </CardBody></Card>
+          <Card><CardHeader><h2 className="font-semibold">Public and private</h2></CardHeader><CardBody className="space-y-2 text-sm text-muted">
+            <p><strong className="text-ink">Public:</strong> everything on this page and on published startup pages.</p>
+            <p><strong className="text-ink">Private:</strong> data room documents, which a startup shares only with investor teams it grants access, and an investor team’s own pipeline and notes.</p>
+          </CardBody></Card>
           <Card><CardHeader><h2 className="font-semibold">Focus</h2></CardHeader><CardBody className="space-y-4 text-sm">
             {i.country ? <div><p className="text-muted">Based in</p><p className="flex items-center gap-2 font-medium"><CountryFlag code={i.country} size={18} />{countryName(i.country) ?? i.country}</p></div> : null}
+            {!i.regions.length ? <div><p className="text-muted">Regions</p><p className="font-medium">Not stated</p></div> : null}
             {i.regions.length > 0 ? <div><p className="text-muted">Regions</p><p className="font-medium">{i.regions.join(", ")}</p></div> : null}
             {i.investor_type ? <div><p className="text-muted">Investor type</p><p className="font-medium">{i.investor_type.replace(/_/g, " ")}</p></div> : null}
             {i.investment_min !== null || i.investment_max !== null ? <div><p className="text-muted">Typical investment range</p><p className="font-medium">{i.investment_min == null ? "—" : Number(i.investment_min).toLocaleString()} – {i.investment_max == null ? "—" : Number(i.investment_max).toLocaleString()} {i.investment_currency}</p></div> : null}
             {i.portfolio ? <div><p className="text-muted">Portfolio</p><p className="font-medium">{i.portfolio}</p></div> : null}
+            {!i.stages.length ? <div><p className="text-muted">Stages</p><p className="font-medium">Not stated</p></div> : null}
             {i.stages.length > 0 ? <div><p className="text-muted">Stages</p><div className="mt-1 flex flex-wrap gap-1.5">{i.stages.map((s) => <Badge key={s} tone="green">{stageLabel(s) ?? s}</Badge>)}</div></div> : null}
+            {!i.sectors.length ? <div><p className="text-muted">Sectors</p><p className="font-medium">Not stated</p></div> : null}
             {i.sectors.length > 0 ? <div><p className="text-muted">Sectors</p><div className="mt-1 flex flex-wrap gap-1.5">{i.sectors.map((s) => <Badge key={s}>{s.replace(/-/g, " ")}</Badge>)}</div></div> : null}
           </CardBody></Card>
         </aside>

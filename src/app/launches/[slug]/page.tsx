@@ -174,6 +174,7 @@ export default async function LaunchPageRoute({ params }: Props) {
             <div className="border-t border-line pt-4"><ul className="space-y-3 text-sm"><li className="flex gap-2"><CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-muted" aria-hidden="true"/><span>{upcoming ? "Launches " : "Launched "}{formatDate(launch.launch_date ?? launch.published_at)}</span></li>{productUrl && !teaser ? <li className="flex min-w-0 items-center gap-2 truncate text-muted"><WebsiteFavicon url={productUrl} size={16}/>{hostOf(productUrl)}</li> : null}</ul></div>
           </CardBody></Card>
           {related.length > 0 ? <Card><CardHeader><h2 className="font-semibold">Related launches</h2></CardHeader><CardBody><LaunchList launches={related.slice(0,3)} signedIn={Boolean(user)}/></CardBody></Card> : null}
+          {launch.startup ? <p className="text-sm"><Link href={`/community?startup=${launch.startup.slug}#start-discussion`} className="font-semibold">Discuss {launch.startup.name} in the community</Link></p> : null}
           <details className="rounded-2xl border border-line p-4"><summary className="cursor-pointer text-sm font-bold">How launches and voting work</summary><div className="mt-3"><LaunchRulesList rules={rules} /></div></details>
         </aside>
       </div>

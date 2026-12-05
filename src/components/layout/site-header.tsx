@@ -1,3 +1,4 @@
+import { viewerMode } from "@/lib/viewer";
 import Link from "next/link";
 import { Plus, Search } from "lucide-react";
 import { Logo } from "./logo";
@@ -25,6 +26,7 @@ export async function SiteHeader() {
         <div className="flex shrink-0 items-center gap-2">
           <Link href="/startups" aria-label="Search startups" className="hidden h-10 w-10 items-center justify-center rounded-full text-ink hover:bg-surface-subtle sm:flex"><Search className="h-[18px] w-[18px]" aria-hidden="true" /></Link>
           {user && profile ? <Link href="/launches/submit" className={`hidden md:inline-flex ${buttonStyles("primary","md")}`}><Plus className="h-4 w-4" aria-hidden="true" />Submit</Link> : null}
+          {user && profile ? <Link href="/dashboard" className="hidden whitespace-nowrap rounded-full border border-line px-3 py-1 text-xs font-semibold text-muted no-underline lg:inline-flex"><span className="sr-only">Browsing as </span>{viewerMode(profile.professional_role)}</Link> : null}
           <ShareMenu url={`${getSiteUrl()}/`} text="Discover startups and founders on Buna" referralCode={profile?.referral_code} variant="ghost" />
           {user && profile ? <NotificationBell unread={unread} /> : null}
           {user && profile ? <UserMenu name={profile.display_name} username={profile.username} avatarUrl={profile.avatar_url} showAdmin={isStaff(profile.role)} /> :

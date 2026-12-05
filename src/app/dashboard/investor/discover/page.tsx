@@ -22,11 +22,11 @@ export default async function InvestorDiscoverPage({ searchParams }: { searchPar
   const p = await searchParams;
   const page = Math.max(1, Math.min(1000, Number(p.page) || 1));
   const pageSize = 24;
-  const q = clean(p.q), country = clean(p.country) || investor.regions[0] || "", stage = clean(p.stage) || investor.stages[0] || "", round = clean(p.round), businessModel = clean(p.businessModel);
-  const sector = clean(p.sector) || investor.sectors[0] || "";
-  const minTarget = clean(p.minTarget) || (investor.investment_min == null ? "" : String(investor.investment_min));
-  const maxTarget = clean(p.maxTarget) || (investor.investment_max == null ? "" : String(investor.investment_max));
-  const currency = clean(p.currency).toUpperCase() || investor.investment_currency || "USD";
+  const q = clean(p.q), country = clean(p.country ?? investor.regions[0]), stage = clean(p.stage ?? investor.stages[0]), round = clean(p.round), businessModel = clean(p.businessModel);
+  const sector = clean(p.sector ?? investor.sectors[0]);
+  const minTarget = clean(p.minTarget ?? (investor.investment_min == null ? "" : String(investor.investment_min)));
+  const maxTarget = clean(p.maxTarget ?? (investor.investment_max == null ? "" : String(investor.investment_max)));
+  const currency = clean(p.currency ?? (minTarget || maxTarget ? investor.investment_currency || "USD" : "")).toUpperCase();
   const savedGeography = /^[a-z]{2}$/i.test(country) ? country.toUpperCase() : country;
   const supabase = await createClient();
   let query = supabase.from("startups").select("id,slug,name,tagline,description,problem_statement,solution,country,stage,funding_round,fundraising_status,funding_target,funding_currency,business_model,target_geographies,category:categories(name,slug)", { count: "exact" })
@@ -82,7 +82,7 @@ export default async function InvestorDiscoverPage({ searchParams }: { searchPar
         <label className="text-sm">Maximum funding target<input name="maxTarget" defaultValue={maxTarget} inputMode="decimal" className="mt-1 w-full rounded-md border border-line bg-canvas px-3 py-2" /></label>
         <label className="text-sm">Currency<input name="currency" defaultValue={currency} maxLength={3} className="mt-1 w-full rounded-md border border-line bg-canvas px-3 py-2" /></label>
         <label className="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" name="raising" value="yes" defaultChecked={p.raising === "yes"} /> Only startups raising or open to investor conversations</label>
-        <div className="flex gap-2 lg:col-span-4"><button className={buttonStyles("primary","md")} type="submit">Apply filters</button><Link href="/dashboard/investor/discover" className={buttonStyles("secondary","md")}>Clear</Link></div>
+        <div className="flex gap-2 lg:col-span-4"><button className={buttonStyles("primary","md")} type="submit">Apply filters</button><Link href="/dashboard/investor/discover?sector=&country=&stage=&minTarget=&maxTarget=&currency=" className={buttonStyles("secondary","md")}>Show all</Link></div>
       </form>
     </CardBody></Card>
     {canManageDealflow ? <form action={saveInvestorSearchAction} className="flex flex-wrap items-end gap-2 rounded-lg border border-line p-3">
