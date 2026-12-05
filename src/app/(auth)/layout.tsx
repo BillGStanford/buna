@@ -4,7 +4,7 @@ import { Check } from "lucide-react";
 // Authentication pages are never indexed.
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
-const POINTS = ["A company page you’re proud to share", "Launch to founders, builders and investors", "Setup that saves every answer as you go"];
+const POINTS = ["A company page you’re proud to share", "Published startups get featured on our social media", "Launch to founders, builders and investors", "Setup that saves every answer as you go"];
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (

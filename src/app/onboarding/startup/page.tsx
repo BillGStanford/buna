@@ -1,24 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ConfirmActionForm } from "@/components/forms/confirm-action-form";
 import { SetupShell } from "@/components/onboarding/setup-shell";
 import { SetupStepForm } from "@/components/onboarding/setup-step-form";
 import { LogoForm } from "@/components/startups/manage/logo-form";
 import { StartupLogo } from "@/components/startups/startup-logo";
 import { buttonStyles } from "@/components/ui/button";
-import { setPublicationAction } from "@/app/dashboard/startup/actions";
 import { countryName } from "@/lib/geo";
-import { getUser, requireProfile } from "@/lib/auth/session";
+import { SOCIAL_PROMISE } from "@/lib/startups/constants";
+import { requireProfile } from "@/lib/auth/session";
 import { firstMissingRequired, nextStep, setupHref, SETUP_STEPS, stepDone, type SetupData, type SetupStep } from "@/lib/onboarding/setup-steps";
-import { canEditStartup, canPublishStartup } from "@/lib/permissions";
+import { canEditStartup } from "@/lib/permissions";
 import { getManagedStartup, listCategories } from "@/lib/startups/queries";
 import { createClient } from "@/lib/supabase/server";
 import { toSetupData } from "./data";
 
 export const metadata: Metadata = { title: "Set up your company", robots: { index: false, follow: false } };
 
-const EMPTY: SetupData = { name: "", tagline: "", categoryId: "", country: "", city: "", logoUrl: null, description: "", websiteUrl: "", stage: "", problemStatement: "", solution: "" };
+const EMPTY: SetupData = { name: "", tagline: "", categoryId: "", country: "", city: "", logoUrl: null, description: "", foundedYear: "", tags: "", websiteUrl: "", stage: "", problemStatement: "", solution: "" };
 
 export default async function GuidedSetupPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const params = await searchParams;
@@ -37,7 +36,7 @@ export default async function GuidedSetupPage({ searchParams }: { searchParams: 
 
   const managed = params.id && /^[0-9a-f-]{36}$/i.test(params.id) ? await getManagedStartup(params.id, profile.id) : null;
   if (params.id && (!managed || !canEditStartup(managed.role))) notFound();
-  const [categories, user] = await Promise.all([listCategories(), getUser()]);
+  const categories = await listCategories();
   const data = managed ? toSetupData(managed.startup) : EMPTY;
   const id = params.id ?? "";
   const asked = params.step as SetupStep | undefined;
@@ -91,21 +90,23 @@ export default async function GuidedSetupPage({ searchParams }: { searchParams: 
       ) : (
         <div className="space-y-6">
           <p className="text-5xl" aria-hidden="true">{missing.length ? "🌱" : "🎉"}</p>
-          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{published ? `${data.name} is on Buna.` : missing.length ? "Almost there." : `${data.name} is ready to publish.`}</h1>
+          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{published ? `${data.name} is on Buna.` : missing.length ? "Almost there." : `${data.name} is complete.`}</h1>
           {missing.length ? (
             <>
               <p className="text-muted">Your draft is saved. These are still needed before you can publish:</p>
               <ul className="divide-y divide-line rounded-2xl border border-line bg-surface">{missing.map((s) => <li key={s.key} className="flex items-center justify-between px-4 py-3"><span className="font-semibold">{s.label}</span><Link href={setupHref(id, s.key, true)} className="text-sm font-bold">Add it</Link></li>)}</ul>
               <Link href={setupHref(id, missing[0]!.key, true)} className={buttonStyles("primary", "md")}>Finish what’s missing</Link>
             </>
-          ) : published ? null : !user?.email_confirmed_at ? (
-            <p className="text-muted">One thing left: <Link href="/dashboard/security">confirm your email address</Link>, then publish.</p>
-          ) : managed && canPublishStartup(managed.role) ? (
-            <ConfirmActionForm action={setPublicationAction} fields={{ startupId: id, publish: "true" }} trigger="Publish startup" triggerVariant="primary" variant="primary" title="Publish this startup?" description="Your profile becomes visible to everyone and can appear in search engines." confirmLabel="Publish" />
-          ) : <p className="text-muted">An owner or admin can publish it.</p>}
+          ) : (
+            <>
+              {published ? null : <p className="text-muted">You’ve completed the essentials. Head to your dashboard to look everything over, add anything you like, and publish when you’re ready.</p>}
+              <p className="rounded-2xl border border-primary/30 bg-primary-mint p-4 text-sm font-semibold">{SOCIAL_PROMISE}</p>
+              <Link href={`/dashboard/startup/${id}`} className={buttonStyles("primary", "md")}>View my dashboard</Link>
+            </>
+          )}
           <div className="flex flex-wrap gap-4 border-t border-line pt-5 text-sm font-semibold">
             <Link href={`/startups/${managed?.startup.slug}`}>{published ? "View your page" : "Preview your page"}</Link>
-            <Link href={`/dashboard/startup/${id}`}>Add screenshots, products and team</Link>
+            {missing.length ? <Link href={`/dashboard/startup/${id}`}>View my dashboard</Link> : null}
           </div>
         </div>
       )}

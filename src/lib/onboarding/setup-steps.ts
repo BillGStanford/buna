@@ -3,8 +3,10 @@ export const SETUP_STEPS = [
   { key: "tagline", label: "One-liner", required: true, title: "Say what you do in one sentence.", hint: "Plain words win. Who is it for, and what does it do for them?" },
   { key: "category", label: "Sector", required: true, title: "Which world are you building in?", hint: "Pick the closest sector. You can change it later." },
   { key: "location", label: "Home base", required: true, title: "Where are you building from?", hint: "Country is needed to publish; city is optional." },
+  { key: "founded", label: "Founded", required: true, title: "When did it all start?", hint: "The year your company was founded." },
   { key: "logo", label: "Logo", required: true, title: "Give it a face.", hint: "A square logo looks best." },
   { key: "about", label: "Story", required: true, title: "Tell people the story.", hint: "What you’re building, why it matters and where it stands today." },
+  { key: "tags", label: "Tags", required: false, title: "How should people find you?", hint: "Optional. Up to 10 tags, separated by commas." },
   { key: "extras", label: "Details", required: false, title: "A few details people ask about.", hint: "Optional." },
   { key: "problem", label: "Problem", required: false, title: "What problem do you solve?", hint: "Optional, and useful to investors." },
 ] as const;
@@ -13,7 +15,7 @@ export type SetupStep = (typeof SETUP_STEPS)[number]["key"] | "done";
 
 export type SetupData = {
   name: string; tagline: string; categoryId: string; country: string; city: string; logoUrl: string | null;
-  description: string; websiteUrl: string; stage: string; problemStatement: string; solution: string;
+  description: string; foundedYear: string; tags: string; websiteUrl: string; stage: string; problemStatement: string; solution: string;
 };
 
 export function stepDone(key: SetupStep, d: SetupData): boolean {
@@ -23,6 +25,8 @@ export function stepDone(key: SetupStep, d: SetupData): boolean {
     case "tagline": return has(d.tagline);
     case "category": return has(d.categoryId);
     case "location": return has(d.country);
+    case "founded": return has(d.foundedYear);
+    case "tags": return has(d.tags);
     case "logo": return has(d.logoUrl);
     case "about": return has(d.description);
     case "extras": return has(d.websiteUrl) || has(d.stage);
