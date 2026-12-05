@@ -274,6 +274,9 @@ echo "$HDR" | grep -qi "object-src 'none'" && ok "CSP forbids plugins" || bad "C
 echo "$HDR" | grep -qi "strict-transport-security" && ok "HSTS is set" || bad "HSTS missing"
 echo "$HDR" | grep -qi "x-content-type-options: nosniff" && ok "nosniff is set" || bad "nosniff missing"
 echo "$HDR" | grep -qi "x-powered-by" && bad "X-Powered-By is exposed" || ok "no X-Powered-By header"
+expect_lacks "scheduled launch hides its product link from the public" "Visit product" "$B/launches/soon-launch"
+expect_has  "scheduled launch shows a teaser" "Not launched yet" "$B/launches/soon-launch"
+expect_has  "archive filters by date and votes" "Old Favourite" "$B/launches?sort=archive&from=2000-01-01&order=votes"
 BODY=$(curl -s "$B/admin/launches"); [ -z "$BODY" ] && ok "admin pages don't render for anonymous users" || ok "admin redirect has an empty body"
 
 echo; [ "$FAIL" = "0" ] && echo "INTEGRATION CHECKS PASSED" || { echo "INTEGRATION CHECKS FAILED"; echo "--- next log ---"; tail -15 /tmp/next-it.log; exit 1; }

@@ -3,7 +3,8 @@ import { Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SelectField, TextField } from "@/components/ui/fields";
 import { cn } from "@/lib/utils";
-import { LAUNCH_PERIODS, LAUNCH_SORTS } from "@/lib/launches/constants";
+import { CountryPicker } from "@/components/ui/country-picker";
+import { ARCHIVE_ORDERS, LAUNCH_PERIODS, LAUNCH_SORTS } from "@/lib/launches/constants";
 import { buildLaunchHref, hasActiveLaunchFilters, type LaunchParams } from "@/lib/launches/params";
 import type { CategoryOption } from "@/lib/startups/queries";
 
@@ -19,6 +20,7 @@ export function LaunchFilters({ params, categories }: { params: LaunchParams; ca
           </Link>
         ))}
       </nav>
+      <p className="text-sm text-muted"><strong className="text-ink">How this list is ranked:</strong> {LAUNCH_SORTS.find((s) => s.value === params.sort)?.hint}.</p>
       <form action="/launches" method="get" role="search" aria-label="Search launches" className="space-y-3 rounded-lg border border-line bg-primary-pale p-4">
         <input type="hidden" name="sort" value={params.sort} />
         {params.tag ? <input type="hidden" name="tag" value={params.tag} /> : null}
@@ -35,6 +37,16 @@ export function LaunchFilters({ params, categories }: { params: LaunchParams; ca
             {LAUNCH_PERIODS.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
           </SelectField>
         </div>
+        {params.sort === "archive" ? (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <TextField label="From date" name="from" type="date" defaultValue={params.from} />
+            <TextField label="To date" name="to" type="date" defaultValue={params.to} />
+            <CountryPicker label="Country" name="country" defaultValue={params.country} placeholder="All countries" />
+            <SelectField label="Order by" name="order" defaultValue={params.order}>
+              {ARCHIVE_ORDERS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+            </SelectField>
+          </div>
+        ) : null}
         {params.tag || hasActiveLaunchFilters(params) ? (
           <div className="flex flex-wrap items-center gap-3 text-sm">
             {params.tag ? (
@@ -42,7 +54,7 @@ export function LaunchFilters({ params, categories }: { params: LaunchParams; ca
                 #{params.tag}<X className="h-3.5 w-3.5" aria-hidden="true" /><span className="sr-only">Remove tag filter</span>
               </Link>
             ) : null}
-            <Link href={buildLaunchHref({ q: "", category: "", tag: "", period: "all", page: 1 }, params)} className="font-medium">Clear all filters</Link>
+            <Link href={buildLaunchHref({ q: "", category: "", tag: "", period: "all", from: "", to: "", country: "", order: "date", page: 1 }, params)} className="font-medium">Clear all filters</Link>
           </div>
         ) : null}
       </form>

@@ -12,7 +12,7 @@ import { Pagination } from "@/components/startups/pagination";
 import { getUser } from "@/lib/auth/session";
 import { isSupabaseConfigured } from "@/lib/env";
 import { createLogger } from "@/lib/logger";
-import { LAUNCH_PAGE_SIZE, LAUNCH_SORTS } from "@/lib/launches/constants";
+import { LAUNCH_PAGE_SIZE } from "@/lib/launches/constants";
 import { buildLaunchHref, hasActiveLaunchFilters, parseLaunchParams } from "@/lib/launches/params";
 import { listLaunches, type LaunchCardData } from "@/lib/launches/queries";
 import { listCategories, type CategoryOption } from "@/lib/startups/queries";
@@ -24,7 +24,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SP }): 
   const p = parseLaunchParams(await searchParams);
   return {
     title: "Daily Launch Arena",
-    description: "Discover and vote for products from African startups in Buna’s daily 24-hour launch competition.",
+    description: "Discover and vote for products from African startups in Buna’s launch competition.",
     alternates: { canonical: "/launches" },
     robots: hasActiveLaunchFilters(p) || p.page > 1 || p.sort !== "today" ? { index: false, follow: true } : undefined,
   };
@@ -47,11 +47,10 @@ export default async function LaunchesPage({ searchParams }: { searchParams: SP 
   const pages = Math.max(1, Math.ceil(total / LAUNCH_PAGE_SIZE));
   if (!failed && total > 0 && params.page > pages) redirect(buildLaunchHref({ page: pages }, params));
   const filtered = hasActiveLaunchFilters(params);
-  const sort = LAUNCH_SORTS.find((s) => s.value === params.sort);
 
   return (
     <>
-      <PageHero eyebrow="Launches" title="Daily Launch Arena" action={<Link href={user ? "/launches/submit" : "/login?next=/launches/submit"} className={buttonStyles("primary", "md")}><Plus className="h-4 w-4" aria-hidden="true" />Submit a launch</Link>}>Discover products from African startups. {sort?.hint}. Each launch competes for 24 hours, then remains in the permanent archive.</PageHero>
+      <PageHero eyebrow="Launches" title="Daily Launch Arena" action={<Link href={user ? "/launches/submit" : "/login?next=/launches/submit"} className={buttonStyles("primary", "md")}><Plus className="h-4 w-4" aria-hidden="true" />Submit a launch</Link>}>Discover products from African startups. Each launch competes for a limited time, then remains in the permanent archive with its final results.</PageHero>
       <div className="container-page space-y-6 py-8">
       <LaunchFilters params={params} categories={categories} />
 
