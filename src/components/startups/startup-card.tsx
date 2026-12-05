@@ -10,11 +10,11 @@ export function StartupCard({ startup }: { startup: StartupCardData }) {
   const location = [startup.city, countryName(startup.country)].filter(Boolean).join(", ");
   const stage = stageLabel(startup.stage);
   return (
-    <li className="group relative flex gap-4 rounded-lg border border-line bg-surface p-4 transition-colors hover:border-primary/40 hover:bg-primary-pale">
-      <StartupLogo name={startup.name} src={startup.logo_url} size={56} />
+    <li className="group relative flex gap-4 rounded-2xl border border-line bg-surface p-5 transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg">
+      <StartupLogo name={startup.name} src={startup.logo_url} size={64} />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <h3 className="text-base font-semibold leading-snug">
+          <h3 className="text-lg font-bold leading-snug">
             <Link href={`/startups/${startup.slug}`} className="text-ink no-underline after:absolute after:inset-0 after:content-[''] hover:underline">
               {startup.name}
             </Link>
@@ -42,5 +42,5 @@ export function StartupCard({ startup }: { startup: StartupCardData }) {
 }
 
 export function StartupGrid({ startups }: { startups: StartupCardData[] }) {
-  return <ul className="grid gap-3 lg:grid-cols-2">{startups.map((s) => <StartupCard key={s.id} startup={s} />)}</ul>;
+  return <ul className="grid gap-4 lg:grid-cols-2">{startups.map((s) => <StartupCard key={s.id} startup={s} />)}</ul>;
 }

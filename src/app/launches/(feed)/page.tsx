@@ -1,3 +1,4 @@
+import { PageHero } from "@/components/ui/page-hero";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -49,14 +50,9 @@ export default async function LaunchesPage({ searchParams }: { searchParams: SP 
   const sort = LAUNCH_SORTS.find((s) => s.value === params.sort);
 
   return (
-    <div className="container-page space-y-6 py-10">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold">Daily Launch Arena</h1>
-          <p className="mt-2 max-w-2xl text-muted">Discover products from African startups. {sort?.hint}. Each launch competes for 24 hours, then remains in the permanent archive.</p>
-        </div>
-        <Link href={user ? "/launches/submit" : "/login?next=/launches/submit"} className={buttonStyles("primary", "md")}><Plus className="h-4 w-4" aria-hidden="true" />Submit a launch</Link>
-      </div>
+    <>
+      <PageHero eyebrow="Launches" title="Daily Launch Arena" action={<Link href={user ? "/launches/submit" : "/login?next=/launches/submit"} className={buttonStyles("primary", "md")}><Plus className="h-4 w-4" aria-hidden="true" />Submit a launch</Link>}>Discover products from African startups. {sort?.hint}. Each launch competes for 24 hours, then remains in the permanent archive.</PageHero>
+      <div className="container-page space-y-6 py-8">
       <LaunchFilters params={params} categories={categories} />
 
       {failed ? (
@@ -77,6 +73,7 @@ export default async function LaunchesPage({ searchParams }: { searchParams: SP 
           <Pagination page={params.page} pages={pages} hrefFor={(n) => buildLaunchHref({ page: n }, params)} />
         </>
       )}
-    </div>
+      </div>
+    </>
   );
 }

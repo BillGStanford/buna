@@ -1,3 +1,4 @@
+import { PageHero } from "@/components/ui/page-hero";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -34,11 +35,9 @@ export default async function FoundersPage({ searchParams }: { searchParams: SP 
   if (!failed && total > 0 && params.page > pages) redirect(buildFounderHref({ page: pages }, params));
 
   return (
-    <div className="container-page space-y-6 py-10">
-      <div>
-        <h1 className="text-3xl font-bold">Founders</h1>
-        <p className="mt-2 max-w-2xl text-muted">People who’ve chosen to be listed. Only what they’ve decided to share is shown — never contact details.</p>
-      </div>
+    <>
+      <PageHero eyebrow="People" title="Founders">People who’ve chosen to be listed. Only what they’ve decided to share is shown — never contact details.</PageHero>
+      <div className="container-page space-y-6 py-8">
       <form action="/founders" method="get" role="search" aria-label="Search founders" className="space-y-3 rounded-lg border border-line bg-primary-pale p-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <div className="flex-1"><TextField label="Search" name="q" type="search" placeholder="Name, headline or bio" defaultValue={params.q} maxLength={80} /></div>
@@ -69,6 +68,7 @@ export default async function FoundersPage({ searchParams }: { searchParams: SP 
           <Pagination page={params.page} pages={pages} hrefFor={(n) => buildFounderHref({ page: n }, params)} />
         </>
       )}
-    </div>
+      </div>
+    </>
   );
 }

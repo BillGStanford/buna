@@ -151,7 +151,7 @@ export default async function StartupProfilePage({ params, searchParams }: Props
   };
 
   return (
-    <div className="container-page space-y-6 py-8">
+    <div className="editorial container-page space-y-6 py-8">
       {!s.is_demo && !isPreview && !s.viewerRole ? <StartupAnalyticsTracker startupId={s.id} /> : null}
       {!s.is_demo && !isPreview ? (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
@@ -167,11 +167,11 @@ export default async function StartupProfilePage({ params, searchParams }: Props
       ) : null}
       {s.is_demo ? <Alert tone="info" title="Demo listing">This is a fictional company used to preview Buna. It is not a real startup.</Alert> : null}
 
-      <header className="flex flex-col gap-5 sm:flex-row sm:items-start">
-        <StartupLogo name={s.name} src={s.logo_url} websiteUrl={site} size={88} />
+      <header className="flex flex-col gap-5 rounded-3xl border border-line bg-gradient-to-br from-primary-pale to-surface p-5 sm:flex-row sm:items-start sm:p-8">
+        <StartupLogo name={s.name} src={s.logo_url} websiteUrl={site} size={104} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-3xl font-bold">{s.name}</h1>
+            <h1 className="text-4xl font-extrabold tracking-[-0.035em] sm:text-5xl">{s.name}</h1>
             {s.verification_status === "verified" ? (
               <Badge tone="green"><BadgeCheck className="mr-1 h-3.5 w-3.5" aria-hidden="true" />Verified</Badge>
             ) : null}
@@ -226,12 +226,11 @@ export default async function StartupProfilePage({ params, searchParams }: Props
       </header>
 
       <nav aria-label="Startup profile sections" className="sticky top-16 z-30 -mx-1 flex gap-1 overflow-x-auto border-y border-line bg-canvas px-1 py-2">
-        {[{ label: "Overview", href: "#overview" }, ...(activityItems.length ? [{ label: "Activity", href: "#activity" }] : []), { label: "Metrics & Funding", href: "#metrics-funding" }, { label: "Launches & News", href: "#launches-news" }, { label: "Team", href: "#team" }, { label: "Contact", href: "#contact" }].map((item) => <a key={item.href} href={item.href} className="shrink-0 rounded-md px-3 py-2 text-sm font-medium text-muted no-underline hover:bg-surface hover:text-ink">{item.label}</a>)}
+        {[{ label: "Overview", href: "#overview" }, ...(activityItems.length ? [{ label: "Activity", href: "#activity" }] : []), { label: "Metrics & Funding", href: "#metrics-funding" }, { label: "Launches & News", href: "#launches-news" }, { label: "Team", href: "#team" }, { label: "Contact", href: "#contact" }].map((item) => <a key={item.href} href={item.href} className="shrink-0 rounded-full px-3.5 py-1.5 text-sm font-semibold text-muted no-underline hover:bg-primary-pale hover:text-ink">{item.label}</a>)}
       </nav>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]">
         <div className="min-w-0 space-y-6">
-          {!isPreview && !s.is_demo ? <MarketingKit referralCode={viewerProfile?.referral_code} kind="startups" slug={s.slug} name={s.name} tagline={s.tagline} site={getSiteUrl()} /> : null}
           <Card id="overview">
             <CardHeader><h2 className="font-semibold">About</h2></CardHeader>
             <CardBody className="space-y-3">
@@ -240,6 +239,22 @@ export default async function StartupProfilePage({ params, searchParams }: Props
               )}
             </CardBody>
           </Card>
+
+          {s.media.length > 0 ? (
+            <Card>
+              <CardHeader><h2 className="font-semibold">Screenshots</h2></CardHeader>
+              <CardBody>
+                <ul className="grid gap-3 sm:grid-cols-2">
+                  {s.media.map((m) => (
+                    <li key={m.id}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={m.url} alt={m.alt_text ?? `${s.name} screenshot`} loading="lazy" decoding="async" className="aspect-video w-full rounded-md border border-line object-cover" />
+                    </li>
+                  ))}
+                </ul>
+              </CardBody>
+            </Card>
+          ) : null}
 
           <StartupActivity items={activityItems} />
 
@@ -346,21 +361,7 @@ export default async function StartupProfilePage({ params, searchParams }: Props
             </section>
           ) : null}
 
-          {s.media.length > 0 ? (
-            <Card>
-              <CardHeader><h2 className="font-semibold">Screenshots</h2></CardHeader>
-              <CardBody>
-                <ul className="grid gap-3 sm:grid-cols-2">
-                  {s.media.map((m) => (
-                    <li key={m.id}>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={m.url} alt={m.alt_text ?? `${s.name} screenshot`} loading="lazy" decoding="async" className="aspect-video w-full rounded-md border border-line object-cover" />
-                    </li>
-                  ))}
-                </ul>
-              </CardBody>
-            </Card>
-          ) : null}
+          {!isPreview && !s.is_demo ? <MarketingKit referralCode={viewerProfile?.referral_code} kind="startups" slug={s.slug} name={s.name} tagline={s.tagline} site={getSiteUrl()} /> : null}
 
 
 

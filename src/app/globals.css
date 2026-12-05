@@ -52,3 +52,9 @@
 .workspace [data-card]:not(:has(> [data-card-head])) { border-radius: 1rem; box-shadow: none; }
 .workspace ul.divide-y.border { border-radius: 1rem; overflow: hidden; }
 .workspace table th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: rgb(var(--muted)); }
+
+/* Public detail pages: open sections under a bold rule instead of boxed headers. */
+.editorial [data-card]:has(> [data-card-head]) { border: 0; border-radius: 0; box-shadow: none; background: transparent; scroll-margin-top: 8rem; }
+.editorial [data-card] > [data-card-head] { background: transparent; border-bottom: 2px solid rgb(var(--ink)); padding: 0 0 0.5rem; }
+.editorial [data-card] > [data-card-head] :is(h2, h3) { font-size: 1.125rem; font-weight: 700; }
+.editorial [data-card] > [data-card-head] ~ [data-card-body] { padding-left: 0; padding-right: 0; }

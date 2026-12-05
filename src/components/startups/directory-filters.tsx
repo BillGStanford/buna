@@ -10,7 +10,7 @@ import type { CategoryOption } from "@/lib/startups/queries";
 /** Plain GET form: works without JavaScript and keeps every filter in the URL (shareable, back-button safe). */
 export function DirectoryFilters({ params, categories }: { params: DirectoryParams; categories: CategoryOption[] }) {
   return (
-    <form action="/startups" method="get" role="search" aria-label="Search startups" className="space-y-4 rounded-lg border border-line bg-primary-pale p-4">
+    <form action="/startups" method="get" role="search" aria-label="Search startups" className="space-y-3 rounded-2xl border border-line bg-surface p-4 shadow-sm">
       <input type="hidden" name="feed" value={params.feed} />
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
         <div className="flex-1">
@@ -18,7 +18,9 @@ export function DirectoryFilters({ params, categories }: { params: DirectoryPara
         </div>
         <Button type="submit" className="sm:w-36"><Search className="h-4 w-4" aria-hidden="true" />Search</Button>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <details open={Boolean(params.category || params.country || params.city || params.stage || params.fundraisingStatus || params.fundingRound || params.businessModel || params.targetGeography || params.verificationStatus || params.sort === "name")}>
+        <summary className="cursor-pointer text-sm font-semibold text-primary-deep">More filters</summary>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <SelectField label="Sector" name="category" defaultValue={params.category}>
           <option value="">All sectors</option>
           {categories.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
@@ -49,7 +51,8 @@ export function DirectoryFilters({ params, categories }: { params: DirectoryPara
           <option value="pending">Verification pending</option><option value="unverified">Not yet verified</option>
           <option value="rejected">Not approved</option><option value="revoked">Verification withdrawn</option>
         </SelectField>
-      </div>
+        </div>
+      </details>
       {hasActiveFilters(params) ? <Link href="/startups" className="inline-block text-sm font-medium">Clear all filters</Link> : null}
     </form>
   );

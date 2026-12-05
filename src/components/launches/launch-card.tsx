@@ -14,11 +14,11 @@ export function LaunchCard({ launch, signedIn, rank }: { launch: LaunchCardData;
   const remainingHours = Math.max(0, Math.floor(remainingMs / 3_600_000));
   const remainingMinutes = Math.max(0, Math.floor((remainingMs % 3_600_000) / 60_000));
   return (
-    <li className="group relative flex items-start gap-4 rounded-lg border border-line bg-surface p-4 transition-colors hover:border-primary/40 hover:bg-primary-pale">
-      <div className="flex shrink-0 flex-col items-center gap-1"><StartupLogo name={launch.name} src={launch.logo_url ?? launch.startup?.logo_url} size={56} />{rank ? <span className="text-xs font-semibold tabular-nums text-muted">#{rank}</span> : null}</div>
+    <li className="group relative flex items-start gap-3 rounded-2xl border border-line bg-surface p-4 transition hover:border-primary/40 hover:shadow-md sm:gap-5 sm:p-5">
+      <div className="flex shrink-0 flex-col items-center gap-1"><StartupLogo name={launch.name} src={launch.logo_url ?? launch.startup?.logo_url} size={64} />{rank ? <span className="text-xs font-semibold tabular-nums text-muted">#{rank}</span> : null}</div>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <h3 className="text-base font-semibold leading-snug">
+          <h3 className="text-lg font-bold leading-snug">
             <Link href={`/launches/${launch.slug}`} data-analytics-event="launch_view" className="text-ink no-underline after:absolute after:inset-0 after:content-[''] hover:underline">{launch.name}</Link>
           </h3>
           {launch.is_featured ? <Badge tone="green">Featured</Badge> : null}
