@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { HideOn } from "@/components/layout/hide-on";
 import "@fontsource-variable/inter";
 import "./globals.css";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -44,7 +45,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <PlatformAnalyticsTracker enabled={!user && process.env.NODE_ENV === "production" && process.env.VERCEL_ENV !== "preview"} />
           <SiteHeader />
           <main id="main" className="flex-1">{children}</main>
-          <SiteFooter />
+          <HideOn path="/signup"><SiteFooter /></HideOn>
         </ToastProvider>
       </body>
     </html>

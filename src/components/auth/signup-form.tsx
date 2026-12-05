@@ -13,24 +13,26 @@ export function SignupForm({ referralCode = "" }: { referralCode?: string }) {
   const [show, setShow] = useState(false);
   const [length, setLength] = useState(0);
   return (
-    <form action={action} className="space-y-4" noValidate>
+    <form action={action} className="space-y-3" noValidate>
       <FormMessage state={state} />
+      <div className="grid gap-3 sm:grid-cols-2">
       <TextField label="Full name" name="displayName" autoComplete="name" required
         defaultValue={valueOf(state, "displayName")} error={firstError(state, "displayName")} />
       <TextField label="Email" name="email" type="email" autoComplete="email" required
         defaultValue={valueOf(state, "email")} error={firstError(state, "email")} />
+      </div>
       <TextField label="Referral code" name="referralCode" autoComplete="off"
         defaultValue={referralCode || valueOf(state, "referralCode")}
         readOnly={Boolean(referralCode)} required={Boolean(referralCode)}
         hint={referralCode ? "Added from your invitation link and locked in." : "Optional — enter a code if someone invited you."}
         error={firstError(state, "referralCode")} />
 
-      <p className="text-sm text-muted">After confirming your email, we’ll ask a couple of quick questions to personalize your discovery experience.</p>
-
+      <div className="grid items-start gap-3 sm:grid-cols-2">
       <TextField label="Password" name="password" type={show ? "text" : "password"} onChange={(e) => setLength(e.target.value.length)} autoComplete="new-password" required
         hint={length === 0 ? "At least 10 characters." : length < 10 ? `${10 - length} more characters to go.` : "✓ Long enough."} error={firstError(state, "password")} />
       <TextField label="Confirm password" name="confirmPassword" type={show ? "text" : "password"} autoComplete="new-password" required
         error={firstError(state, "confirmPassword")} />
+      </div>
       <label className="flex items-center gap-2 text-sm text-muted"><input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} className="h-4 w-4 accent-[rgb(var(--primary))]" />Show password</label>
       <div>
         <div className="flex items-start gap-3">
