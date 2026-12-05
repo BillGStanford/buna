@@ -9,7 +9,7 @@ describe("parseLaunchParams", () => {
   it("defaults", () => expect(parseLaunchParams({})).toEqual(DEFAULT_LAUNCH_PARAMS));
   it("accepts valid values", () => {
     expect(parseLaunchParams({ sort: "top", q: " pay ", category: "Fintech", tag: "Mobile", period: "week", page: "3" }))
-      .toEqual({ sort: "top", q: "pay", category: "fintech", tag: "mobile", period: "week", page: 3 });
+      .toEqual({ from: "", to: "", country: "", order: "date", sort: "top", q: "pay", category: "fintech", tag: "mobile", period: "week", page: 3 });
   });
   it("drops hostile or unknown values", () => {
     expect(parseLaunchParams({ sort: "random()", category: "a;b", tag: "x y", period: "forever", page: "-1" })).toEqual(DEFAULT_LAUNCH_PARAMS);

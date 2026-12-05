@@ -7,6 +7,8 @@ import { Badge } from "@/components/ui/badge";
 import { buttonStyles } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { ConfirmActionForm } from "@/components/forms/confirm-action-form";
+import { LaunchTimeline } from "@/components/launches/launch-timeline";
+import { getLaunchRules } from "@/lib/launches/rules";
 import { LaunchForm } from "@/components/launches/manage/launch-form";
 import { LaunchLogoForm, LaunchScreenshots } from "@/components/launches/manage/launch-images";
 import { requireProfile } from "@/lib/auth/session";
@@ -26,6 +28,7 @@ export default async function ManageLaunchPage({ params }: { params: Promise<{ i
   const launch = await getManagedLaunch(id, profile.id);
   if (!launch) notFound();
   const [categories, mine] = await Promise.all([listCategories(), listMyStartups(profile.id)]);
+  const rules = await getLaunchRules();
   const startups = mine.filter((s) => canEditStartup(s.role) && s.status !== "removed").map((s) => ({ id: s.id, name: s.name }));
   const st = LAUNCH_STATUS_LABELS[launch.status] ?? { label: launch.status, tone: "neutral" as const, help: "" };
   const canSubmit = launch.status === "draft" || launch.status === "rejected";
@@ -45,8 +48,9 @@ export default async function ManageLaunchPage({ params }: { params: Promise<{ i
       </div>
 
       <Card>
-        <CardHeader><h2 className="font-semibold">Review status</h2></CardHeader>
+        <CardHeader><h2 className="font-semibold">Launch status</h2></CardHeader>
         <CardBody className="space-y-4">
+          <LaunchTimeline status={launch.status} endsAt={(launch as { competition_ends_at?: string | null }).competition_ends_at ?? null} reviewed={rules.mode === "review"} />
           <p className="text-sm">{st.help}</p>
           {launch.status === "rejected" && launch.moderation_note ? <Alert tone="error" title="Moderator note">{launch.moderation_note}</Alert> : null}
           {canSubmit ? (
@@ -59,9 +63,9 @@ export default async function ManageLaunchPage({ params }: { params: Promise<{ i
                   </li>
                 ))}
               </ul>
-              <ConfirmActionForm action={submitLaunchAction} fields={{ launchId: launch.id }} trigger={launch.status === "rejected" ? "Resubmit for review" : "Submit for review"}
-                triggerVariant="primary" variant="primary" size="md" title="Submit this launch for review?"
-                description="A moderator will review it. You can keep editing, and you’ll be notified when it’s decided." confirmLabel="Submit" />
+              <ConfirmActionForm action={submitLaunchAction} fields={{ launchId: launch.id }} trigger={launch.status === "rejected" ? "Resubmit launch" : "Submit launch"}
+                triggerVariant="primary" variant="primary" size="md" title="Submit this launch?"
+                description={rules.mode === "review" ? "A moderator will review it, and you’ll be notified of the decision." : `It publishes automatically: now, or on its launch date. It then competes for ${rules.hours ?? "the set number of"} hours.`} confirmLabel="Submit" />
             </>
           ) : null}
         </CardBody>

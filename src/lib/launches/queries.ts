@@ -2,7 +2,7 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
 import { LAUNCH_PAGE_SIZE } from "./constants";
-import { periodSince, type LaunchParams } from "./params";
+import { hasArchiveFilters, periodSince, type LaunchParams } from "./params";
 import { buildCommentTree, type CommentNode, type CommentRow } from "./comments";
 import type { CategoryOption, StartupCardData } from "@/lib/startups/queries";
 
@@ -60,6 +60,7 @@ export async function listLaunches(p: LaunchParams, categories: CategoryOption[]
     categoryId = categories.find((c) => c.slug === p.category)?.id ?? null;
     if (!categoryId) return { items: [], total: 0 };
   }
+  if (hasArchiveFilters(p)) return listArchive(p, categoryId, userId);
   const args = { p_sort: p.sort, p_category: categoryId, p_tag: p.tag || null, p_query: p.q || null, p_since: periodSince(p.period), p_limit: LAUNCH_PAGE_SIZE };
   const { data, error } = await supabase.rpc("list_launches", { ...args, p_offset: (p.page - 1) * LAUNCH_PAGE_SIZE });
   if (error) throw error;
@@ -79,6 +80,26 @@ export async function listLaunches(p: LaunchParams, categories: CategoryOption[]
   const decorated = await decorate((cards ?? []) as unknown as Record<string, unknown>[], userId);
   const byId = new Map(decorated.map((c) => [c.id, c]));
   return { items: ids.map((id) => byId.get(id)).filter((c): c is LaunchCardData => Boolean(c)), total };
+}
+
+/** Archive with date, country and performance filters. Country comes from the linked startup. */
+async function listArchive(p: LaunchParams, categoryId: string | null, userId: string | null): Promise<{ items: LaunchCardData[]; total: number }> {
+  const supabase = await createClient();
+  const columns = p.country ? `${CARD_COLUMNS}, origin:startups!inner(country)` : CARD_COLUMNS;
+  let q = supabase.from("launches").select(columns, { count: "exact" }).eq("status", "published").lte("competition_ends_at", new Date().toISOString());
+  if (categoryId) q = q.eq("category_id", categoryId);
+  if (p.tag) q = q.contains("tags", [p.tag]);
+  if (p.q) q = q.textSearch("search", p.q, { type: "websearch", config: "english" });
+  const since = periodSince(p.period);
+  if (since) q = q.gte("published_at", since);
+  if (p.from) q = q.gte("competition_day", p.from);
+  if (p.to) q = q.lte("competition_day", p.to);
+  if (p.country) q = q.eq("origin.country", p.country);
+  q = p.order === "votes" ? q.order("vote_count", { ascending: false }) : p.order === "discussed" ? q.order("comment_count", { ascending: false }) : q.order("competition_day", { ascending: false });
+  const start = (p.page - 1) * LAUNCH_PAGE_SIZE;
+  const { data, count, error } = await q.order("id").range(start, start + LAUNCH_PAGE_SIZE - 1);
+  if (error && error.code !== "PGRST103") throw error;
+  return { items: await decorate((data ?? []) as unknown as Record<string, unknown>[], userId), total: count ?? 0 };
 }
 
 export async function getTrendingForHome(userId: string | null, limit = 5): Promise<LaunchCardData[]> {

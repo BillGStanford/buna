@@ -1,8 +1,8 @@
 import { sanitizeSearchTerm } from "@/lib/startups/params";
-import { LAUNCH_PERIODS, LAUNCH_SORTS, type LaunchPeriod, type LaunchSort } from "./constants";
+import { ARCHIVE_ORDERS, type ArchiveOrder, LAUNCH_PERIODS, LAUNCH_SORTS, type LaunchPeriod, type LaunchSort } from "./constants";
 
-export type LaunchParams = { sort: LaunchSort; q: string; category: string; tag: string; period: LaunchPeriod; page: number };
-export const DEFAULT_LAUNCH_PARAMS: LaunchParams = { sort: "today", q: "", category: "", tag: "", period: "all", page: 1 };
+export type LaunchParams = { sort: LaunchSort; q: string; category: string; tag: string; period: LaunchPeriod; page: number; from: string; to: string; country: string; order: ArchiveOrder };
+export const DEFAULT_LAUNCH_PARAMS: LaunchParams = { sort: "today", q: "", category: "", tag: "", period: "all", page: 1, from: "", to: "", country: "", order: "date" };
 
 type Raw = Record<string, string | string[] | undefined>;
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
@@ -14,7 +14,14 @@ export function parseLaunchParams(sp: Raw): LaunchParams {
   const category = first(sp.category).trim().toLowerCase();
   const tag = first(sp.tag).trim().toLowerCase();
   const page = Number.parseInt(first(sp.page), 10);
+  const day = (v: string) => (/^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v)) && new Date(v).toISOString().startsWith(v) ? v : "");
+  const country = first(sp.country).trim().toUpperCase();
+  const order = first(sp.order).trim();
   return {
+    from: day(first(sp.from)),
+    to: day(first(sp.to)),
+    country: /^[A-Z]{2}$/.test(country) ? country : "",
+    order: ARCHIVE_ORDERS.some((o) => o.value === order) ? (order as ArchiveOrder) : "date",
     sort: LAUNCH_SORTS.some((s) => s.value === sort) ? (sort as LaunchSort) : "today",
     q: sanitizeSearchTerm(first(sp.q)),
     category: /^[a-z0-9]+(-[a-z0-9]+)*$/.test(category) ? category : "",
@@ -25,7 +32,11 @@ export function parseLaunchParams(sp: Raw): LaunchParams {
 }
 
 export function hasActiveLaunchFilters(p: LaunchParams): boolean {
-  return Boolean(p.q || p.category || p.tag || p.period !== "all");
+  return Boolean(p.q || p.category || p.tag || p.period !== "all" || hasArchiveFilters(p));
+}
+
+export function hasArchiveFilters(p: LaunchParams): boolean {
+  return p.sort === "archive" && Boolean(p.from || p.to || p.country || p.order !== "date");
 }
 
 export function buildLaunchHref(overrides: Partial<LaunchParams>, base: LaunchParams = DEFAULT_LAUNCH_PARAMS, path = "/launches"): string {
@@ -36,6 +47,12 @@ export function buildLaunchHref(overrides: Partial<LaunchParams>, base: LaunchPa
   if (p.category) qs.set("category", p.category);
   if (p.tag) qs.set("tag", p.tag);
   if (p.period !== "all") qs.set("period", p.period);
+  if (p.sort === "archive") {
+    if (p.from) qs.set("from", p.from);
+    if (p.to) qs.set("to", p.to);
+    if (p.country) qs.set("country", p.country);
+    if (p.order !== "date") qs.set("order", p.order);
+  }
   if (p.page > 1) qs.set("page", String(p.page));
   const s = qs.toString();
   return s ? `${path}?${s}` : path;
