@@ -1,3 +1,4 @@
+import { PageHero } from "@/components/ui/page-hero";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -56,11 +57,9 @@ export default async function StartupsPage({ searchParams }: { searchParams: Pro
   const filtered = hasActiveFilters(params);
 
   return (
-    <div className="container-page space-y-6 py-10">
-      <div>
-        <h1 className="text-3xl font-bold">Discover African startups</h1>
-        <p className="mt-2 max-w-2xl text-muted">Find companies building across Africa, follow their progress, and connect with the people behind them. Company information is founder-provided unless marked verified.</p>
-      </div>
+    <>
+      <PageHero eyebrow="Startup directory" title="Discover African startups">Find companies building across Africa, follow their progress, and connect with the people behind them. Company information is founder-provided unless marked verified.</PageHero>
+      <div className="container-page space-y-6 py-8">
       <nav aria-label="Startup discovery feeds" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
         {DISCOVERY_FEEDS.map((feed) => (
           <Link key={feed.value} href={buildDirectoryHref({ feed: feed.value, page: 1 }, params)}
@@ -93,6 +92,7 @@ export default async function StartupsPage({ searchParams }: { searchParams: Pro
           <Pagination page={params.page} pages={pages} hrefFor={(n) => buildDirectoryHref({ page: n }, params)} />
         </>
       )}
-    </div>
+      </div>
+    </>
   );
 }
