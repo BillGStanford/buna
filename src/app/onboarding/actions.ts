@@ -281,7 +281,7 @@ export async function saveEcosystemOnboardingAction(_prev: ActionState, formData
         revalidatePath(`/dashboard/startup/${invitedStartupId}`);
         redirect(`/dashboard/startup/${invitedStartupId}`);
       }
-      if (value.founderPath === "new") redirect("/dashboard/startup/new?welcome=1");
+      if (value.founderPath === "new") redirect("/onboarding/startup");
       redirect("/dashboard");
     }
     const { error: stepError } = await supabase.from("profiles").update({

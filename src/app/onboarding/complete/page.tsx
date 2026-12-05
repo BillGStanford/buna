@@ -17,7 +17,7 @@ export default async function OnboardingCompletePage({ searchParams }: { searchP
   const investorPortal = isInvestor ? await getInvestorPortal(profile.id) : null;
   const approved = Boolean(investorPortal?.investor);
   const pending = investorPortal?.application?.status === "pending";
-  const primaryHref = isInvestor ? (approved ? "/dashboard/investor" : "/dashboard/investor-portal") : next === "startup" ? "/dashboard/startup/new?welcome=1" : next === "existing" && startupId ? "/dashboard/startup/" + encodeURIComponent(startupId) : "/dashboard";
+  const primaryHref = isInvestor ? (approved ? "/dashboard/investor" : "/dashboard/investor-portal") : next === "startup" ? "/onboarding/startup" : next === "existing" && startupId ? "/dashboard/startup/" + encodeURIComponent(startupId) : "/dashboard";
   const primaryLabel = isInvestor ? (approved ? "Enter Investor Mode" : "View your application") : next === "startup" ? "Create your startup profile" : next === "existing" ? "Open your company workspace" : "Explore your dashboard";
 
   return (

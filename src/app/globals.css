@@ -58,3 +58,7 @@
 .editorial [data-card] > [data-card-head] { background: transparent; border-bottom: 2px solid rgb(var(--ink)); padding: 0 0 0.5rem; }
 .editorial [data-card] > [data-card-head] :is(h2, h3) { font-size: 1.125rem; font-weight: 700; }
 .editorial [data-card] > [data-card-head] ~ [data-card-body] { padding-left: 0; padding-right: 0; }
+
+.setup-enter { animation: setup-enter 320ms ease-out both; }
+@keyframes setup-enter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .setup-enter { animation: none; } }

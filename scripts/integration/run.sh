@@ -228,6 +228,9 @@ expect_has  "links page lists link" "github.com/owner-works" "$B/dashboard/start
 expect_has  "images page lists screenshot" "Dashboard screenshot" "$B/dashboard/startup/11111111-1111-4111-8111-111111111111/images" -H "Cookie: $OWNER_COOKIE"
 expect_has  "settings shows checklist for a draft" "Publishing checklist" "$B/dashboard/startup/22222222-2222-4222-8222-222222222222/settings" -H "Cookie: $OWNER_COOKIE"
 expect_has  "settings offers deleting a draft" "Delete startup" "$B/dashboard/startup/22222222-2222-4222-8222-222222222222/settings" -H "Cookie: $OWNER_COOKIE"
+expect_has  "guided setup starts with the name question" "your company called" "$B/onboarding/startup?new=1" -H "Cookie: $OWNER_COOKIE"
+expect_has  "guided setup resumes a draft by id" "Live preview" "$B/onboarding/startup?id=22222222-2222-4222-8222-222222222222" -H "Cookie: $OWNER_COOKIE"
+expect_code "guided setup hides others' companies" 404 "$B/onboarding/startup?id=33333333-3333-4333-8333-333333333333" -H "Cookie: $OWNER_COOKIE"
 expect_code "cannot manage someone else's published startup" 404 "$B/dashboard/startup/33333333-3333-4333-8333-333333333333" -H "Cookie: $OWNER_COOKIE"
 expect_code "invalid id is 404" 404 "$B/dashboard/startup/not-a-uuid" -H "Cookie: $OWNER_COOKIE"
 

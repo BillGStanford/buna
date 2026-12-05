@@ -22,7 +22,7 @@ export default async function MyStartupsPage() {
     <div className="space-y-7">
       <header className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
         <div><h1 className="text-3xl font-bold tracking-tight">Your companies</h1><p className="mt-2 text-sm text-muted">Create, build, and manage the companies you represent on Buna.</p></div>
-        {!profile.is_suspended ? <Link href="/dashboard/startup/new" className={buttonStyles("primary","md")}><Plus className="h-4 w-4"/> Add a company</Link> : null}
+        {!profile.is_suspended ? <Link href="/onboarding/startup?new=1" className={buttonStyles("primary","md")}><Plus className="h-4 w-4"/> Add a company</Link> : null}
       </header>
       <StatStrip stats={[{ label: "All companies", value: startups.length, href: "/dashboard/startup" }, { label: "Published", value: published, href: "/dashboard/startup" }, { label: "Drafts", value: drafts, href: "/dashboard/startup" }]} />
       {startups.length === 0 ? <Card><CardBody className="p-7"><EmptyState illustration="startups" title="Your first company starts here" action={!profile.is_suspended ? <Link href="/dashboard/startup/new" className={buttonStyles("primary","md")}>Create your company</Link> : undefined}>Start with your website or enter the basics yourself. Your profile stays private until you choose to publish.</EmptyState></CardBody></Card> : (

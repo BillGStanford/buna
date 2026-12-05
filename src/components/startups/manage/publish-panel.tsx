@@ -1,3 +1,5 @@
+import { buttonStyles } from "@/components/ui/button";
+import { setupHref, type SetupStep } from "@/lib/onboarding/setup-steps";
 import Link from "next/link";
 import { CheckCircle2, Circle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -9,7 +11,7 @@ import type { ManagedStartup } from "@/lib/startups/queries";
 
 export function PublishPanel({ startup, canPublish, emailVerified }: { startup: ManagedStartup["startup"]; canPublish: boolean; emailVerified: boolean }) {
   const status = STATUS_LABELS[startup.status] ?? { label: startup.status, tone: "neutral" as const };
-  const { ready, missing } = publishReadiness(startup);
+  const { missing } = publishReadiness(startup);
   const live = startup.status === "published" || startup.status === "pending_review";
   const blocked = startup.status === "removed" || startup.status === "rejected";
 
@@ -41,7 +43,9 @@ export function PublishPanel({ startup, canPublish, emailVerified }: { startup: 
 
           {missing.length > 0 && !live ? <p className="text-sm text-muted"><Link href={`/dashboard/startup/${startup.id}`} className="font-medium">Complete your profile</Link> to unlock publishing.</p> : null}
 
-          {canPublish ? (
+          {canPublish && !live && missing.length > 0 ? (
+            <Link href={setupHref(startup.id, ({ description: "about", country: "location" } as Record<string, SetupStep>)[missing[0]!.key] ?? (missing[0]!.key as SetupStep), true)} className={buttonStyles("primary", "md")}>Publish startup</Link>
+          ) : canPublish ? (
             <div className="flex flex-wrap gap-2 pt-1">
               {live ? (
                 <ConfirmActionForm action={setPublicationAction} fields={{ startupId: startup.id, publish: "false" }} trigger="Unpublish"
@@ -54,7 +58,6 @@ export function PublishPanel({ startup, canPublish, emailVerified }: { startup: 
                   description="Your profile becomes visible to everyone and can appear in search engines. Check the preview first if you haven’t."
                   confirmLabel="Publish" />
               )}
-              {!ready && !live ? <p className="self-center text-xs text-muted">Publishing will be refused until the checklist is complete.</p> : null}
             </div>
           ) : <p className="text-sm text-muted">Only an owner or admin of this startup can publish or unpublish it.</p>}
         </>
