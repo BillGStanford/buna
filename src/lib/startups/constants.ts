@@ -58,3 +58,5 @@ export const VERIFICATION_LABELS: Record<string, string> = {
 };
 
 export const LIMITS = { products: 12, links: 10, gallery: 6, tags: 10 } as const;
+
+export const SOCIAL_PROMISE = "Publish your startup and we’ll feature it on Buna’s social media with its own startup card, which can help you reach more people.";

@@ -51,6 +51,8 @@ export function SetupStepForm({ step, startupId, data, categories, fix, backHref
         </fieldset>
       ) : null}
       {step === "location" ? <div className="space-y-4"><CountryPicker label="Country" name="country" defaultValue={data.country || "ET"} placeholder="Choose a country" />{text("city", "City (optional)", 80, "Addis Ababa")}</div> : null}
+      {step === "founded" ? text("foundedYear", "Founding year", 4, "2024", undefined, true) : null}
+      {step === "tags" ? text("tags", "Tags", 300, "payments, mobile money, SMEs") : null}
       {step === "about" ? text("description", "About your company", 5000, "We help… We started because… Today we…", 9) : null}
       {step === "extras" ? (
         <div className="space-y-4">

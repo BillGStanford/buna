@@ -1,3 +1,4 @@
+import { SOCIAL_PROMISE } from "@/lib/startups/constants";
 import { buttonStyles } from "@/components/ui/button";
 import { setupHref, type SetupStep } from "@/lib/onboarding/setup-steps";
 import Link from "next/link";
@@ -43,6 +44,7 @@ export function PublishPanel({ startup, canPublish, emailVerified }: { startup: 
 
           {missing.length > 0 && !live ? <p className="text-sm text-muted"><Link href={`/dashboard/startup/${startup.id}`} className="font-medium">Complete your profile</Link> to unlock publishing.</p> : null}
 
+          {!live ? <p className="text-sm font-semibold text-primary-deep">{SOCIAL_PROMISE}</p> : null}
           {canPublish && !live && missing.length > 0 ? (
             <Link href={setupHref(startup.id, ({ description: "about", country: "location" } as Record<string, SetupStep>)[missing[0]!.key] ?? (missing[0]!.key as SetupStep), true)} className={buttonStyles("primary", "md")}>Publish startup</Link>
           ) : canPublish ? (

@@ -23,6 +23,8 @@ const FIELDS = {
   tagline: { tagline: [shape.tagline, "tagline"] },
   category: { categoryId: [shape.categoryId, "category_id"] },
   location: { country: [shape.country, "country"], city: [shape.city, "city"] },
+  founded: { foundedYear: [shape.foundedYear, "founded_year"] },
+  tags: { tags: [shape.tags, "tags"] },
   logo: {},
   about: { description: [shape.description, "description"] },
   extras: { websiteUrl: [shape.websiteUrl, "website_url"], stage: [shape.stage, "stage"] },
@@ -39,6 +41,7 @@ export async function saveSetupStepAction(_prev: ActionState, formData: FormData
   for (const [field, [schema, column]] of Object.entries(FIELDS[step]) as [string, [(typeof shape)[keyof typeof shape], string]][]) {
     const raw = String(formData.get(field) ?? "");
     values[field] = raw;
+    if (step === "founded" && !raw.trim()) return { status: "error", message: "Enter the year your company was founded.", values };
     const parsed = schema.safeParse(raw);
     if (!parsed.success) return { status: "error", message: parsed.error.issues[0]?.message ?? "Check your answer.", values };
     patch[column] = parsed.data;

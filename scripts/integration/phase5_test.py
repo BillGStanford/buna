@@ -201,7 +201,7 @@ check(sql("select value::text from public.platform_settings where key = 'startup
 submit(sw, {}, "admin", "/admin/settings")
 check(sql("select value::text from public.platform_settings where key = 'startups_require_review'") == "true", "an admin turns review on")
 # the setting changes real behaviour: an owner publishing now lands in the queue
-sql("update public.startups set status = 'unpublished' where id = '%s'" % PENDING)
+sql("update public.startups set status = 'unpublished', founded_year = 2024 where id = '%s'" % PENDING)
 st, fs, _ = forms(f"/dashboard/startup/{PENDING}/settings", "stranger")
 pub = next((f for f in fs if field(f, "publish") == "true"), None)
 submit(pub, {}, "stranger", f"/dashboard/startup/{PENDING}/settings")
