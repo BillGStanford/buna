@@ -24,6 +24,7 @@ export async function createCommunityThreadAction(formData: FormData): Promise<v
   const supabase = await createClient();
   const { data, error } = await supabase.from("community_threads").insert({
     author_id: profile.id, category: parsed.data.category, title: parsed.data.title, body: parsed.data.body,
+    ...(parsed.data.startupId ? { startup_id: parsed.data.startupId } : {}),
   }).select("id").single();
   if (error || !data) redirect("/community?error=submit");
   revalidatePath("/community");

@@ -1,3 +1,4 @@
+import { viewerMode } from "@/lib/viewer";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -31,7 +32,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           <Avatar name={profile.display_name} src={profile.avatar_url} size={44} />
           <div className="min-w-0">
             <p className="truncate font-bold">{profile.display_name}</p>
-            <p className="text-sm text-muted">{profile.professional_role === "Investor" ? "Investor mode" : "Business Owner"}</p>
+            <p className="text-sm text-muted">{viewerMode(profile.professional_role)}</p>
           </div>
         </div>
         <DashboardNav items={navItems} />

@@ -14,14 +14,15 @@ export const metadata: Metadata = {
   description: "Talk with founders, builders and investors across Ethiopia and Africa.",
 };
 
-export default async function CommunityPage({ searchParams }: { searchParams: Promise<{ category?: string; error?: string; sort?: string; q?: string }> }) {
-  const [{ category, error, sort: rawSort, q = "" }, profile] = await Promise.all([searchParams, getProfile()]);
-  const sort = rawSort === "trending" || rawSort === "relevant" ? rawSort : "latest";
+export default async function CommunityPage({ searchParams }: { searchParams: Promise<{ category?: string; error?: string; sort?: string; q?: string; startup?: string }> }) {
+  const [{ category, error, sort: rawSort, q = "", startup }, profile] = await Promise.all([searchParams, getProfile()]);
+  const sort = rawSort === "trending" || rawSort === "relevant" || rawSort === "active" ? rawSort : "latest";
   const [threads, trending] = await Promise.all([
     listCommunityThreads(category, sort, q),
     listCommunityThreads(undefined, "trending"),
   ]);
   const supabase = await createClient();
+  const { data: about } = startup && /^[a-z0-9-]{3,60}$/.test(startup) ? await supabase.from("startups").select("id, name").eq("slug", startup).eq("status", "published").maybeSingle() : { data: null };
   const categories = await Promise.all(COMMUNITY_CATEGORIES.map(async (item) => {
     const { count } = await supabase.from("community_threads").select("id", { count: "exact", head: true }).eq("status", "published").eq("category", item.value);
     return { ...item, count: count ?? 0 };
@@ -72,6 +73,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
           <nav className="flex items-center gap-4 text-sm" aria-label="Sort discussions">
             <Link href={queryHref("relevant")} className={sort === "relevant" ? "font-bold text-ink" : "text-muted"}>Relevant</Link>
             <Link href={queryHref("latest")} className={sort === "latest" ? "font-bold text-ink" : "text-muted"}>Latest</Link>
+            <Link href={queryHref("active")} className={sort === "active" ? "font-bold text-ink" : "text-muted"}>Recently active</Link>
             <Link href={queryHref("trending")} className={sort === "trending" ? "font-bold text-ink" : "text-muted"}>Trending</Link>
           </nav>
         </div>
@@ -125,6 +127,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
         <h2 className="mt-1 text-xl font-bold">What are you working through?</h2>
         <p className="mt-1 text-sm text-muted">Give the community enough context to respond with something useful.</p>
         {profile ? <form action={createCommunityThreadAction} className="mt-5 space-y-3">
+          {about ? <><input type="hidden" name="startupId" value={about.id} /><p className="rounded-lg bg-primary-pale p-3 text-sm">This discussion will be linked to <strong>{about.name}</strong>.</p></> : null}
           <SelectField label="Category" name="category" required><option value="">Choose a category</option>{COMMUNITY_CATEGORIES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</SelectField>
           <TextField label="Discussion title" name="title" required maxLength={140} placeholder="What do you want to discuss?" />
           <TextAreaField label="Details" name="body" required minLength={20} maxLength={5000} rows={5} placeholder="Share the context, what you have tried, and what kind of response would help." />
