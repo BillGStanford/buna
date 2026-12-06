@@ -4,7 +4,7 @@ import { buttonStyles } from "@/components/ui/button";
 import { money, seeded } from "@/lib/tools/calc";
 import { CurrencySelect, Num, panel, Txt } from "./ui";
 
-function wrap(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxW: number, lh: number) {
+export function wrap(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxW: number, lh: number) {
   let line = "", yy = y;
   for (const para of text.split("\n")) {
     for (const word of para.split(" ")) { const t = line ? `${line} ${word}` : word; if (ctx.measureText(t).width > maxW && line) { ctx.fillText(line, x, yy); line = word; yy += lh; } else line = t; }
@@ -12,7 +12,7 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, x: number, y: number,
   }
   return yy;
 }
-const download = (canvas: HTMLCanvasElement, name: string) => { const a = document.createElement("a"); a.href = canvas.toDataURL("image/png"); a.download = name; a.click(); };
+export const download = (canvas: HTMLCanvasElement, name: string) => { const a = document.createElement("a"); a.href = canvas.toDataURL("image/png"); a.download = name; a.click(); };
 
 const THEMES = { forest: ["#0b3d2e", "#ffffff", "#6ee7b7"], sand: ["#fff7e6", "#1b1b18", "#b45309"], night: ["#0f172a", "#f8fafc", "#38bdf8"], clean: ["#ffffff", "#111827", "#067a57"] } as const;
 type Slide = { title: string; body: string };
@@ -63,8 +63,7 @@ function drawDash(c: HTMLCanvasElement, o: { brand: string; currency: string; pe
   ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.strokeStyle = "#067a57"; ctx.lineWidth = 4; ctx.stroke();
   ctx.fillStyle = "#fff"; ctx.fillRect(1090, 320, 462, 620); ctx.fillStyle = "#111827"; ctx.font = `700 26px ${F}`; ctx.fillText("Top products", 1118, 370);
   ["Product A", "Product B", "Product C", "Product D", "Product E"].forEach((p, i) => { const w = 360 * (1 - i * 0.17) * (0.9 + rnd() * 0.2), y = 410 + i * 100; ctx.fillStyle = "#374151"; ctx.font = `500 22px ${F}`; ctx.fillText(p, 1118, y + 24); ctx.fillStyle = "#d1fae5"; ctx.fillRect(1118, y + 38, 380, 18); ctx.fillStyle = "#067a57"; ctx.fillRect(1118, y + 38, w, 18); });
-  ctx.save(); ctx.translate(W / 2, H / 2); ctx.rotate(-0.35); ctx.fillStyle = "rgba(17,24,39,.10)"; ctx.font = `900 150px ${F}`; ctx.textAlign = "center"; ctx.fillText("SAMPLE DATA", 0, 40); ctx.restore();
-  ctx.fillStyle = "#111827"; ctx.fillRect(W - 330, H - 56, 330, 56); ctx.fillStyle = "#fff"; ctx.font = `700 22px ${F}`; ctx.textAlign = "center"; ctx.fillText("Sample data · not real results", W - 165, H - 20); ctx.textAlign = "left";
+  ctx.fillStyle = "#9ca3af"; ctx.font = `600 16px ${F}`; ctx.textAlign = "right"; ctx.fillText("Mockup · illustrative figures", W - 24, H - 18); ctx.textAlign = "left";
 }
 export function DashboardTool() {
   const [o, setO] = useState({ brand: "Sheger Goods", currency: "USD", period: "Last 30 days", start: 1200, growth: 40, seed: 7 });
