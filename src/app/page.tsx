@@ -49,8 +49,10 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     <>
       {notice === "account_deleted" ? <div className="container-page pt-5"><Alert tone="success">Your account has been deleted. Thanks for being part of Buna.</Alert></div> : null}
 
-      <section className="border-b border-line bg-gradient-to-b from-primary-pale to-surface">
-        <div className="container-page grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,.9fr)] lg:gap-14 lg:py-20">
+      <section className="relative isolate border-b border-line bg-white">
+        {/* eslint-disable-next-line @next/next/no-img-element -- decorative SVG, nothing to optimise */}
+        <img src="/illustrations/home-hero.svg" alt="" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-32 w-full object-cover object-[82%_bottom] sm:h-52 lg:h-64 lg:object-right-bottom" />
+        <div className="container-page grid items-center gap-10 pb-36 pt-12 sm:pb-56 sm:pt-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,.9fr)] lg:gap-14 lg:pb-64 lg:pt-16">
           <div className="min-w-0">
             <p className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-bold text-primary-deep"><Globe2 className="h-3.5 w-3.5" aria-hidden="true" />Ethiopia rooted. Africa connected.</p>
             <h1 className="mt-5 text-5xl font-extrabold leading-[1.02] tracking-[-0.045em] sm:text-6xl xl:text-[4rem]">Where <span className="text-primary">Billionaires</span> Are Made.</h1>
