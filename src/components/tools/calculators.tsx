@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { dilution, money, runway, unitEconomics, valuation } from "@/lib/tools/calc";
+import { dilution, money, runway, valuation } from "@/lib/tools/calc";
 import { CurrencySelect, Num, panel, Result } from "./ui";
 
 export function ValuationTool() {
@@ -24,11 +24,4 @@ export function DilutionTool() {
   const sum = f + o + p;
   return <div className={panel}><div className="space-y-4"><CurrencySelect value={c} onChange={setC} /><div className="grid grid-cols-3 gap-3"><Num label="Founders" value={f} onChange={setF} suffix="%" /><Num label="Others" value={o} onChange={setO} suffix="%" /><Num label="Option pool" value={p} onChange={setP} suffix="%" /></div>{Math.abs(sum - 100) > 0.01 ? <p role="alert" className="text-xs font-semibold text-danger">Current ownership adds up to {sum}%. It should be 100%.</p> : null}<Num label="Amount raised" value={raise} onChange={setRaise} /><Num label="Pre-money valuation" value={pre} onChange={setPre} /><Num label="New option pool created in this round" value={np} onChange={setNp} suffix="%" hint="Share of post-money ownership." /></div>
     <div className="space-y-3" aria-live="polite"><Result label="Founders own after" value={`${d.founder.toFixed(1)}%`} big tone="good" /><div className="grid grid-cols-2 gap-3"><Result label="New investors" value={`${d.investor.toFixed(1)}%`} /><Result label="Post-money" value={money(d.post, c)} /><Result label="Others" value={`${d.other.toFixed(1)}%`} /><Result label="Option pool" value={`${d.pool.toFixed(1)}%`} /></div><p className="text-xs text-muted">Models one priced equity round. SAFEs and convertible notes convert later.</p></div></div>;
-}
-
-export function UnitTool() {
-  const [c, setC] = useState("USD"); const [arpa, setArpa] = useState(50); const [gm, setGm] = useState(80); const [churn, setChurn] = useState(4); const [cac, setCac] = useState(300);
-  const u = unitEconomics({ arpa, grossMargin: gm, churn, cac });
-  return <div className={panel}><div className="space-y-4"><CurrencySelect value={c} onChange={setC} /><Num label="Monthly revenue per customer (ARPA)" value={arpa} onChange={setArpa} /><Num label="Gross margin" value={gm} onChange={setGm} suffix="%" /><Num label="Monthly churn" value={churn} onChange={setChurn} suffix="%" /><Num label="Customer acquisition cost (CAC)" value={cac} onChange={setCac} /></div>
-    <div className="space-y-3" aria-live="polite"><Result label="LTV : CAC" value={u.ratio ? `${u.ratio.toFixed(1)} : 1` : "n/a"} big tone={u.ratio >= 3 ? "good" : "bad"} /><div className="grid grid-cols-2 gap-3"><Result label="Lifetime value" value={money(u.ltv, c)} /><Result label="CAC payback" value={u.payback ? `${u.payback.toFixed(1)} months` : "n/a"} /></div><Result label="Average customer lifetime" value={u.lifetime ? `${u.lifetime.toFixed(0)} months` : "n/a"} /><p className="text-xs text-muted">3:1 or higher is a common benchmark. Below 1:1 each customer loses money.</p></div></div>;
 }

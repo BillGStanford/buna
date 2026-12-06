@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dilution, generateNames, runway, seeded, unitEconomics, valuation } from "./calc";
+import { dilution, generateNames, runway, seeded, valuation } from "./calc";
 
 describe("free tool calculators", () => {
   it("values higher growth at a higher multiple and brackets the midpoint", () => {
@@ -16,12 +16,17 @@ describe("free tool calculators", () => {
     const d = dilution({ founderPct: 80, otherPct: 10, poolPct: 10, raise: 1_000_000, preMoney: 4_000_000, newPoolPct: 5 });
     expect(d.investor).toBeCloseTo(20); expect(d.founder + d.other + d.pool + d.investor).toBeCloseTo(100);
   });
-  it("computes LTV, ratio and payback", () => {
-    const u = unitEconomics({ arpa: 100, grossMargin: 80, churn: 5, cac: 400 });
-    expect(u.ltv).toBeCloseTo(1600); expect(u.ratio).toBeCloseTo(4); expect(u.payback).toBeCloseTo(5);
-  });
   it("generates unique names deterministically", () => {
     const a = generateNames("coffee", "modern", seeded(1)); const b = generateNames("coffee", "modern", seeded(1));
     expect(a).toEqual(b); expect(new Set(a).size).toBe(a.length); expect(a.length).toBeGreaterThan(5);
+  });
+});
+
+import { writePosts } from "./posts";
+describe("launch posts", () => {
+  it("includes the startup, link and Buna in every post", () => {
+    const p = writePosts({ name: "Sheger Pay", oneLiner: "mobile payments", audience: "shops", problem: "Cash is slow", url: "https://x.co", tone: "excited", buna: "" });
+    for (const t of [p.x, p.li, p.tg]) { expect(t).toContain("Sheger Pay"); expect(t.toLowerCase()).toContain("buna"); }
+    expect(p.x).toContain("https://x.co");
   });
 });

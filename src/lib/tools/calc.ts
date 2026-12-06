@@ -28,13 +28,6 @@ export function dilution({ founderPct, otherPct, poolPct, raise, preMoney, newPo
   return { post, investor, founder: founderPct * keep, other: otherPct * keep, pool: poolPct * keep + newPoolPct, existingKept: keep * 100 };
 }
 
-export type UnitInput = { arpa: number; grossMargin: number; churn: number; cac: number };
-export function unitEconomics({ arpa, grossMargin, churn, cac }: UnitInput) {
-  const ltv = churn > 0 ? (arpa * (grossMargin / 100)) / (churn / 100) : 0;
-  const margin = arpa * (grossMargin / 100);
-  return { ltv, ratio: cac > 0 ? ltv / cac : 0, payback: margin > 0 ? cac / margin : 0, lifetime: churn > 0 ? 100 / churn : 0 };
-}
-
 const SYMBOL: Record<string, string> = { USD: "$", EUR: "€", GBP: "£" };
 /** Formatted by hand (not Intl) so the server and the browser always render identical text. */
 export function money(n: number, currency = "USD") {
