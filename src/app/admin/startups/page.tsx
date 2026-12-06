@@ -30,16 +30,17 @@ export default async function AdminStartupsPage({ searchParams }: { searchParams
         <button type="submit" className={buttonStyles("secondary", "md")}>Filter</button>
       </form>
       <p className="text-sm text-muted"><span className="tabular-nums">{total}</span> startups</p>
-      <ul className="space-y-3">
+      <ul className="register">
         {rows.map((s) => {
           const st = STATUS_LABELS[s.status] ?? { label: s.status, tone: "neutral" as const };
           return (
-            <li key={s.id} className="rounded-lg border border-line p-4">
+            <li key={s.id}>
               <div className="flex flex-wrap items-center gap-2">
                 <Link href={`/startups/${s.slug}`} className="font-semibold">{s.name}</Link><Badge tone={st.tone}>{st.label}</Badge>
                 {s.is_featured ? <Badge tone="green">featured</Badge> : null}{s.verification_status === "verified" ? <Badge tone="green">verified</Badge> : null}{s.is_demo ? <Badge tone="warning">demo</Badge> : null}
               </div>
-              <div className="mt-3 grid gap-4 sm:grid-cols-2">
+              <details className="mt-1" open={s.status === "pending_review"}><summary>{s.status === "pending_review" ? "Decision required" : "Manage listing"}</summary>
+              <div className="mt-3 grid gap-4 border-t border-line pt-3 sm:grid-cols-2">
                 {s.status === "pending_review" ? (<>
                   <NoteActionForm action={moderateStartupAction} fields={act(s.id, "approve")} button="Approve" variant="primary" />
                   <NoteActionForm action={moderateStartupAction} fields={act(s.id, "reject")} button="Send back with note" variant="danger" noteLabel="What needs to change (the team sees this)" required />
@@ -53,10 +54,11 @@ export default async function AdminStartupsPage({ searchParams }: { searchParams
                 {s.status === "removed" || s.status === "rejected" ? <NoteActionForm action={moderateStartupAction} fields={act(s.id, "restore")} button="Restore (as unpublished)" /> : null}
                 {s.status !== "removed" ? <details className="sm:col-span-2"><summary className="cursor-pointer text-sm font-medium text-danger">Remove from Buna…</summary><div className="mt-2 max-w-md"><NoteActionForm action={moderateStartupAction} fields={act(s.id, "remove")} button="Remove startup" variant="danger" noteLabel="Reason (kept in the audit log; the team sees it)" /></div></details> : null}
               </div>
+              </details>
             </li>
           );
         })}
-        {rows.length === 0 ? <li className="rounded-lg border border-dashed border-line p-6 text-center text-sm text-muted">No startups match.</li> : null}
+        {rows.length === 0 ? <li className="text-center text-muted">No startups match.</li> : null}
       </ul>
       <Pagination page={page} pages={Math.max(1, Math.ceil(total / ADMIN_PAGE))} hrefFor={href} />
     </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { BookOpen, Info } from "lucide-react";
+import { BookOpen } from "lucide-react";
 
 const help: Record<string, { title: string; purpose: string; workflow: string; caution: string }> = {
   "/admin/reports": {
@@ -132,16 +132,13 @@ export function AdminPageHelp() {
   if (!page) return null;
 
   return (
-    <aside aria-label={page.title} className="mb-6 rounded-xl border border-primary/20 bg-primary-pale/40 p-4 sm:p-5">
-      <div className="flex items-start gap-3">
-        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-primary"><BookOpen size={17} /></span>
-        <div className="min-w-0 space-y-2">
-          <div className="flex items-center gap-2"><Info size={14} className="text-primary" /><h2 className="text-sm font-bold text-ink">{page.title}</h2></div>
-          <p className="text-sm leading-relaxed text-ink">{page.purpose}</p>
-          <p className="text-sm leading-relaxed text-muted"><strong className="text-ink">Typical workflow: </strong>{page.workflow}</p>
-          <p className="text-sm leading-relaxed text-muted"><strong className="text-ink">Be careful: </strong>{page.caution}</p>
-        </div>
-      </div>
+    <aside aria-label={page.title} className="mt-8 border border-line bg-surface">
+      <details>
+        <summary className="flex cursor-pointer items-center gap-2 px-4 py-3 text-[13px] font-semibold text-ink"><BookOpen size={15} aria-hidden="true" />Operating procedure</summary>
+        <dl className="grid gap-4 border-t border-line p-4 text-[13px] leading-relaxed md:grid-cols-3">
+          {[["Purpose", page.purpose], ["Procedure", page.workflow], ["Caution", page.caution]].map(([term, text]) => <div key={term}><dt className="font-bold uppercase tracking-wider text-muted">{term}</dt><dd className="mt-1 text-ink">{text}</dd></div>)}
+        </dl>
+      </details>
     </aside>
   );
 }

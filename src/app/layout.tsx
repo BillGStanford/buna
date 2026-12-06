@@ -43,9 +43,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <a href="#main" className="skip-link">Skip to content</a>
         <ToastProvider>
           <PlatformAnalyticsTracker enabled={!user && process.env.NODE_ENV === "production" && process.env.VERCEL_ENV !== "preview"} />
-          <SiteHeader />
+          <HideOn path="/admin" section><SiteHeader /></HideOn>
           <main id="main" className="flex-1">{children}</main>
-          <HideOn path="/signup"><SiteFooter /></HideOn>
+          <HideOn path="/admin" section><HideOn path="/signup"><SiteFooter /></HideOn></HideOn>
         </ToastProvider>
       </body>
     </html>

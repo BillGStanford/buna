@@ -21,7 +21,7 @@ export default async function AdminOpportunitiesPage({ searchParams }: { searchP
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div><p className="text-sm"><Link href="/admin" className="font-medium">Admin</Link></p><h1 className="text-2xl font-bold">Opportunities</h1></div>
+        <div><h1 className="text-2xl font-bold">Opportunities</h1></div>
         <Link href="/admin/opportunities/new" className={buttonStyles("primary", "md")}><Plus className="h-4 w-4" aria-hidden="true" />New opportunity</Link>
       </div>
       <form action="/admin/opportunities" method="get" className="flex flex-wrap items-end gap-3" role="search" aria-label="Filter opportunities">

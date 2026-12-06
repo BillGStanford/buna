@@ -2,6 +2,8 @@
 
 import { usePathname } from "next/navigation";
 
-export function HideOn({ path, children }: { path: string; children: React.ReactNode }) {
-  return usePathname() === path ? null : children;
+/** Hides site chrome on one path, or on a whole section when `section` is set. */
+export function HideOn({ path, section, children }: { path: string; section?: boolean; children: React.ReactNode }) {
+  const current = usePathname();
+  return current === path || (section && current.startsWith(path + "/")) ? null : children;
 }
