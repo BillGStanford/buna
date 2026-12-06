@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "./logo";
+import { FREE_TOOLS } from "@/lib/tools/registry";
 import { siteConfig } from "@/config/site";
 
 export function SiteFooter() {
@@ -10,7 +11,7 @@ export function SiteFooter() {
           <Logo />
           <p className="text-sm text-muted">{siteConfig.tagline}</p>
         </div>
-        <div className="grid flex-1 grid-cols-2 gap-6 text-sm sm:max-w-xl sm:grid-cols-3 sm:justify-items-start">
+        <div className="grid flex-1 grid-cols-2 gap-6 text-sm sm:max-w-3xl sm:grid-cols-4 sm:justify-items-start">
           <nav aria-label="Explore" className="space-y-2"><p className="font-semibold">Explore</p>
             <ul className="space-y-1.5">
               <li><Link href="/startups" className="text-ink no-underline hover:underline">Startups</Link></li>
@@ -18,6 +19,10 @@ export function SiteFooter() {
               <li><Link href="/opportunities" className="text-ink no-underline hover:underline">Opportunities</Link></li>
               <li><Link href="/founders" className="text-ink no-underline hover:underline">Founders</Link></li>
               <li><Link href="/investors" className="text-ink no-underline hover:underline">Investors</Link></li>
+            </ul></nav>
+          <nav aria-label="Free tools" className="space-y-2"><p className="font-semibold">Free tools</p>
+            <ul className="space-y-1.5">
+              {FREE_TOOLS.map((t) => <li key={t.slug}><Link href={`/tools/${t.slug}`} className="text-ink no-underline hover:underline">{t.name}</Link></li>)}
             </ul></nav>
           <nav aria-label="Buna" className="space-y-2"><p className="font-semibold">Buna</p>
             <ul className="space-y-1.5">
