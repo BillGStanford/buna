@@ -30,30 +30,30 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
         <button type="submit" className={buttonStyles("secondary", "md")}>Search</button>
       </form>
       <p className="text-sm text-muted"><span className="tabular-nums">{total}</span> accounts</p>
-      <ul className="space-y-3">
+      <ul className="register">
         {rows.map((u) => (
-          <li key={u.id} className="rounded-lg border border-line p-4">
-            <div className="flex flex-wrap items-center gap-2">
-              <strong><Link href={`/users/${u.username}`} className="text-ink no-underline hover:underline">{u.display_name || `@${u.username}`}</Link></strong><span className="text-sm text-muted"><Link href={`/users/${u.username}`} className="no-underline hover:underline">@{u.username}</Link></span>
-              <Badge tone={u.role === "user" ? "neutral" : "green"}>{u.role}</Badge>{u.is_suspended ? <Badge tone="danger">suspended</Badge> : null}
-              {u.email ? <span className="text-sm text-muted">{u.email}</span> : null}<span className="text-xs text-muted">joined {formatDate(u.created_at)}</span>
+          <li key={u.id}>
+            <div className="grid items-center gap-x-4 gap-y-1 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1.4fr)_9rem_8rem]">
+              <p className="truncate"><strong><Link href={`/users/${u.username}`} className="text-ink">{u.display_name || `@${u.username}`}</Link></strong> <span className="text-muted">@{u.username}</span></p>
+              <p className="truncate text-muted">{u.email ?? "—"}</p>
+              <p className="flex gap-1.5"><Badge tone={u.role === "user" ? "neutral" : "green"}>{u.role}</Badge>{u.is_suspended ? <Badge tone="danger">suspended</Badge> : null}</p>
+              <p className="text-xs text-muted">{formatDate(u.created_at)}</p>
             </div>
-            {u.is_suspended && u.suspended_reason ? <p className="mt-1 text-sm text-danger">Reason: {u.suspended_reason}</p> : null}
-            {u.id === staff.id ? <p className="mt-2 text-sm text-muted">This is you.</p> : (
-              <div className="mt-3 grid gap-4 sm:grid-cols-2">
-                {u.is_suspended
-                  ? <NoteActionForm action={suspendUserAction} fields={{ userId: u.id, suspended: "false" }} button="Reinstate" />
-                  : <NoteActionForm action={suspendUserAction} fields={{ userId: u.id, suspended: "true" }} button="Suspend" variant="danger" noteLabel="Reason (required, shown to the member)" noteName="reason" required />}
-                {admin ? (
-                  <div className="space-y-2">
-                    {["user", "moderator", "admin"].filter((r) => r !== u.role).map((r) => <NoteActionForm key={r} action={setUserRoleAction} fields={{ userId: u.id, role: r }} button={`Make ${r}`} variant="ghost" />)}
-                  </div>
-                ) : null}
-              </div>
+            {u.is_suspended && u.suspended_reason ? <p className="mt-1 text-danger">Reason: {u.suspended_reason}</p> : null}
+            {u.id === staff.id ? <p className="mt-1 text-xs text-muted">This is you.</p> : (
+              <details className="mt-1">
+                <summary>Manage account</summary>
+                <div className="mt-3 grid gap-4 border-t border-line pt-3 sm:grid-cols-2">
+                  {u.is_suspended
+                    ? <NoteActionForm action={suspendUserAction} fields={{ userId: u.id, suspended: "false" }} button="Reinstate" />
+                    : <NoteActionForm action={suspendUserAction} fields={{ userId: u.id, suspended: "true" }} button="Suspend" variant="danger" noteLabel="Reason (required, shown to the member)" noteName="reason" required />}
+                  {admin ? <div className="space-y-2">{["user", "moderator", "admin"].filter((r) => r !== u.role).map((r) => <NoteActionForm key={r} action={setUserRoleAction} fields={{ userId: u.id, role: r }} button={`Make ${r}`} variant="ghost" />)}</div> : null}
+                </div>
+              </details>
             )}
           </li>
         ))}
-        {rows.length === 0 ? <li className="rounded-lg border border-dashed border-line p-6 text-center text-sm text-muted">No accounts match.</li> : null}
+        {rows.length === 0 ? <li className="text-center text-muted">No accounts match.</li> : null}
       </ul>
       <Pagination page={page} pages={Math.max(1, Math.ceil(total / ADMIN_PAGE))} hrefFor={href} />
     </div>

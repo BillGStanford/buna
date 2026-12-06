@@ -62,3 +62,29 @@
 .setup-enter { animation: setup-enter 320ms ease-out both; }
 @keyframes setup-enter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .setup-enter { animation: none; } }
+
+/* Staff console: dense, square, one heading and table style across every admin page. */
+.console { font-size: 0.875rem; }
+.console h1 { font-size: 1.5rem; line-height: 2rem; font-weight: 700; letter-spacing: -0.02em; }
+.console h2 { font-size: 0.8125rem; line-height: 1.25rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+.console > div > :first-child:has(h1) { border-bottom: 2px solid rgb(var(--ink)); padding-bottom: 0.875rem; }
+.console :is(.rounded-md, .rounded-lg, .rounded-xl, .rounded-2xl, input, select, textarea, [data-card], button:not([role="switch"])) { border-radius: 3px; }
+.console [data-card] { box-shadow: none; }
+.console [data-card-head] { background: #f7f9f8; padding-top: 0.625rem; padding-bottom: 0.625rem; }
+.console :is(li.border, div.border, section.border, article.border), .console [data-card] { background-color: rgb(var(--surface)); }
+.console :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea) { background-color: rgb(var(--surface)); border: 1px solid rgb(var(--line)); }
+.console table { border-collapse: collapse; }
+.console table :is(th, td) { padding: 0.625rem 1rem; }
+.console table thead th { background: #f7f9f8; border-bottom: 1px solid rgb(var(--line)); font-size: 0.6875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: rgb(var(--muted)); }
+.console table tbody tr:hover { background: #f7f9f8; }
+.console div:has(> table) { background: rgb(var(--surface)); }
+.console .register { border: 1px solid rgb(var(--line)); background: rgb(var(--surface)); }
+.console .register > li { padding: 0.75rem 1rem; }
+.console .register > li + li { border-top: 1px solid rgb(var(--line)); }
+.console .register summary { cursor: pointer; font-size: 0.75rem; font-weight: 700; color: rgb(var(--primary-deep, var(--primary))); }
+.console form[role="search"] { background: rgb(var(--surface)); border: 1px solid rgb(var(--line)); padding: 0.75rem 1rem; }
+.console > div, .console section, .console form, .console fieldset, .console [data-card] { min-width: 0; }
+.console :is(input, select, textarea) { max-width: 100%; }
+.console > div { grid-template-columns: minmax(0, 1fr); }
+.console :is(.grid) > * { min-width: 0; }
+.console code { overflow-wrap: anywhere; white-space: pre-wrap; }

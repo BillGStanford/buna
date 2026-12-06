@@ -13,7 +13,7 @@ export default async function AdminInvestorApplicationsPage() {
   await requireStaff();
   const applications = await listPendingInvestorApplications();
   return <div className="space-y-5">
-    <div><p className="text-sm"><Link href="/admin">Admin</Link></p><h1 className="text-2xl font-bold">Investor applications</h1><p className="mt-1 text-sm text-muted">Review ownership, professional background, track record, and the evidence supplied before approving access.</p></div>
+    <div><h1 className="text-2xl font-bold">Investor applications</h1><p className="mt-1 text-sm text-muted">Review ownership, professional background, track record, and the evidence supplied before approving access.</p></div>
     {applications.length ? <ul className="space-y-4">{applications.map((a) => <li key={a.id}><Card><CardBody className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2"><div><h2 className="text-lg font-semibold">{a.organization_name}</h2><p className="text-sm text-muted">Applicant: {a.applicant?.display_name || a.applicant?.username || a.user_id} · {new Date(a.created_at).toLocaleString()}</p></div><Badge tone="warning">{a.entity_kind === "individual" ? "Individual investor" : "Organisation"} · {a.investor_type.replace(/_/g," ")}</Badge></div>
       <p className="text-sm text-muted">Requested access: <strong>{a.requested_role.replace(/_/g," ")}</strong></p><p className="whitespace-pre-wrap text-sm">{a.background}</p>

@@ -26,7 +26,6 @@ export default async function AdminCommunityPage() {
   const titles = new Map((parentThreads ?? []).map((thread) => [thread.id, thread.title]));
 
   return <div className="space-y-8">
-    <p className="text-sm"><Link href="/admin" className="underline">Admin</Link></p>
     <header><h1 className="text-2xl font-bold">Community moderation</h1><p className="mt-1 text-sm text-muted">Hide, restore or remove discussions and individual replies that violate Buna’s community guidelines.</p></header>
     <section className="space-y-3">
       <h2 className="text-lg font-semibold">Discussions ({threads?.length ?? 0})</h2>
