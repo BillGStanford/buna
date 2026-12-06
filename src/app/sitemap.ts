@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { FREE_TOOLS } from "@/lib/tools/registry";
 import { getSiteUrl } from "@/lib/env";
 import { marketingImagePath } from "@/lib/marketing/constants";
 import { getSitemapStartups } from "@/lib/startups/queries";
@@ -21,6 +22,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${site}/opportunities`, changeFrequency: "daily", priority: 0.9 },
     { url: `${site}/founders`, changeFrequency: "daily", priority: 0.7 },
     { url: `${site}/investors`, changeFrequency: "weekly", priority: 0.7 },
+    { url: `${site}/tools`, changeFrequency: "weekly" as const, priority: 0.8 },
+    ...FREE_TOOLS.map((t) => ({ url: `${site}/tools/${t.slug}`, changeFrequency: "monthly" as const, priority: 0.8 })),
     ...["about", "help", "contact", "privacy", "terms", "guidelines"].map((p) => ({ url: `${site}/${p}`, changeFrequency: "monthly" as const, priority: 0.4 })),
     ...landings.countries.map((country) => ({ url: `${site}/ecosystem/countries/${country.toLowerCase()}`, changeFrequency: "weekly" as const, priority: 0.6 })),
     ...landings.sectors.map((sector) => ({ url: `${site}/ecosystem/sectors/${sector}`, changeFrequency: "weekly" as const, priority: 0.6 })),
