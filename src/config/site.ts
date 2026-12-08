@@ -12,6 +12,7 @@ export const primaryNav: NavItem[] = [
   { label: "Startups", href: "/startups", available: true },
   { label: "Ecosystem", href: "/ecosystem", available: true },
   { label: "Launches", href: "/launches", available: true },
+  { label: "Leaderboard", href: "/leaderboard", available: true },
   { label: "Co-founders", href: "/cofounders", available: true },
   { label: "Investors", href: "/investor", available: true },
   { label: "Community", href: "/community", available: true },

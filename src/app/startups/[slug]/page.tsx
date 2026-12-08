@@ -155,6 +155,8 @@ export default async function StartupProfilePage({ params, searchParams }: Props
     sameAs: s.links.map((l) => safeExternal(l.url)).filter(Boolean),
   };
 
+  const coverHues = [158, 172, 192, 212, 252, 282, 332, 14, 36];
+  const coverHue = coverHues[[...s.slug].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % coverHues.length];
   const statTiles: [string, string][] = ([
     stage ? ["Stage", stage] : null, s.founded_year ? ["Founded", String(s.founded_year)] : null, location ? ["Based in", location] : null,
     s.team.length ? ["Team", `${s.team.length} ${s.team.length === 1 ? "person" : "people"}`] : null,
@@ -166,16 +168,14 @@ export default async function StartupProfilePage({ params, searchParams }: Props
   const visibleTabs = [{ id: "overview", label: "Overview" }, { id: "market", label: "Problem & market" }, { id: "products", label: "Products" }, { id: "metrics-funding", label: "Metrics & funding" }, { id: "team", label: "Team" }, { id: "activity", label: "Activity" }, { id: "launches-news", label: "Launches & news" }, { id: "contact", label: "Contact" }];
 
   return (
-    <div className="startup-dark min-h-screen pb-24 lg:pb-0">
+    <div className="min-h-screen pb-24 lg:pb-0">
       {!s.is_demo && !isPreview && !s.viewerRole ? <StartupAnalyticsTracker startupId={s.id} /> : null}
       {!s.is_demo && !isPreview ? (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\u003c") }} />
       ) : null}
 
-      <header className="glow border-b border-line">
-        <div className="container-page py-8 sm:py-12">
-          <nav aria-label="Breadcrumb" className="mb-6 text-sm text-muted"><Link href="/startups" className="font-medium text-muted no-underline hover:text-ink">Startups</Link> <span aria-hidden="true">/</span> <span className="text-ink">{s.name}</span></nav>
-          <div className="space-y-3">
+      {(correctionSubmitted || isPreview || s.is_demo) ? (
+        <div className="container-page space-y-3 pt-4">
             {correctionSubmitted ? <Alert tone="success" title="Correction submitted">Thank you. Your suggestion has been sent to Buna for review.</Alert> : null}
             {isPreview ? (
               <Alert tone="warning" title="Preview: only your team can see this page">
@@ -184,12 +184,20 @@ export default async function StartupProfilePage({ params, searchParams }: Props
               </Alert>
             ) : null}
             {s.is_demo ? <Alert tone="info" title="Demo listing">This is a fictional company used to preview Buna. It is not a real startup.</Alert> : null}
+        </div>
+      ) : null}
+      <header>
+        <div className="cover" style={{ "--h": coverHue } as React.CSSProperties}>
+          <div className="container-page relative z-10 pt-5">
+            <nav aria-label="Breadcrumb" className="text-sm text-white/80"><Link href="/startups" className="font-medium text-white/80 no-underline hover:text-white">Startups</Link> <span aria-hidden="true">/</span> <span className="text-white">{s.name}</span></nav>
           </div>
-          <div className="mt-4 flex flex-col gap-6 sm:flex-row sm:items-start">
-            <StartupLogo name={s.name} src={s.logo_url} websiteUrl={site} size={112} className="!bg-white p-2 shadow-xl ring-1 ring-white/10" />
+        </div>
+        <div className="container-page pb-8">
+          <div className="relative z-10 mt-5 flex flex-col gap-5 sm:flex-row sm:items-start">
+            <StartupLogo name={s.name} src={s.logo_url} websiteUrl={site} size={128} className="-mt-16 !bg-white p-2.5 shadow-xl ring-4 ring-surface sm:-mt-24" />
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-3">
-                <h1 className="text-4xl font-extrabold tracking-[-0.035em] sm:text-6xl">{s.name}</h1>
+                <h1 className="text-4xl font-extrabold tracking-[-0.035em] sm:text-5xl">{s.name}</h1>
                 {s.verification_status === "verified" ? <Badge tone="green"><BadgeCheck className="mr-1 h-3.5 w-3.5" aria-hidden="true" />Verified</Badge> : null}
               </div>
               {s.tagline ? <p className="mt-3 max-w-3xl text-xl leading-snug text-muted">{s.tagline}</p> : null}
@@ -215,7 +223,7 @@ export default async function StartupProfilePage({ params, searchParams }: Props
                   <details className="relative">
                     <summary aria-label="More startup actions" className="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-md border border-line text-lg text-muted hover:text-ink">•••</summary>
                     <div className="absolute right-0 z-40 mt-2 w-[min(22rem,calc(100vw-2rem))] space-y-1 rounded-xl border border-line bg-surface p-2 shadow-2xl">
-                      {canEdit ? <Link href={`/dashboard/startup/${s.id}`} className="block rounded-md px-3 py-2 text-sm font-semibold text-ink no-underline hover:bg-white/5">Edit startup</Link> : null}
+                      {canEdit ? <Link href={`/dashboard/startup/${s.id}`} className="block rounded-md px-3 py-2 text-sm font-semibold text-ink no-underline hover:bg-pale">Edit startup</Link> : null}
                       {!isPreview ? <div className="px-3 py-1"><ReportDialog targetType="startup" targetId={s.id} targetName={s.name} signedIn={Boolean(user)} loginHref={loginNext} /></div> : null}
                       {!isPreview && !s.is_demo ? (
                         user ? (
@@ -235,7 +243,7 @@ export default async function StartupProfilePage({ params, searchParams }: Props
                               <p className="text-xs text-muted">Reviewed by Buna staff. It does not change the public listing until approved.</p>
                             </form>
                           </details>
-                        ) : <Link href={loginNext} className="block rounded-md px-3 py-2 text-sm font-semibold text-ink no-underline hover:bg-white/5">Sign in to suggest a correction</Link>
+                        ) : <Link href={loginNext} className="block rounded-md px-3 py-2 text-sm font-semibold text-ink no-underline hover:bg-pale">Sign in to suggest a correction</Link>
                       ) : null}
                     </div>
                   </details>
@@ -244,8 +252,8 @@ export default async function StartupProfilePage({ params, searchParams }: Props
             </div>
           </div>
           {statTiles.length ? (
-            <dl className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">
-              {statTiles.map(([k, v]) => <div key={k} className="tile px-4 py-3"><dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted">{k}</dt><dd className="mt-1 text-lg font-bold tabular-nums">{v}</dd></div>)}
+            <dl className="highlights mt-8">
+              {statTiles.map(([k, v]) => <div key={k}><dd className="text-xl font-extrabold tabular-nums tracking-tight sm:text-2xl">{v}</dd><dt className="mt-0.5 text-[11px] font-bold uppercase tracking-[0.14em] text-muted">{k}</dt></div>)}
             </dl>
           ) : null}
         </div>
@@ -253,12 +261,12 @@ export default async function StartupProfilePage({ params, searchParams }: Props
 
       <ProfileTabs items={visibleTabs} />
 
-      <div className="container-page grid gap-8 py-8 lg:grid-cols-[minmax(0,1fr)_21rem]">
-        <div className="min-w-0 space-y-8">
+      <div className="container-page grid gap-10 py-10 lg:grid-cols-[19rem_minmax(0,1fr)]">
+        <div className="editorial min-w-0 space-y-12 lg:col-start-2 lg:row-start-1">
           <Card id="overview">
             <CardHeader><h2 className="font-semibold">About</h2></CardHeader>
             <CardBody className="space-y-3">
-              {paragraphs.length > 0 ? paragraphs.map((p, i) => <p key={i} className="whitespace-pre-line text-[15px] leading-relaxed">{p}</p>) : (
+              {paragraphs.length > 0 ? paragraphs.map((p, i) => <p key={i} className={i === 0 ? "whitespace-pre-line text-xl leading-relaxed" : "whitespace-pre-line text-[15px] leading-relaxed text-muted"}>{p}</p>) : (
                 <p className="text-sm text-muted">This startup hasn’t written a description yet.</p>
               )}
             </CardBody>
@@ -267,8 +275,13 @@ export default async function StartupProfilePage({ params, searchParams }: Props
           {s.media.length > 0 ? (
             <section aria-label="Screenshots" id="screenshots" className="space-y-3">
               {/* eslint-disable @next/next/no-img-element */}
-              <a href={s.media[0]!.url} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-2xl border border-line"><img src={s.media[0]!.url} alt={s.media[0]!.alt_text ?? `${s.name} screenshot`} decoding="async" className="aspect-video w-full object-cover" /><span className="sr-only"> (opens full size in a new tab)</span></a>
-              {s.media.length > 1 ? <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">{s.media.slice(1).map((m) => <li key={m.id}><a href={m.url} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-xl border border-line transition hover:border-primary/60"><img src={m.url} alt={m.alt_text ?? `${s.name} screenshot`} loading="lazy" decoding="async" className="aspect-video w-full object-cover" /><span className="sr-only"> (opens full size in a new tab)</span></a></li>)}</ul> : null}
+              <ul className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-3 sm:mx-0 sm:px-0">
+                {s.media.map((m) => (
+                  <li key={m.id} className="w-[88%] shrink-0 snap-center sm:w-[72%]">
+                    <a href={m.url} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-2xl border border-line bg-pale shadow-sm transition hover:shadow-lg"><img src={m.url} alt={m.alt_text ?? `${s.name} screenshot`} decoding="async" loading="lazy" className="aspect-video w-full object-cover" /><span className="sr-only"> (opens full size in a new tab)</span></a>
+                  </li>
+                ))}
+              </ul>
               {/* eslint-enable @next/next/no-img-element */}
             </section>
           ) : null}
@@ -397,7 +410,7 @@ export default async function StartupProfilePage({ params, searchParams }: Props
 
         </div>
 
-        <aside className="space-y-4 lg:sticky lg:top-32 lg:self-start">
+        <aside className="space-y-4 lg:sticky lg:top-32 lg:col-start-1 lg:row-start-1 lg:self-start">
           <Card>
             <CardHeader><h2 className="font-semibold">Company info</h2></CardHeader>
             <CardBody>
@@ -426,7 +439,7 @@ export default async function StartupProfilePage({ params, searchParams }: Props
         </aside>
       </div>
       {!isPreview ? (
-        <div className="fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t border-line bg-[#0b1210]/95 p-3 backdrop-blur lg:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t border-line bg-surface/95 p-3 backdrop-blur lg:hidden">
           {site ? <a href={site} target="_blank" rel="noopener noreferrer nofollow" className={buttonStyles("primary", "md", "flex-1")} data-analytics-event="website_click">Visit website<span className="sr-only"> (opens in a new tab)</span></a> : null}
           <Link href="#contact" className={buttonStyles("secondary", "md", "flex-1")}>Contact team</Link>
         </div>

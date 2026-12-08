@@ -65,6 +65,12 @@ expect_has "community board shows the seeded founder question" "How do I registe
 expect_has "community category filter works" "How do I register a company in Ethiopia?" "$B/community?category=legal-registration"
 expect_has "community thread detail shows its answer" "Start by checking the current registration requirements" "$B/community/$COMMUNITY_THREAD"
 expect_has  "home shows recently added startup section" "Just added" "$B/"
+expect_code "leaderboard renders" 200 "$B/leaderboard"
+expect_has "leaderboard heading" "Best of Buna" "$B/leaderboard"
+expect_has "leaderboard yearly view renders" "Launch archive" "$B/leaderboard?period=yearly&date=2026-01-01"
+expect_code "leaderboard ignores bad dates" 200 "$B/leaderboard?period=weekly&date=nope"
+expect_has "dark theme cookie renders dark" '<html lang="en" class="dark"' "$B/" -H "Cookie: buna-theme=dark"
+expect_lacks "light is the default theme" 'class="dark"' "$B/"
 expect_has  "home shows category discovery" "Browse by sector" "$B/"
 PUB=$(psql -tA -d $DB -c "select count(*) from public.startups where status = 'published'")
 expect_has  "directory total count matches the database ($PUB)" ">${PUB}<" "$B/startups"

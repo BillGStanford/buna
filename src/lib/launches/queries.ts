@@ -277,3 +277,32 @@ function asPopularCard(row: Record<string, unknown>): StartupCardData {
   const category = Array.isArray(row.category) ? (row.category[0] ?? null) : row.category;
   return { ...row, category: (category as StartupCardData["category"]) ?? null } as StartupCardData;
 }
+
+
+export type RankedLaunch = LaunchCardData & { rank: number; ended: boolean };
+export type LaunchResult = { rank: number; votes: number; day: string; total: number; final: boolean };
+
+/** Ranked launches for a period. Equal vote counts share a position (1, 1, 3). `closed` is true when every launch in the period has finished. */
+export async function getLeaderboard(period: string, date: string, userId: string | null, categoryId: string | null = null, limit = 100): Promise<{ items: RankedLaunch[]; closed: boolean }> {
+  if (!isSupabaseConfigured()) return { items: [], closed: false };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("launch_leaderboard", { p_period: period, p_anchor: date, p_category: categoryId, p_limit: limit });
+  if (error) throw error;
+  const rows = (data ?? []) as { launch_id: string; rank: number | string; ended: boolean; period_closed: boolean }[];
+  if (!rows.length) return { items: [], closed: false };
+  const { data: cards, error: cardError } = await supabase.from("launches").select(CARD_COLUMNS).in("id", rows.map((r) => r.launch_id));
+  if (cardError) throw cardError;
+  const byId = new Map((await decorate((cards ?? []) as unknown as Record<string, unknown>[], userId)).map((c) => [c.id, c]));
+  const items = rows.flatMap((r) => { const c = byId.get(r.launch_id); return c ? [{ ...c, rank: Number(r.rank), ended: r.ended }] : []; });
+  return { items, closed: rows[0]?.period_closed ?? false };
+}
+
+/** A launch's position within its own competition day. `final` once every launch of that day has finished. */
+export async function getLaunchResult(launchId: string): Promise<LaunchResult | null> {
+  if (!isSupabaseConfigured()) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("launch_result", { p_launch_id: launchId });
+  if (error) return null;
+  const row = (Array.isArray(data) ? data[0] : data) as { rank: number | string; vote_count: number; competition_day: string; total: number | string; final: boolean } | null;
+  return row ? { rank: Number(row.rank), votes: row.vote_count, day: row.competition_day, total: Number(row.total), final: row.final } : null;
+}
