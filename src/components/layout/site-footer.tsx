@@ -16,6 +16,7 @@ export function SiteFooter() {
             <ul className="space-y-1.5">
               <li><Link href="/startups" className="text-ink no-underline hover:underline">Startups</Link></li>
               <li><Link href="/launches" className="text-ink no-underline hover:underline">Launches</Link></li>
+              <li><Link href="/leaderboard" className="text-ink no-underline hover:underline">Leaderboard</Link></li>
               <li><Link href="/opportunities" className="text-ink no-underline hover:underline">Opportunities</Link></li>
               <li><Link href="/founders" className="text-ink no-underline hover:underline">Founders</Link></li>
               <li><Link href="/investors" className="text-ink no-underline hover:underline">Investors</Link></li>

@@ -44,14 +44,13 @@ export async function saveLaunchPlatformSettingsAction(formData: FormData): Prom
   const { redirect } = await import("next/navigation");
   await requireAdmin();
   const mode = String(formData.get("publishingMode") ?? "");
-  const duration = Number(formData.get("competitionHours"));
   const lead = Number(formData.get("scheduleLeadHours"));
-  if (!["instant", "review"].includes(mode) || !Number.isInteger(duration) || duration < 1 || duration > 72 || !Number.isInteger(lead) || lead < 0 || lead > 720) {
-    throw new Error("Invalid settings. Competition duration must be 1–72 hours and scheduling notice 0–720 hours.");
+  if (!["instant", "review"].includes(mode) || !Number.isInteger(lead) || lead < 0 || lead > 720) {
+    throw new Error("Invalid settings. Scheduling notice 0–720 hours.");
   }
   const supabase = await createClient();
   const { error } = await supabase.from("launch_platform_config").update({
-    publishing_mode: mode, competition_duration_hours: duration, schedule_min_lead_hours: lead,
+    publishing_mode: mode, schedule_min_lead_hours: lead,
     updated_at: new Date().toISOString(),
   }).eq("id", true);
   if (error) {

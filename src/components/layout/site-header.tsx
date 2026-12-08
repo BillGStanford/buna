@@ -10,11 +10,13 @@ import { getProfile, getUser } from "@/lib/auth/session";
 import { isStaff } from "@/lib/permissions";
 import { NotificationBell } from "@/components/notifications/notification-bell";
 import { unreadCount } from "@/lib/notifications/queries";
+import { ThemeToggle } from "./theme-toggle";
+import type { Theme } from "@/lib/theme/theme";
 import { PrimaryNav } from "./primary-nav";
 import { ShareMenu } from "@/components/social/share-menu";
 import { getSiteUrl } from "@/lib/env";
 
-export async function SiteHeader() {
+export async function SiteHeader({ theme = "light" }: { theme?: Theme }) {
   const user = await getUser();
   const profile = user ? await getProfile() : null;
   const items = availableNav(primaryNav);
@@ -27,6 +29,7 @@ export async function SiteHeader() {
           <Link href="/startups" aria-label="Search startups" className="hidden h-10 w-10 items-center justify-center rounded-full text-ink hover:bg-surface-subtle sm:flex"><Search className="h-[18px] w-[18px]" aria-hidden="true" /></Link>
           {user && profile ? <Link href="/launches/submit" className={`hidden md:inline-flex ${buttonStyles("primary","md")}`}><Plus className="h-4 w-4" aria-hidden="true" />Submit</Link> : null}
           {user && profile ? <Link href="/dashboard" className="hidden whitespace-nowrap rounded-full border border-line px-3 py-1 text-xs font-semibold text-muted no-underline lg:inline-flex"><span className="sr-only">Browsing as </span>{viewerMode(profile.professional_role)}</Link> : null}
+          <ThemeToggle initial={theme} />
           <ShareMenu url={`${getSiteUrl()}/`} text="Discover startups and founders on Buna" referralCode={profile?.referral_code} variant="ghost" />
           {user && profile ? <NotificationBell unread={unread} /> : null}
           {user && profile ? <UserMenu name={profile.display_name} username={profile.username} avatarUrl={profile.avatar_url} showAdmin={isStaff(profile.role)} /> :

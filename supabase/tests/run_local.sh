@@ -55,5 +55,6 @@ psql -v ON_ERROR_STOP=1 -q -d $DB -f supabase/demo/clear.sql
 [ "$(psql -tA -d $DB -c "select count(*) from public.opportunities where is_demo")" = "0" ] || { echo "FAIL: demo opportunities remain"; exit 1; }
 [ "$(psql -tA -d $DB -c "select count(*) from public.investors where is_demo")" = "0" ] || { echo "FAIL: demo investors remain"; exit 1; }
 [ "$(psql -tA -d $DB -c "select count(*) from public.startup_products where name like 'Ledgerly%'")" = "0" ] || { echo "FAIL: demo products remain"; exit 1; }
+psql -v ON_ERROR_STOP=1 -q -d $DB -f supabase/tests/launch_leaderboard_results.sql
 echo "ALL SQL CHECKS PASSED"
 psql -v ON_ERROR_STOP=1 -q -d $DB -f supabase/tests/personalized_startup_recommendations.sql

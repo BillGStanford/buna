@@ -24,8 +24,10 @@ import { getProfile, getUser } from "@/lib/auth/session";
 import { getSiteUrl } from "@/lib/env";
 import { formatDate } from "@/lib/format";
 import { LAUNCH_STATUS_LABELS } from "@/lib/launches/constants";
+import { MedalBadge } from "@/components/launches/medal-badge";
+import { medalFor } from "@/lib/launches/leaderboard";
 import { countVisible } from "@/lib/launches/comments";
-import { getComments, getLaunchPage, getRelatedLaunches } from "@/lib/launches/queries";
+import { getComments, getLaunchPage, getLaunchResult, getRelatedLaunches } from "@/lib/launches/queries";
 import { listCategories } from "@/lib/startups/queries";
 import { MarketingKit } from "@/components/marketing/marketing-kit";
 import { marketingImagePath } from "@/lib/marketing/constants";
@@ -87,8 +89,9 @@ export default async function LaunchPageRoute({ params }: Props) {
   const { data: staff } = user && upcoming ? await supabase.rpc("is_staff") : { data: false };
   const teaser = upcoming && !launch.canEdit && !staff;
   const ended = live && !competitionActive;
-  const { count: ahead } = live && launch.competition_day ? await supabase.from("launches").select("id", { count: "exact", head: true }).eq("status", "published").eq("competition_day", launch.competition_day).gt("vote_count", launch.vote_count) : { count: null };
-  const rank = ahead === null || ahead === undefined ? null : ahead + 1;
+  const result = live ? await getLaunchResult(launch.id) : null;
+  const rank = result?.rank ?? null;
+  const medal = medalFor(rank, Boolean(result?.final));
   const hours = launch.competition_started_at && launch.competition_ends_at ? Math.round((new Date(launch.competition_ends_at).getTime() - new Date(launch.competition_started_at).getTime()) / 3_600_000) : null;
   const { data: reminder } = user && upcoming ? await supabase.from("launch_reminders").select("launch_id").eq("launch_id", launch.id).eq("user_id", user.id).maybeSingle() : { data: null };
   const { data: makerFoundingSupporter } = maker ? await supabase.rpc("member_is_founding_supporter", { p_user: maker.id }) : { data: false };
@@ -103,7 +106,7 @@ export default async function LaunchPageRoute({ params }: Props) {
         </Alert>
       ) : null}
       {upcoming ? <Alert tone="info" title={`Launching ${launch.launch_date ? formatDate(launch.launch_date) : "soon"}`}>{teaser ? "Voting and comments open when this launch goes live, and the full details unlock then." : "Voting and comments open when this launch goes live. Only your team and Buna staff can see the full page until then."}</Alert> : null}
-      {live && !competitionActive ? <Alert tone="info" title="This competition has ended">Voting is closed, but the discussion remains open. Keep asking questions and sharing updates.</Alert> : null}
+      {live && !competitionActive ? <Alert tone="info" title="Voting has closed">This launch’s 24 hours are over{rank ? <> and its result is {result?.final ? "final" : "locked in"}: <strong>#{rank}</strong> with <strong className="tabular-nums">{launch.vote_count.toLocaleString()}</strong> votes</> : null}. The discussion stays open — keep asking questions and sharing updates.</Alert> : null}
       {launch.is_demo ? <Alert tone="info" title="Demo launch">This is a fictional product used to preview Buna.</Alert> : null}
 
       <header className="flex flex-col gap-5 rounded-3xl border border-line bg-gradient-to-br from-primary-pale to-surface p-5 sm:flex-row sm:items-start sm:p-8">
@@ -112,6 +115,7 @@ export default async function LaunchPageRoute({ params }: Props) {
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-4xl font-extrabold tracking-[-0.035em] sm:text-5xl">{launch.name}</h1>
             {launch.is_featured ? <Badge tone="green">Featured</Badge> : null}
+            {medal ? <MedalBadge medal={medal} className="text-sm" /> : null}
           </div>
           <p className="mt-2 max-w-2xl text-lg text-muted">{launch.tagline}</p>
           <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -165,6 +169,8 @@ export default async function LaunchPageRoute({ params }: Props) {
               {competitionActive ? <VoteButton wide launchId={launch.id} name={launch.name} count={launch.vote_count} voted={launch.voted} signedIn={Boolean(user)} loginHref={loginHref} canVote={launch.canVote}/> : null}
               {user && !launch.canVote ? <p className="text-xs text-muted">You’re on this launch’s team, so you can’t vote for it.</p> : null}
               {competitionActive && launch.competition_ends_at ? <Countdown endsAt={launch.competition_ends_at} /> : <p className="text-sm text-muted">Competition complete{hours ? ` after ${hours} hours` : ""}.</p>}
+              {medal ? <MedalBadge medal={medal} /> : null}
+              {result ? <p className="text-xs text-muted">{result.final ? "Final result" : "Result so far"} · {formatDate(result.day)} · {result.total} {result.total === 1 ? "launch" : "launches"} · <Link href={`/leaderboard?period=daily&date=${result.day}`} className="font-semibold">See the leaderboard</Link></p> : null}
             </section>
           ) : null}
           {launch.canEdit ? <Card><CardHeader><h2 className="font-semibold">Launch status</h2></CardHeader><CardBody><LaunchTimeline status={launch.status} endsAt={launch.competition_ends_at} reviewed={rules.mode === "review"} /></CardBody></Card> : null}

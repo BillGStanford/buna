@@ -13,7 +13,7 @@ export function ProfileTabs({ items }: { items: { id: string; label: string }[] 
     return () => io.disconnect();
   }, [items]);
   return (
-    <nav aria-label="Startup profile sections" className="sticky top-16 z-30 border-b border-line bg-[#0b1210]/95 backdrop-blur">
+    <nav aria-label="Startup profile sections" className="sticky top-16 z-30 border-b border-line bg-surface/95 backdrop-blur">
       <div className="container-page flex gap-1 overflow-x-auto py-2">
         {present.map((i) => <a key={i.id} href={`#${i.id}`} aria-current={active === i.id ? "true" : undefined} className={`shrink-0 rounded-full px-4 py-1.5 text-sm font-semibold no-underline transition-colors ${active === i.id ? "tab-active" : "text-muted hover:text-ink"}`}>{i.label}</a>)}
       </div>
