@@ -88,3 +88,19 @@
 .console > div { grid-template-columns: minmax(0, 1fr); }
 .console :is(.grid) > * { min-width: 0; }
 .console code { overflow-wrap: anywhere; white-space: pre-wrap; }
+
+/* Startup profile pages: a dark theme scoped by re-pointing the colour tokens, so every Card, Badge and Button inside re-themes together. */
+.startup-dark {
+  --primary: 52 211 153; --primary-deep: 110 231 183; --primary-secondary: 52 211 153;
+  --mint: 16 52 41; --pale: 20 30 27; --surface: 22 31 28; --ink: 236 244 240; --muted: 160 177 169; --line: 44 58 53;
+  --warning: 245 180 70; --warning-text: 251 211 141; --danger: 248 113 113; --success: 74 222 128;
+  color-scheme: dark; background: #0b1210; color: rgb(var(--ink));
+}
+.startup-dark .bg-primary { color: #04130d !important; }
+.startup-dark .bg-primary:hover { background-color: rgb(110 231 183); }
+.startup-dark [data-card] { box-shadow: none; background: rgb(var(--surface)); }
+.startup-dark [data-card-head] { background: rgb(255 255 255 / 0.03); }
+.startup-dark :is(input, textarea, select) { background-color: #0f1815; color: rgb(var(--ink)); border-color: rgb(var(--line)); }
+.startup-dark .glow { background: radial-gradient(60rem 28rem at 85% -10%, rgb(52 211 153 / 0.16), transparent 60%), radial-gradient(40rem 24rem at 0% 0%, rgb(16 185 129 / 0.10), transparent 60%); }
+.startup-dark .tile { background: rgb(var(--surface)); border: 1px solid rgb(var(--line)); border-radius: 0.75rem; }
+.startup-dark .tab-active { background: rgb(52 211 153 / 0.14); color: rgb(110 231 183); }

@@ -12,6 +12,7 @@ import { buttonStyles } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { ReportDialog } from "@/components/startups/report-dialog";
 import { ShareMenu } from "@/components/social/share-menu";
+import { ProfileTabs } from "@/components/startups/profile-tabs";
 import { StartupLogo } from "@/components/startups/startup-logo";
 import { StartupActivity, type StartupActivityItem } from "@/components/startups/startup-activity";
 import { WebsiteFavicon } from "@/components/websites/website-favicon";
@@ -154,88 +155,106 @@ export default async function StartupProfilePage({ params, searchParams }: Props
     sameAs: s.links.map((l) => safeExternal(l.url)).filter(Boolean),
   };
 
+  const statTiles: [string, string][] = ([
+    stage ? ["Stage", stage] : null, s.founded_year ? ["Founded", String(s.founded_year)] : null, location ? ["Based in", location] : null,
+    s.team.length ? ["Team", `${s.team.length} ${s.team.length === 1 ? "person" : "people"}`] : null,
+    totalRaised !== null ? ["Raised", `${raisedCurrency} ${totalRaised.toLocaleString()}`] : null,
+    revenueMetric ? ["Revenue", `${revenueMetric.currency ?? ""} ${Number(revenueMetric.value).toLocaleString()}`] : null,
+    !isPreview && followers > 0 ? ["Followers", followers.toLocaleString()] : null,
+  ] as ([string, string] | null)[]).filter((x): x is [string, string] => x !== null).slice(0, 6);
+  const loginNext = `/login?next=${encodeURIComponent(`/startups/${s.slug}`)}`;
+  const visibleTabs = [{ id: "overview", label: "Overview" }, { id: "market", label: "Problem & market" }, { id: "products", label: "Products" }, { id: "metrics-funding", label: "Metrics & funding" }, { id: "team", label: "Team" }, { id: "activity", label: "Activity" }, { id: "launches-news", label: "Launches & news" }, { id: "contact", label: "Contact" }];
+
   return (
-    <div className="editorial container-page space-y-6 py-8">
+    <div className="startup-dark min-h-screen pb-24 lg:pb-0">
       {!s.is_demo && !isPreview && !s.viewerRole ? <StartupAnalyticsTracker startupId={s.id} /> : null}
       {!s.is_demo && !isPreview ? (
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\u003c") }} />
       ) : null}
 
-      {correctionSubmitted ? <Alert tone="success" title="Correction submitted">Thank you. Your suggestion has been sent to Buna for review.</Alert> : null}
-
-      {isPreview ? (
-        <Alert tone="warning" title="Preview — only your team can see this page">
-          This startup is <strong>{s.status.replace("_", " ")}</strong>.{" "}
-          {canEdit ? <Link href={`/dashboard/startup/${s.id}/settings`} className="font-medium">Open publishing settings</Link> : null}
-        </Alert>
-      ) : null}
-      {s.is_demo ? <Alert tone="info" title="Demo listing">This is a fictional company used to preview Buna. It is not a real startup.</Alert> : null}
-
-      <header className="flex flex-col gap-5 rounded-3xl border border-line bg-gradient-to-br from-primary-pale to-surface p-5 sm:flex-row sm:items-start sm:p-8">
-        <StartupLogo name={s.name} src={s.logo_url} websiteUrl={site} size={104} />
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-4xl font-extrabold tracking-[-0.035em] sm:text-5xl">{s.name}</h1>
-            {s.verification_status === "verified" ? (
-              <Badge tone="green"><BadgeCheck className="mr-1 h-3.5 w-3.5" aria-hidden="true" />Verified</Badge>
+      <header className="glow border-b border-line">
+        <div className="container-page py-8 sm:py-12">
+          <nav aria-label="Breadcrumb" className="mb-6 text-sm text-muted"><Link href="/startups" className="font-medium text-muted no-underline hover:text-ink">Startups</Link> <span aria-hidden="true">/</span> <span className="text-ink">{s.name}</span></nav>
+          <div className="space-y-3">
+            {correctionSubmitted ? <Alert tone="success" title="Correction submitted">Thank you. Your suggestion has been sent to Buna for review.</Alert> : null}
+            {isPreview ? (
+              <Alert tone="warning" title="Preview: only your team can see this page">
+                This startup is <strong>{s.status.replace("_", " ")}</strong>.{" "}
+                {canEdit ? <Link href={`/dashboard/startup/${s.id}/settings`} className="font-medium">Open publishing settings</Link> : null}
+              </Alert>
             ) : null}
+            {s.is_demo ? <Alert tone="info" title="Demo listing">This is a fictional company used to preview Buna. It is not a real startup.</Alert> : null}
           </div>
-          {s.tagline ? <p className="mt-2 max-w-2xl text-lg text-muted">{s.tagline}</p> : null}
-          {s.team.length ? <p className="mt-2 text-sm"><span className="text-muted">Who’s behind it: </span>{s.team.slice(0, 4).map((m, i) => <span key={m.user_id}>{i ? ", " : ""}<Link href={`/users/${m.username}`} className="font-semibold">{m.display_name || `@${m.username}`}</Link>{m.public_title ? <span className="text-muted"> ({m.public_title})</span> : null}</span>)}</p> : null}
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            {s.category ? <Badge tone="green">{s.category.name}</Badge> : null}
-            {companyStatus ? <Badge tone={operating?.operating_status === "operating" ? "green" : "warning"}>{companyStatus}</Badge> : null}{stage ? <Badge>{stage}</Badge> : null}{s.is_product_live ? <Badge tone="green">Product live</Badge> : null}{s.hiring_status === "open_roles" ? <Badge tone="green">Hiring</Badge> : s.hiring_status === "always_open" ? <Badge>Open to candidates</Badge> : null}
-            {s.tags.slice(0,4).map((t) => <Badge key={t}>{t}</Badge>)}
-            {s.tags.length > 4 ? <details className="relative"><summary className="cursor-pointer list-none"><Badge>+{s.tags.length - 4} more</Badge></summary><div className="absolute left-0 z-20 mt-2 flex min-w-48 flex-wrap gap-1.5 rounded-lg border border-line bg-canvas p-3 shadow-lg">{s.tags.slice(4).map((t) => <Badge key={t}>{t}</Badge>)}</div></details> : null}
+          <div className="mt-4 flex flex-col gap-6 sm:flex-row sm:items-start">
+            <StartupLogo name={s.name} src={s.logo_url} websiteUrl={site} size={112} className="!bg-white p-2 shadow-xl ring-1 ring-white/10" />
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-3">
+                <h1 className="text-4xl font-extrabold tracking-[-0.035em] sm:text-6xl">{s.name}</h1>
+                {s.verification_status === "verified" ? <Badge tone="green"><BadgeCheck className="mr-1 h-3.5 w-3.5" aria-hidden="true" />Verified</Badge> : null}
+              </div>
+              {s.tagline ? <p className="mt-3 max-w-3xl text-xl leading-snug text-muted">{s.tagline}</p> : null}
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                {s.category ? <Badge tone="green">{s.category.name}</Badge> : null}
+                {companyStatus ? <Badge tone={operating?.operating_status === "operating" ? "green" : "warning"}>{companyStatus}</Badge> : null}
+                {s.is_product_live ? <Badge tone="green">Product live</Badge> : null}
+                {s.fundraising_status === "raising" ? <Badge tone="warning">Raising</Badge> : null}
+                {s.hiring_status === "open_roles" ? <Badge tone="green">Hiring</Badge> : s.hiring_status === "always_open" ? <Badge>Open to candidates</Badge> : null}
+                {s.tags.slice(0, 5).map((t) => <Badge key={t}>{t}</Badge>)}
+              </div>
+              <div className="mt-6 flex flex-wrap items-center gap-2">
+                {site ? (
+                  <a href={site} target="_blank" rel="noopener noreferrer nofollow" className={buttonStyles("primary", "lg")} data-analytics-event="website_click">
+                    <WebsiteFavicon url={site} size={18} />Visit website<ExternalLink className="h-4 w-4" aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                ) : null}
+                {!isPreview ? <FollowButton targetType="startup" targetId={s.id} name={s.name} following={following} count={followers} signedIn={Boolean(user)} loginHref={loginNext} returnTo={`/startups/${s.slug}`} /> : null}
+                {investorPortal?.investor && !isPreview ? <SaveStartupForInvestorButton startupId={s.id} saved={investorHasSaved} /> : null}
+                <ShareMenu url={pageUrl} text={`${s.name} on Buna`} referralCode={viewerProfile?.referral_code} />
+                {!isPreview ? <Link href="#contact" className={buttonStyles("secondary", "md")}>Contact team</Link> : null}
+                {(!isPreview || canEdit) ? (
+                  <details className="relative">
+                    <summary aria-label="More startup actions" className="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-md border border-line text-lg text-muted hover:text-ink">•••</summary>
+                    <div className="absolute right-0 z-40 mt-2 w-[min(22rem,calc(100vw-2rem))] space-y-1 rounded-xl border border-line bg-surface p-2 shadow-2xl">
+                      {canEdit ? <Link href={`/dashboard/startup/${s.id}`} className="block rounded-md px-3 py-2 text-sm font-semibold text-ink no-underline hover:bg-white/5">Edit startup</Link> : null}
+                      {!isPreview ? <div className="px-3 py-1"><ReportDialog targetType="startup" targetId={s.id} targetName={s.name} signedIn={Boolean(user)} loginHref={loginNext} /></div> : null}
+                      {!isPreview && !s.is_demo ? (
+                        user ? (
+                          <details className="rounded-md px-3 py-1">
+                            <summary className="cursor-pointer list-none py-1 text-sm font-semibold text-ink">Suggest a correction</summary>
+                            <form action={submitStartupCorrectionAction} className="mt-2 space-y-3">
+                              <input type="hidden" name="startupSlug" value={s.slug} />
+                              <div><label htmlFor="correction-field" className="block text-sm font-medium">Information to correct</label>
+                                <select id="correction-field" name="field_name" required defaultValue="tagline" className="mt-1 h-10 w-full rounded-md border px-3 text-sm">
+                                  <option value="name">Startup name</option><option value="tagline">Tagline</option><option value="description">Description</option><option value="website_url">Website</option><option value="country">Country</option><option value="city">City</option><option value="stage">Stage</option><option value="founded_year">Founded year</option>
+                                </select></div>
+                              <div><label htmlFor="correction-value" className="block text-sm font-medium">Correct information</label>
+                                <textarea id="correction-value" name="proposed_value" required minLength={1} maxLength={5000} rows={3} placeholder="Enter the accurate information" className="mt-1 w-full rounded-md border p-3 text-sm" /></div>
+                              <div><label htmlFor="correction-reason" className="block text-sm font-medium">Source or explanation</label>
+                                <textarea id="correction-reason" name="reason" required minLength={5} maxLength={2000} rows={3} placeholder="Explain why this should be corrected; include a source if possible." className="mt-1 w-full rounded-md border p-3 text-sm" /></div>
+                              <button type="submit" className={buttonStyles("primary", "md") + " w-full"}>Submit correction</button>
+                              <p className="text-xs text-muted">Reviewed by Buna staff. It does not change the public listing until approved.</p>
+                            </form>
+                          </details>
+                        ) : <Link href={loginNext} className="block rounded-md px-3 py-2 text-sm font-semibold text-ink no-underline hover:bg-white/5">Sign in to suggest a correction</Link>
+                      ) : null}
+                    </div>
+                  </details>
+                ) : null}
+              </div>
+            </div>
           </div>
-          <div className="mt-4 flex flex-wrap items-center gap-2">
-            {site ? (
-              <a href={site} target="_blank" rel="noopener noreferrer nofollow" className={buttonStyles("primary", "md")} data-analytics-event="website_click">
-                <WebsiteFavicon url={site} size={18} />Visit website<ExternalLink className="h-4 w-4" aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span>
-              </a>
-            ) : null}
-            {!isPreview ? <FollowButton targetType="startup" targetId={s.id} name={s.name} following={following} count={followers} signedIn={Boolean(user)} loginHref={`/login?next=${encodeURIComponent(`/startups/${s.slug}`)}`} returnTo={`/startups/${s.slug}`} /> : null}
-            {investorPortal?.investor && !isPreview ? <SaveStartupForInvestorButton startupId={s.id} saved={investorHasSaved} /> : null}
-            {investorPortal?.investor && !isPreview ? <form action={requestStartupDocumentsAction} className="inline-flex items-center gap-2"><input type="hidden" name="startupId" value={s.id}/><input name="message" aria-label="Message to startup team" placeholder="Message (optional)" className="w-36 rounded-md border border-line bg-canvas px-2 py-2 text-xs"/><button type="submit" className={buttonStyles("secondary","sm")}>Request data room</button></form> : null}
-            <ShareMenu url={pageUrl} text={`${s.name} on Buna`} referralCode={viewerProfile?.referral_code} />
-            
-            {!isPreview ? <Link href="#contact" className={buttonStyles("secondary","sm")}>Contact team</Link> : null}
-            {!isPreview && !s.is_demo ? (
-              user ? (
-                <details className="relative">
-                  <summary className={buttonStyles("secondary", "sm") + " cursor-pointer list-none"}>Suggest a correction</summary>
-                  <div className="absolute right-0 z-30 mt-2 w-[min(22rem,calc(100vw-2rem))] rounded-xl border border-line bg-surface p-4 shadow-lg">
-                    <form action={submitStartupCorrectionAction} className="space-y-3">
-                      <input type="hidden" name="startupSlug" value={s.slug} />
-                      <div><label htmlFor="correction-field" className="block text-sm font-medium">Information to correct</label>
-                        <select id="correction-field" name="field_name" required defaultValue="tagline" className="mt-1 h-10 w-full rounded-md border border-line bg-canvas px-3 text-sm">
-                          <option value="name">Startup name</option><option value="tagline">Tagline</option><option value="description">Description</option><option value="website_url">Website</option><option value="country">Country</option><option value="city">City</option><option value="stage">Stage</option><option value="founded_year">Founded year</option>
-                        </select>
-                      </div>
-                      <div><label htmlFor="correction-value" className="block text-sm font-medium">Correct information</label>
-                        <textarea id="correction-value" name="proposed_value" required minLength={1} maxLength={5000} rows={3} placeholder="Enter the accurate information" className="mt-1 w-full rounded-md border border-line bg-canvas p-3 text-sm" />
-                      </div>
-                      <div><label htmlFor="correction-reason" className="block text-sm font-medium">Source or explanation</label>
-                        <textarea id="correction-reason" name="reason" required minLength={5} maxLength={2000} rows={3} placeholder="Explain why this should be corrected; include a source if possible." className="mt-1 w-full rounded-md border border-line bg-canvas p-3 text-sm" />
-                      </div>
-                      <button type="submit" className={buttonStyles("primary", "md") + " w-full"}>Submit correction</button>
-                      <p className="text-xs text-muted">Your suggestion is reviewed by Buna staff. It does not change the public listing until approved.</p>
-                    </form>
-                  </div>
-                </details>
-              ) : <Link href={`/login?next=${encodeURIComponent(`/startups/${s.slug}`)}`} className={buttonStyles("secondary", "sm")}>Sign in to suggest a correction</Link>
-            ) : null}
-            {(!isPreview || canEdit) ? <details className="relative ml-auto"><summary aria-label="More startup actions" className="flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-md border border-line text-lg text-muted hover:bg-surface">•••</summary><div className="absolute right-0 z-20 mt-2 min-w-40 rounded-lg border border-line bg-canvas p-2 shadow-lg">{!isPreview ? <div className="px-2 py-1"><ReportDialog targetType="startup" targetId={s.id} targetName={s.name} signedIn={Boolean(user)} loginHref={`/login?next=${encodeURIComponent(`/startups/${s.slug}`)}`}/></div> : null}{canEdit ? <Link href={`/dashboard/startup/${s.id}`} className="block rounded px-2 py-2 text-sm text-ink no-underline hover:bg-surface">Edit startup</Link> : null}</div></details> : null}
-          </div>
+          {statTiles.length ? (
+            <dl className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">
+              {statTiles.map(([k, v]) => <div key={k} className="tile px-4 py-3"><dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted">{k}</dt><dd className="mt-1 text-lg font-bold tabular-nums">{v}</dd></div>)}
+            </dl>
+          ) : null}
         </div>
       </header>
 
-      <nav aria-label="Startup profile sections" className="sticky top-16 z-30 -mx-1 flex gap-1 overflow-x-auto border-y border-line bg-canvas px-1 py-2">
-        {[{ label: "Overview", href: "#overview" }, ...(activityItems.length ? [{ label: "Activity", href: "#activity" }] : []), { label: "Metrics & Funding", href: "#metrics-funding" }, { label: "Launches & News", href: "#launches-news" }, { label: "Team", href: "#team" }, { label: "Contact", href: "#contact" }].map((item) => <a key={item.href} href={item.href} className="shrink-0 rounded-full px-3.5 py-1.5 text-sm font-semibold text-muted no-underline hover:bg-primary-pale hover:text-ink">{item.label}</a>)}
-      </nav>
+      <ProfileTabs items={visibleTabs} />
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]">
-        <div className="min-w-0 space-y-6">
+      <div className="container-page grid gap-8 py-8 lg:grid-cols-[minmax(0,1fr)_21rem]">
+        <div className="min-w-0 space-y-8">
           <Card id="overview">
             <CardHeader><h2 className="font-semibold">About</h2></CardHeader>
             <CardBody className="space-y-3">
@@ -246,25 +265,18 @@ export default async function StartupProfilePage({ params, searchParams }: Props
           </Card>
 
           {s.media.length > 0 ? (
-            <Card>
-              <CardHeader><h2 className="font-semibold">Screenshots</h2></CardHeader>
-              <CardBody>
-                <ul className="grid gap-3 sm:grid-cols-2">
-                  {s.media.map((m) => (
-                    <li key={m.id}>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={m.url} alt={m.alt_text ?? `${s.name} screenshot`} loading="lazy" decoding="async" className="aspect-video w-full rounded-md border border-line object-cover" />
-                    </li>
-                  ))}
-                </ul>
-              </CardBody>
-            </Card>
+            <section aria-label="Screenshots" id="screenshots" className="space-y-3">
+              {/* eslint-disable @next/next/no-img-element */}
+              <a href={s.media[0]!.url} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-2xl border border-line"><img src={s.media[0]!.url} alt={s.media[0]!.alt_text ?? `${s.name} screenshot`} decoding="async" className="aspect-video w-full object-cover" /><span className="sr-only"> (opens full size in a new tab)</span></a>
+              {s.media.length > 1 ? <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">{s.media.slice(1).map((m) => <li key={m.id}><a href={m.url} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-xl border border-line transition hover:border-primary/60"><img src={m.url} alt={m.alt_text ?? `${s.name} screenshot`} loading="lazy" decoding="async" className="aspect-video w-full object-cover" /><span className="sr-only"> (opens full size in a new tab)</span></a></li>)}</ul> : null}
+              {/* eslint-enable @next/next/no-img-element */}
+            </section>
           ) : null}
 
           <StartupActivity items={activityItems} />
 
           {(s.problem_statement || s.solution || s.market_opportunity || s.target_customers.length || s.target_geographies.length) ? (
-            <Card>
+            <Card id="market">
               <CardHeader><h2 className="font-semibold">Problem, solution and market</h2></CardHeader>
               <CardBody className="space-y-4">
                 {s.problem_statement ? <div><h3 className="text-sm font-semibold">Problem</h3><p className="mt-1 whitespace-pre-line text-sm leading-relaxed">{s.problem_statement}</p></div> : null}
@@ -299,7 +311,7 @@ export default async function StartupProfilePage({ params, searchParams }: Props
           ) : null}
 
           {s.products.length > 0 ? (
-            <Card>
+            <Card id="products">
               <CardHeader><h2 className="font-semibold">Products and services</h2></CardHeader>
               <CardBody>
                 <ul className="divide-y divide-line">
@@ -336,7 +348,7 @@ export default async function StartupProfilePage({ params, searchParams }: Props
           ) : null}
 
           {s.announcements.length > 0 ? (
-            <Card id={!isPreview ? undefined : "launches-news"}>
+            <Card>
               <CardHeader><h2 className="font-semibold">Company news and product releases</h2></CardHeader>
               <CardBody className="divide-y divide-line">{s.announcements.map((a) => (
                 <article key={a.id} className="py-3 first:pt-0 last:pb-0">
@@ -348,7 +360,7 @@ export default async function StartupProfilePage({ params, searchParams }: Props
           ) : null}
 
           {s.changelog.length > 0 ? (
-            <Card id={s.announcements.length || !isPreview ? undefined : "launches-news"}>
+            <Card>
               <CardHeader><h2 className="font-semibold">Product changelog</h2></CardHeader>
               <CardBody className="divide-y divide-line">{s.changelog.map((entry) => (
                 <article key={entry.id} className="py-3 first:pt-0 last:pb-0">
@@ -359,7 +371,23 @@ export default async function StartupProfilePage({ params, searchParams }: Props
             </Card>
           ) : null}
 
-          {!isPreview ? <LaunchHistory startupId={s.id} /> : null}
+          {!isPreview ? <div id="launches-news"><LaunchHistory startupId={s.id} /></div> : null}
+          {s.team.length > 0 ? (
+            <Card id="team">
+              <CardHeader><h2 className="font-semibold">Team</h2></CardHeader>
+              <CardBody>
+                <ul className="grid gap-4 sm:grid-cols-2">
+                  {s.team.map((m) => (
+                    <li key={m.user_id}><Link href={`/users/${m.username}`} className="tile flex items-center gap-3 p-3 no-underline transition hover:border-primary/60">
+                      <Avatar name={m.display_name} src={m.avatar_url} size={52} />
+                      <span className="min-w-0"><span className="flex flex-wrap items-center gap-2 font-semibold text-ink">{m.display_name || `@${m.username}`}{foundingSupporterIds.has(m.user_id) ? <Badge tone="green">Founding Supporter</Badge> : null}</span>{m.public_title ? <span className="block truncate text-sm text-muted">{m.public_title}</span> : null}</span>
+                    </Link></li>
+                  ))}
+                </ul>
+              </CardBody>
+            </Card>
+          ) : null}
+
           {!isPreview && !s.is_demo ? <CompanyDiscussions startupId={s.id} slug={s.slug} /> : null}
 
           {!isPreview && !s.is_demo ? <MarketingKit referralCode={viewerProfile?.referral_code} kind="startups" slug={s.slug} name={s.name} tagline={s.tagline} site={getSiteUrl()} /> : null}
@@ -369,7 +397,7 @@ export default async function StartupProfilePage({ params, searchParams }: Props
 
         </div>
 
-        <aside className="space-y-4 lg:sticky lg:top-20 lg:self-start">
+        <aside className="space-y-4 lg:sticky lg:top-32 lg:self-start">
           <Card>
             <CardHeader><h2 className="font-semibold">Company info</h2></CardHeader>
             <CardBody>
@@ -386,31 +414,23 @@ export default async function StartupProfilePage({ params, searchParams }: Props
             </CardBody>
           </Card>
 
-          {s.team.length > 0 ? (
-            <Card id="team">
-              <CardHeader><h2 className="font-semibold">Team</h2></CardHeader>
-              <CardBody>
-                <ul className="grid grid-cols-1 gap-4">
-                  {s.team.map((m) => (
-                    <li key={m.user_id} className="flex items-center gap-3">
-                      <Avatar name={m.display_name} src={m.avatar_url} size={44} />
-                      <div className="min-w-0">
-                        <p className="flex flex-wrap items-center gap-2 truncate font-medium"><Link href={`/users/${m.username}`} className="no-underline hover:underline">{m.display_name || `@${m.username}`}</Link>{foundingSupporterIds.has(m.user_id) ? <Badge tone="green">Founding Supporter</Badge> : null}</p>
-                        {m.public_title ? <p className="truncate text-sm text-muted">{m.public_title}</p> : null}
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </CardBody>
-            </Card>
-          ) : null}
           {!isPreview ? <StartupContactCard startupId={s.id} startupName={s.name} defaultName={viewerProfile?.display_name} defaultEmail={user?.email ?? undefined}/> : null}
-          <Card><CardHeader><h2 className="font-semibold">Quick glance</h2></CardHeader><CardBody className="space-y-3 text-sm">{revenueMetric ? <div className="flex justify-between gap-2"><span className="text-muted">Revenue</span><strong className="tabular-nums">{revenueMetric.currency ?? ""} {Number(revenueMetric.value).toLocaleString()}</strong></div> : null}{totalRaised !== null ? <div className="flex justify-between gap-2"><span className="text-muted">Raised</span><strong className="tabular-nums">{raisedCurrency} {totalRaised.toLocaleString()}</strong></div> : null}<div className="flex justify-between gap-2"><span className="text-muted">Stage</span><strong>{stage ?? "Not disclosed"}</strong></div></CardBody></Card>
+          {investorPortal?.investor && !isPreview ? (
+            <Card><CardHeader><h2 className="font-semibold">For investors</h2></CardHeader><CardBody>
+              <form action={requestStartupDocumentsAction} className="space-y-2"><input type="hidden" name="startupId" value={s.id} /><label htmlFor="dr-msg" className="block text-sm font-medium">Message to the team (optional)</label><textarea id="dr-msg" name="message" rows={2} maxLength={500} className="w-full rounded-md border p-2 text-sm" /><button type="submit" className={buttonStyles("secondary", "md") + " w-full"}>Request data room</button></form>
+            </CardBody></Card>
+          ) : null}
           <p className="text-xs leading-relaxed text-muted">
             Details are provided by the startup. Buna reviews information only where a listing is marked verified, and verification is not an endorsement or a guarantee of any kind.
           </p>
         </aside>
       </div>
+      {!isPreview ? (
+        <div className="fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t border-line bg-[#0b1210]/95 p-3 backdrop-blur lg:hidden">
+          {site ? <a href={site} target="_blank" rel="noopener noreferrer nofollow" className={buttonStyles("primary", "md", "flex-1")} data-analytics-event="website_click">Visit website<span className="sr-only"> (opens in a new tab)</span></a> : null}
+          <Link href="#contact" className={buttonStyles("secondary", "md", "flex-1")}>Contact team</Link>
+        </div>
+      ) : null}
     </div>
   );
 }
