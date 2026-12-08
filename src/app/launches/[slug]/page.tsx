@@ -25,7 +25,6 @@ import { getSiteUrl } from "@/lib/env";
 import { formatDate } from "@/lib/format";
 import { LAUNCH_STATUS_LABELS } from "@/lib/launches/constants";
 import { EmbedBadge } from "@/components/launches/embed-badge";
-import { PromoteLaunch } from "@/components/launches/promote-launch";
 import { getPublicEnv } from "@/lib/env";
 import { MedalBadge } from "@/components/launches/medal-badge";
 import { medalFor } from "@/lib/launches/leaderboard";
