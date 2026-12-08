@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PromoteLaunch } from "@/components/launches/promote-launch";
+import { EmbedBadge } from "@/components/launches/embed-badge";
+import { getPublicEnv } from "@/lib/env";
 import { notFound } from "next/navigation";
 import { CheckCircle2, Circle } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
@@ -46,6 +49,9 @@ export default async function ManageLaunchPage({ params }: { params: Promise<{ i
         </div>
         <Link href={`/launches/${launch.slug}`} className={buttonStyles("secondary", "md")}>{launch.status === "published" ? "View public page" : "Preview"}</Link>
       </div>
+
+      {launch.status === "published" ? <Card><CardHeader><h2 className="font-semibold">Featured on Buna badge</h2></CardHeader><CardBody><EmbedBadge origin={getPublicEnv().NEXT_PUBLIC_SITE_URL} slug={launch.slug} name={launch.name} /></CardBody></Card> : null}
+      {["pending_review", "scheduled", "published"].includes(launch.status) ? <PromoteLaunch /> : null}
 
       <Card>
         <CardHeader><h2 className="font-semibold">Launch status</h2></CardHeader>

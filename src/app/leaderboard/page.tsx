@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight, Plus, Radio, Trophy } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { buttonStyles } from "@/components/ui/button";
+import { PreviewProvider } from "@/components/launches/launch-preview";
 import { LeaderboardRow } from "@/components/launches/leaderboard-row";
 import { getUser } from "@/lib/auth/session";
 import { isSupabaseConfigured } from "@/lib/env";
@@ -98,7 +99,7 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
                 {current ? <Link href={user ? "/launches/submit" : "/login?next=/launches/submit"} className={`mt-4 ${buttonStyles("primary", "md")}`}>Launch your product</Link> : null}
               </div>
             ) : (
-              <ol className="space-y-3">{items.map((l) => <LeaderboardRow key={l.id} launch={l} signedIn={Boolean(user)} final={closed} period={period} />)}</ol>
+              <PreviewProvider><ol className="space-y-3">{items.map((l) => <LeaderboardRow key={l.id} launch={l} signedIn={Boolean(user)} final={closed} period={period} />)}</ol></PreviewProvider>
             )}
         </section>
 

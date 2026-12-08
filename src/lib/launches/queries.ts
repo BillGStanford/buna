@@ -306,3 +306,46 @@ export async function getLaunchResult(launchId: string): Promise<LaunchResult | 
   const row = (Array.isArray(data) ? data[0] : data) as { rank: number | string; vote_count: number; competition_day: string; total: number | string; final: boolean } | null;
   return row ? { rank: Number(row.rank), votes: row.vote_count, day: row.competition_day, total: Number(row.total), final: row.final } : null;
 }
+
+
+/** When today's arena (launches that went live today, UTC) finishes: the latest end among them, if any are still live. */
+export async function getArenaClose(): Promise<string | null> {
+  if (!isSupabaseConfigured()) return null;
+  const supabase = await createClient();
+  const today = new Date().toISOString().slice(0, 10);
+  const { data } = await supabase.from("launches").select("competition_ends_at").eq("status", "published").eq("competition_day", today)
+    .order("competition_ends_at", { ascending: false }).limit(1).maybeSingle();
+  const end = (data as { competition_ends_at: string | null } | null)?.competition_ends_at ?? null;
+  return end && new Date(end).getTime() > Date.now() ? end : null;
+}
+
+/** Final position and whether it is final, for the top-three launches of each given competition day. */
+export async function getDayPodiums(days: string[]): Promise<Map<string, { rank: number; final: boolean }>> {
+  const out = new Map<string, { rank: number; final: boolean }>();
+  if (!isSupabaseConfigured() || days.length === 0) return out;
+  const supabase = await createClient();
+  await Promise.all([...new Set(days)].slice(0, 14).map(async (day) => {
+    const { data } = await supabase.rpc("launch_leaderboard", { p_period: "daily", p_anchor: day, p_category: null, p_limit: 12 });
+    for (const r of (data ?? []) as { launch_id: string; rank: number | string; ended: boolean; period_closed: boolean }[]) {
+      if (Number(r.rank) <= 3) out.set(r.launch_id, { rank: Number(r.rank), final: r.ended && r.period_closed });
+    }
+  }));
+  return out;
+}
+
+export type LaunchPreview = {
+  description: string | null; productUrl: string; media: { url: string; alt: string | null }[];
+  maker: Maker | null; comments: { id: string; author: string; body: string; createdAt: string }[]; commentCount: number;
+};
+/** Public, trimmed data for the quick-preview drawer. Only published launches. */
+export async function getLaunchPreview(slug: string): Promise<LaunchPreview | null> {
+  const page = await getLaunchPage(slug, null);
+  if (!page || page.status !== "published") return null;
+  const comments = (await getComments(page.id)).filter((c) => c.status === "visible" && c.body).slice(-5).reverse();
+  return {
+    description: page.description?.slice(0, 1200) ?? null, productUrl: page.product_url,
+    media: page.media.slice(0, 6).map((m) => ({ url: m.url, alt: m.alt_text })), maker: page.maker,
+    comments: comments.map((c) => ({ id: c.id, author: c.display_name || (c.username ? `@${c.username}` : "Someone"), body: (c.body ?? "").slice(0, 400), createdAt: c.created_at })),
+    commentCount: page.comment_count,
+  };
+}

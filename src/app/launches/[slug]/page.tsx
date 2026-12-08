@@ -24,6 +24,9 @@ import { getProfile, getUser } from "@/lib/auth/session";
 import { getSiteUrl } from "@/lib/env";
 import { formatDate } from "@/lib/format";
 import { LAUNCH_STATUS_LABELS } from "@/lib/launches/constants";
+import { EmbedBadge } from "@/components/launches/embed-badge";
+import { PromoteLaunch } from "@/components/launches/promote-launch";
+import { getPublicEnv } from "@/lib/env";
 import { MedalBadge } from "@/components/launches/medal-badge";
 import { medalFor } from "@/lib/launches/leaderboard";
 import { countVisible } from "@/lib/launches/comments";
@@ -173,6 +176,7 @@ export default async function LaunchPageRoute({ params }: Props) {
               {result ? <p className="text-xs text-muted">{result.final ? "Final result" : "Result so far"} · {formatDate(result.day)} · {result.total} {result.total === 1 ? "launch" : "launches"} · <Link href={`/leaderboard?period=daily&date=${result.day}`} className="font-semibold">See the leaderboard</Link></p> : null}
             </section>
           ) : null}
+          {launch.canEdit && launch.status === "published" && !launch.is_demo ? <Card><CardHeader><h2 className="font-semibold">Featured on Buna badge</h2></CardHeader><CardBody><EmbedBadge origin={getPublicEnv().NEXT_PUBLIC_SITE_URL} slug={launch.slug} name={launch.name} /></CardBody></Card> : null}
           {launch.canEdit ? <Card><CardHeader><h2 className="font-semibold">Launch status</h2></CardHeader><CardBody><LaunchTimeline status={launch.status} endsAt={launch.competition_ends_at} reviewed={rules.mode === "review"} /></CardBody></Card> : null}
           <Card><CardHeader><h2 className="font-semibold">People & details</h2></CardHeader><CardBody className="space-y-4">
             {maker ? <div className="flex items-center gap-3"><Avatar name={maker.display_name} src={maker.avatar_url} size={44}/><div className="min-w-0"><Link href={"/users/" + maker.username} className="block truncate font-medium text-ink no-underline hover:underline">{maker.display_name || "@" + maker.username}</Link><p className="truncate text-sm text-muted">@{maker.username}</p>{makerFoundingSupporter ? <Badge tone="green">Founding Supporter</Badge> : null}</div></div> : null}
