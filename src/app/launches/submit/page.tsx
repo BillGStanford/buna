@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { PromoteLaunch } from "@/components/launches/promote-launch";
 import { Card, CardBody } from "@/components/ui/card";
 import { LaunchRulesList } from "@/components/launches/launch-rules";
 import { getLaunchRules } from "@/lib/launches/rules";
@@ -24,6 +25,7 @@ export default async function SubmitLaunchPage() {
       </div>
       <section aria-labelledby="rules-heading" className="rounded-2xl border border-line bg-primary-pale p-5"><h2 id="rules-heading" className="mb-3 text-lg font-bold">Before you submit</h2><LaunchRulesList rules={rules} /></section>
       <Card><CardBody className="py-6"><LaunchForm mode="create" startups={startups} categories={categories} /></CardBody></Card>
+      <PromoteLaunch title="Get ready to promote it" />
     </div>
   );
 }

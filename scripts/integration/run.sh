@@ -71,6 +71,9 @@ expect_has "leaderboard yearly view renders" "Launch archive" "$B/leaderboard?pe
 expect_code "leaderboard ignores bad dates" 200 "$B/leaderboard?period=weekly&date=nope"
 expect_has "dark theme cookie renders dark" '<html lang="en" class="dark"' "$B/" -H "Cookie: buna-theme=dark"
 expect_lacks "light is the default theme" 'class="dark"' "$B/"
+expect_has "navbar links to the leaderboard" 'href="/leaderboard"' "$B/"
+expect_code "launch preview api 404s for unknown launch" 404 "$B/api/launches/no-such-launch/preview"
+expect_code "launch badge 404s for unknown launch" 404 "$B/launches/no-such-launch/badge.svg"
 expect_has  "home shows category discovery" "Browse by sector" "$B/"
 PUB=$(psql -tA -d $DB -c "select count(*) from public.startups where status = 'published'")
 expect_has  "directory total count matches the database ($PUB)" ">${PUB}<" "$B/startups"
