@@ -12,11 +12,13 @@ import { NotificationBell } from "@/components/notifications/notification-bell";
 import { unreadCount } from "@/lib/notifications/queries";
 import { ThemeToggle } from "./theme-toggle";
 import type { Theme } from "@/lib/theme/theme";
+import type { Lang } from "@/lib/i18n/config";
+import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { PrimaryNav } from "./primary-nav";
 import { ShareMenu } from "@/components/social/share-menu";
 import { getSiteUrl } from "@/lib/env";
 
-export async function SiteHeader({ theme = "light" }: { theme?: Theme }) {
+export async function SiteHeader({ theme = "light", lang = "en" }: { theme?: Theme; lang?: Lang }) {
   const user = await getUser();
   const profile = user ? await getProfile() : null;
   const items = availableNav(primaryNav);
@@ -35,6 +37,7 @@ export async function SiteHeader({ theme = "light" }: { theme?: Theme }) {
           {user && profile ? <UserMenu name={profile.display_name} username={profile.username} avatarUrl={profile.avatar_url} showAdmin={isStaff(profile.role)} /> :
             <div className="hidden items-center gap-2 md:flex"><Link href="/login" className={buttonStyles("ghost","md")}>Sign in</Link><Link href="/signup" className={buttonStyles("primary","md")}>Create account</Link></div>}
           <MobileNav items={items} signedIn={Boolean(user)} />
+          <LanguageSwitcher initial={lang} />
         </div>
       </div>
     </header>
