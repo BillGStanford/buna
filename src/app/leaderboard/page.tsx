@@ -69,7 +69,7 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
         </nav>
         <div className="flex items-center gap-1 pb-1.5 text-sm">
           <Link href={href(period, prev)} aria-label="Previous period" className="rounded-md p-1.5 text-muted hover:bg-pale hover:text-ink"><ChevronLeft className="h-4 w-4" aria-hidden="true" /></Link>
-          {hasNext ? <Link href={href(period, next)} aria-label="Next period" className="rounded-md p-1.5 text-muted hover:bg-pale hover:text-ink"><ChevronRight className="h-4 w-4" aria-hidden="true" /></Link> : <span className="p-1.5 text-line"><ChevronRight className="h-4 w-4" aria-hidden="true" /></span>}
+          {hasNext ? <Link href={href(period, next)} aria-label="Next period" className="rounded-md p-1.5 text-muted hover:bg-pale hover:text-ink"><ChevronRight className="h-4 w-4" aria-hidden="true" /></Link> : <span className="p-1.5 text-muted/50"><ChevronRight className="h-4 w-4" aria-hidden="true" /></span>}
           {!current ? <Link href={href(period, today)} className="ml-1 rounded-md border border-line px-2.5 py-1 text-xs font-semibold text-ink no-underline hover:bg-pale">Today</Link> : null}
         </div>
       </div>
@@ -80,7 +80,7 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
             const d = `${date.slice(0, 8)}${String(i + 1).padStart(2, "0")}`;
             const future = d > today;
             const on = d === date;
-            return future ? <span key={d} className="w-8 shrink-0 rounded-md py-1 text-center text-xs text-line">{i + 1}</span>
+            return future ? <span key={d} className="w-8 shrink-0 rounded-md py-1 text-center text-xs text-muted/50">{i + 1}</span>
               : <Link key={d} href={href("daily", d)} aria-current={on ? "date" : undefined} className={`w-8 shrink-0 rounded-md py-1 text-center text-xs font-semibold tabular-nums no-underline ${on ? "bg-primary text-white" : "text-muted hover:bg-pale hover:text-ink"}`}>{i + 1}</Link>;
           })}
         </nav>
@@ -111,7 +111,7 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
                 const first = `${year}-${String(i + 1).padStart(2, "0")}-01`;
                 const future = first > today;
                 const on = period === "monthly" && i === monthIndex;
-                return <li key={m}>{future ? <span className="block rounded-md px-2 py-1.5 text-center text-line">{m}</span>
+                return <li key={m}>{future ? <span className="block rounded-md px-2 py-1.5 text-center text-muted/50">{m}</span>
                   : <Link href={href("monthly", first)} className={`block rounded-md px-2 py-1.5 text-center font-medium no-underline ${on ? "bg-primary text-white" : "text-ink hover:bg-pale"}`}>{m}</Link>}</li>;
               })}
             </ul>
