@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
-import { BookOpen, Briefcase, Building2, ChevronDown, Handshake, Info, Trophy, Users, type LucideIcon } from "lucide-react";
+import { Briefcase, Building2, ChevronDown, Handshake, Info, Trophy, Users, type LucideIcon } from "lucide-react";
 import type { NavItem } from "@/config/site";
 
 const directHrefs = ["/launches", "/startups", "/founders", "/investor"];
