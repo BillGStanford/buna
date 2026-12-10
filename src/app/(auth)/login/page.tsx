@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { AuthShell, AuthTabs } from "@/components/auth/auth-shell";
 import { LoginForm } from "@/components/auth/login-form";
 import { Alert } from "@/components/ui/alert";
 import { safeRedirectPath } from "@/lib/utils";
@@ -18,16 +18,12 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const next = sp.next ? safeRedirectPath(sp.next, "") : "";
   const notice = sp.error ? NOTICES[sp.error] : null;
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Sign in to Buna</h1>
-        <p className="mt-1 text-sm text-muted">{next ? "Sign in to continue." : "Welcome back."}</p>
-      </div>
-      {notice ? <Alert tone={notice.tone}>{notice.text}</Alert> : null}
+    <AuthShell aside={{ prompt: "New to Buna?", label: "Create an account", href: "/signup" }}>
+      <h1 className="text-[clamp(2rem,3vw,2.6rem)] font-extrabold leading-tight tracking-tight">Welcome Back</h1>
+      <p className="mt-2 text-lg text-muted">{next ? "Sign in to continue." : "Sign in to pick up where you left off."}</p>
+      <div className="mb-6 mt-5"><AuthTabs active="login" next={next || undefined} /></div>
+      {notice ? <div className="mb-5"><Alert tone={notice.tone}>{notice.text}</Alert></div> : null}
       <LoginForm next={next || undefined} />
-      <p className="text-center text-sm text-muted">
-        New to Buna? <Link href="/signup" className="font-medium">Create an account</Link>
-      </p>
-    </div>
+    </AuthShell>
   );
 }

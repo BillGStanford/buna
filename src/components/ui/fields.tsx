@@ -33,12 +33,24 @@ function aria(id: string, error?: string, hint?: string) {
 const borderFor = (error?: string) => (error ? "border-danger" : "border-line hover:border-primary/40");
 
 export function TextField({
-  label, name, error, hint, required, className, ...props
-}: Common & Omit<React.InputHTMLAttributes<HTMLInputElement>, "name">) {
+  label, name, error, hint, required, className, icon, trailing, ...props
+}: Common & Omit<React.InputHTMLAttributes<HTMLInputElement>, "name"> & {
+  /** Leading icon inside the input (mockup-style large field). */
+  icon?: React.ReactNode;
+  /** Element pinned to the right edge inside the input, e.g. a show-password toggle. */
+  trailing?: React.ReactNode;
+}) {
   const id = props.id ?? `f-${name}`;
+  const input = <input id={id} name={name} required={required} className={cn(control, icon || trailing ? "h-12 rounded-xl text-[15px]" : "h-10", icon && "pl-11", trailing && "pr-12", borderFor(error), className)} {...aria(id, error, hint)} {...props} />;
   return (
     <FieldShell id={id} label={label} error={error} hint={hint} required={required}>
-      <input id={id} name={name} required={required} className={cn(control, "h-10", borderFor(error), className)} {...aria(id, error, hint)} {...props} />
+      {icon || trailing ? (
+        <div className="relative">
+          {icon ? <span aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 flex -translate-y-1/2 text-muted [&>svg]:h-5 [&>svg]:w-5">{icon}</span> : null}
+          {input}
+          {trailing ? <span className="absolute right-2 top-1/2 flex -translate-y-1/2">{trailing}</span> : null}
+        </div>
+      ) : input}
     </FieldShell>
   );
 }

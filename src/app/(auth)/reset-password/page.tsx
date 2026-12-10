@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AuthShell } from "@/components/auth/auth-shell";
 import Link from "next/link";
 import { ResetPasswordForm } from "@/components/auth/reset-password-form";
 import { Alert } from "@/components/ui/alert";
@@ -12,19 +13,19 @@ export default async function ResetPasswordPage() {
   if (!user) {
     return (
       <div className="space-y-4">
-        <h1 className="text-2xl font-bold">This link has expired</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">This link has expired</h1>
         <Alert tone="warning">Reset links work once and expire after an hour.</Alert>
         <Link href="/forgot-password" className="inline-block text-sm font-medium">Request a new reset link</Link>
       </div>
     );
   }
   return (
-    <div className="space-y-6">
+    <AuthShell aside={{ prompt: "Changed your mind?", label: "Sign in", href: "/login" }}><div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Choose a new password</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Choose a new password</h1>
         <p className="mt-1 text-sm text-muted">Pick something you don’t use anywhere else.</p>
       </div>
       <ResetPasswordForm />
-    </div>
+    </div></AuthShell>
   );
 }

@@ -9,7 +9,9 @@ export const signUpSchema = z
     displayName: z.string().trim().min(2, "Enter your name.").max(80, "Use 80 characters or fewer."),
     email: emailField,
     password: passwordField,
-    confirmPassword: z.string(),
+    // The redesigned signup has a single password with a show/hide toggle; older clients still send a confirmation.
+    confirmPassword: z.string().optional(),
+    accountType: z.preprocess((v) => (v === "investor" ? "investor" : "founder_business"), z.enum(["founder_business", "investor"])),
     country: z.preprocess((v) => v ?? "", countryField),
     founderStatus: z.preprocess(
       (v) => v ?? "",
@@ -22,7 +24,7 @@ export const signUpSchema = z
     referralCode: z.preprocess((v) => String(v ?? "").trim().toUpperCase(), z.string().max(20).regex(/^$|^[A-Z0-9]{6,20}$/, "Enter a valid referral code.")),
     acceptTerms: z.literal("on", { errorMap: () => ({ message: "Please accept the Terms, Community Guidelines and Privacy Policy to continue." }) }),
   })
-  .refine((d) => d.password === d.confirmPassword, {
+  .refine((d) => d.confirmPassword === undefined || d.password === d.confirmPassword, {
     path: ["confirmPassword"],
     message: "The passwords don’t match.",
   });

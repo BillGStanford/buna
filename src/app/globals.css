@@ -250,3 +250,8 @@ html.dark .launch-spark { width: 6px; height: 6px; background: rgb(167 243 208 /
 @media (prefers-reduced-motion: reduce) { .launch-glow, .launch-spark { animation: none; } .launch-spark { display: none; } }
 
 html.dark .bg-primary-pale { background-color: rgb(52 211 153 / 0.10); }
+
+/* Auth screens (signup mockup) */
+.auth-wash { background: radial-gradient(60rem 40rem at 0% 0%, #e3f5ea 0%, transparent 60%), radial-gradient(50rem 40rem at 100% 100%, #e7f7ee 0%, transparent 60%), linear-gradient(180deg, #f5fbf7 0%, #eaf7ef 100%); }
+html.dark .auth-wash { background: radial-gradient(60rem 40rem at 0% 0%, rgb(8 127 91 / .22) 0%, transparent 60%), radial-gradient(50rem 40rem at 100% 100%, rgb(8 127 91 / .14) 0%, transparent 60%), #0b1210; }
+.auth-art-mask { -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 35%), linear-gradient(to left, transparent 0%, #000 25%); -webkit-mask-composite: source-in; mask-image: linear-gradient(to bottom, transparent 0%, #000 35%), linear-gradient(to left, transparent 0%, #000 25%); mask-composite: intersect; }
