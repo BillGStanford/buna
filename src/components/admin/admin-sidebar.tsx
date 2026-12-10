@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
   Activity, BarChart3, Building2, ChevronDown, ClipboardList, Database,
-  Flag, Handshake, LayoutDashboard, Mail, MessageSquare, Rocket, Settings,
+  Flag, Handshake, Languages, LayoutDashboard, Mail, MessageSquare, Rocket, Settings,
   ShieldCheck, Star, Tags, Users, X, BriefcaseBusiness, FileUp,
   type LucideIcon,
 } from "lucide-react";
@@ -49,6 +49,7 @@ const adminGroup: NavGroup = { label: "Administration", description: "Configure,
   { label: "Verification", href: "/admin/verification", icon: ShieldCheck, description: "Check evidence and approve or reject verification requests." },
   { label: "Categories", href: "/admin/categories", icon: Tags, description: "Create and maintain the main discovery categories." },
   { label: "Tags", href: "/admin/tags", icon: Tags, description: "Maintain finer labels used to filter and organize listings." },
+  { label: "Translations", href: "/admin/translations", icon: Languages, description: "Review and correct the Amharic (አማርኛ) version of the site." },
   { label: "Audit log", href: "/admin/audit", icon: Activity, description: "See who changed what and when for accountability." },
   { label: "Settings", href: "/admin/settings", icon: Settings, description: "Manage platform-wide configuration and admin controls." },
 ]};

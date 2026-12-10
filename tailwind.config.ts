@@ -26,7 +26,7 @@ const config: Config = {
         danger: token("danger"),
       },
       fontFamily: {
-        sans: ['"Inter Variable"', "Inter", "ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
+        sans: ['"Inter Variable"', "Inter", '"Noto Sans Ethiopic"', "ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
       },
       borderRadius: { DEFAULT: "6px", md: "8px", lg: "10px" },
       maxWidth: { page: "72rem" },

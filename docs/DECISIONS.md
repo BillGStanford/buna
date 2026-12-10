@@ -62,7 +62,7 @@
 - **Placeholder usernames** (`user-xxxxxxxxxx`) are generated at signup and reserved; users choose their own in onboarding.
 - **Reference data** (sectors, default settings) ships as a migration, not seed data, because production needs it. Demo data (phase 2) will be a separate, clearly flagged script that is never run in production.
 - **No generated DB types yet:** run `npm run db:types` after linking the Supabase CLI to replace the hand-written `Profile` and `Category` types.
-- **Language/currency expansion:** countries are ISO codes in the database; UI strings are English-only for now. Localisation (Amharic) is outside the five phases and will need an i18n layer.
+- **Language/currency expansion:** countries are ISO codes in the database; UI strings are written in English; the Amharic version is a runtime translation layer (glossary → cached machine translation → staff review) described in docs/TRANSLATION.md.
 
 
 ## Public discovery phases 1–3

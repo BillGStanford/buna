@@ -120,3 +120,12 @@ html.dark body { background: #0b1210; }
 .tile { background: rgb(var(--surface)); border: 1px solid rgb(var(--line)); border-radius: 0.75rem; }
 .tab-active { background: rgb(var(--mint)); color: rgb(var(--primary-deep)); }
 .dark .tab-active { background: rgb(52 211 153 / 0.14); color: rgb(110 231 183); }
+
+/* Amharic (አማርኛ). While the page translator applies Amharic on first paint, hide the English for
+   a moment instead of flashing it. The animation reveals the page after 2s no matter what, so a
+   failed script can never leave it blank. The translator removes the attribute as soon as it is done. */
+html[data-i18n="pending"] body { opacity: 0; animation: buna-i18n-reveal 0.15s ease-out 2s forwards; }
+@keyframes buna-i18n-reveal { to { opacity: 1; } }
+/* Ge'ez script is taller and denser than Latin: undo tight tracking and give lines a little more room. */
+html[lang="am"] :is(.tracking-tight, .tracking-tighter) { letter-spacing: 0; }
+html[lang="am"] body { line-height: 1.6; }
