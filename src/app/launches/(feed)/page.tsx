@@ -62,7 +62,7 @@ export default async function LaunchesPage({ searchParams }: { searchParams: SP 
 
   return (
     <>
-      <PageHero eyebrow="Launches" title="Daily Launch Arena" action={<Link href={user ? "/launches/submit" : "/login?next=/launches/submit"} className={buttonStyles("primary", "md")}><Plus className="h-4 w-4" aria-hidden="true" />Submit a launch</Link>}>Discover products from African startups. Every launch competes for exactly 24 hours, then keeps its final rank in the permanent archive.</PageHero>
+      <PageHero art="rocket" eyebrow="Launches" title="Daily Launch Arena" action={<Link href={user ? "/launches/submit" : "/login?next=/launches/submit"} className={buttonStyles("primary", "md")}><Plus className="h-4 w-4" aria-hidden="true" />Submit a launch</Link>}>Discover products from African startups. Every launch competes for exactly 24 hours, then keeps its final rank in the permanent archive.</PageHero>
       <div className="container-page space-y-6 py-8">
       {arenaClose ? <div className="flex flex-wrap items-center gap-3"><ArenaClock endsAt={arenaClose} /><p className="text-sm text-muted">Every launch gets exactly 24 hours from the moment it goes live. <Link href="/leaderboard" className="font-semibold">See the leaderboard</Link></p></div> : null}
       <LaunchFilters params={params} categories={categories} />
