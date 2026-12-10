@@ -1,19 +1,20 @@
-import { PageHero } from "@/components/ui/page-hero";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Plus } from "lucide-react";
 import { EmptyState } from "@/components/illustrations";
 import { Alert } from "@/components/ui/alert";
 import { buttonStyles } from "@/components/ui/button";
 import { LaunchFilters } from "@/components/launches/launch-filters";
-import { LaunchList } from "@/components/launches/launch-card";
+import { LaunchGrid } from "@/components/launches/launch-grid-card";
+import { LaunchBanner } from "@/components/launches/launch-banner";
+import { LaunchSidebar } from "@/components/launches/launch-sidebar";
+import { getLaunchStats, type LaunchStats } from "@/lib/stats";
 import { Pagination } from "@/components/startups/pagination";
 import { getUser } from "@/lib/auth/session";
 import { isSupabaseConfigured } from "@/lib/env";
 import { createLogger } from "@/lib/logger";
 import { LAUNCH_PAGE_SIZE } from "@/lib/launches/constants";
-import { buildLaunchHref, hasActiveLaunchFilters, parseLaunchParams } from "@/lib/launches/params";
+import { DEFAULT_LAUNCH_PARAMS, buildLaunchHref, hasActiveLaunchFilters, parseLaunchParams } from "@/lib/launches/params";
 import { ArenaClock } from "@/components/launches/arena-clock";
 import { LeaderboardRow } from "@/components/launches/leaderboard-row";
 import { PreviewProvider } from "@/components/launches/launch-preview";
@@ -43,6 +44,8 @@ export default async function LaunchesPage({ searchParams }: { searchParams: SP 
   let arenaClose: string | null = null;
   let podiums = new Map<string, { rank: number; final: boolean }>();
   let yesterday: RankedLaunch[] = [];
+  let upcoming: LaunchCardData[] = [];
+  const statsP: Promise<LaunchStats> = getLaunchStats();
   try {
     categories = await listCategories();
     ({ items, total } = await listLaunches(params, categories, user?.id ?? null));
@@ -52,6 +55,7 @@ export default async function LaunchesPage({ searchParams }: { searchParams: SP 
       const y = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
       yesterday = (await getLeaderboard("daily", y, user?.id ?? null, null, 12)).items.filter((i) => i.rank <= 3);
     }
+    upcoming = params.sort === "upcoming" ? items.slice(0, 3) : (await listLaunches({ ...DEFAULT_LAUNCH_PARAMS, sort: "upcoming" }, categories, user?.id ?? null)).items.slice(0, 3);
   } catch (err) {
     log.error("launch feed failed", err);
     failed = true;
@@ -59,13 +63,18 @@ export default async function LaunchesPage({ searchParams }: { searchParams: SP 
   const pages = Math.max(1, Math.ceil(total / LAUNCH_PAGE_SIZE));
   if (!failed && total > 0 && params.page > pages) redirect(buildLaunchHref({ page: pages }, params));
   const filtered = hasActiveLaunchFilters(params);
+  const stats = await statsP;
+  const submitHref = user ? "/launches/submit" : "/login?next=/launches/submit";
+  // "Trending" badge: the top three live launches by votes on the arena view.
+  const trendingIds = new Set(params.sort === "today" ? items.filter((i) => i.vote_count > 0).slice(0, 3).map((i) => i.id) : []);
 
   return (
     <>
-      <PageHero art="rocket" eyebrow="Launches" title="Daily Launch Arena" action={<Link href={user ? "/launches/submit" : "/login?next=/launches/submit"} className={buttonStyles("primary", "md")}><Plus className="h-4 w-4" aria-hidden="true" />Submit a launch</Link>}>Discover products from African startups. Every launch competes for exactly 24 hours, then keeps its final rank in the permanent archive.</PageHero>
-      <div className="container-page space-y-6 py-8">
+      <div className="container-wide grid gap-6 py-6 lg:py-8 xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="min-w-0 space-y-6">
+      <LaunchBanner />
+      <LaunchFilters params={params} categories={categories} submitHref={submitHref} />
       {arenaClose ? <div className="flex flex-wrap items-center gap-3"><ArenaClock endsAt={arenaClose} /><p className="text-sm text-muted">Every launch gets exactly 24 hours from the moment it goes live. <Link href="/leaderboard" className="font-semibold">See the leaderboard</Link></p></div> : null}
-      <LaunchFilters params={params} categories={categories} />
 
       {failed ? (
         <Alert tone="error" title="We couldn’t load launches">Something went wrong on our side. <Link href={buildLaunchHref({}, params)} className="font-medium">Try again</Link>.</Alert>
@@ -74,7 +83,7 @@ export default async function LaunchesPage({ searchParams }: { searchParams: SP 
       ) : items.length === 0 ? (
 <div className="space-y-8">
         <EmptyState illustration={filtered ? "search" : "launches"} title={filtered ? "No launches match those filters" : params.sort === "upcoming" ? "No upcoming launches" : params.sort === "featured" ? "Nothing is featured right now" : params.sort === "archive" ? "No past editions yet" : "No launches yet"}
-          action={filtered ? <Link href="/launches" className={buttonStyles("secondary", "md")}>Clear all filters</Link> : <Link href={user ? "/launches/submit" : "/login?next=/launches/submit"} className={buttonStyles("primary", "md")}>Submit a launch</Link>}>
+          action={filtered ? <Link href="/launches" className={buttonStyles("secondary", "md")}>Clear all filters</Link> : <Link href={submitHref} className={buttonStyles("primary", "md")}>Submit a launch</Link>}>
           {filtered ? "Try a broader search or remove a filter." : "Be the first to show what you’re building."}
         </EmptyState>
           {!filtered && params.sort === "today" ? (
@@ -88,7 +97,7 @@ export default async function LaunchesPage({ searchParams }: { searchParams: SP 
               <section aria-labelledby="how-heading" className="grid gap-3 sm:grid-cols-3">
                 <h2 id="how-heading" className="sr-only">How the arena works</h2>
                 {[["24 hours", "Each launch competes for exactly 24 hours from the moment it goes live."], ["One vote", "Every member gets one vote per launch. Votes can’t be changed."], ["Final results", "The top three keep a permanent Product of the Day, 2nd or 3rd place badge."]].map(([t, d]) => (
-                  <div key={t} className="rounded-2xl border border-line bg-surface p-4"><p className="text-lg font-extrabold text-primary">{t}</p><p className="mt-1 text-sm text-muted">{d}</p></div>
+                  <div key={t} className="rounded-3xl border border-line bg-surface p-5 shadow-[0_8px_24px_-14px_rgb(16_24_20/0.12)]"><p className="text-lg font-extrabold text-primary">{t}</p><p className="mt-1 text-sm text-muted">{d}</p></div>
                 ))}
               </section>
             </div>
@@ -99,10 +108,12 @@ export default async function LaunchesPage({ searchParams }: { searchParams: SP 
           <p className="text-sm text-muted" aria-live="polite">
             <span className="tabular-nums">{total}</span> {total === 1 ? "launch" : "launches"}{params.page > 1 ? <> · page <span className="tabular-nums">{params.page}</span> of <span className="tabular-nums">{pages}</span></> : null}
           </p>
-          <LaunchList launches={items} signedIn={Boolean(user)} groupByDay={params.sort === "archive"} rankMode={params.sort === "today" ? "shared" : "index"} offset={(params.page - 1) * LAUNCH_PAGE_SIZE} podiums={podiums} />
+          <LaunchGrid launches={items} signedIn={Boolean(user)} groupByDay={params.sort === "archive"} trendingIds={trendingIds} podiums={podiums} />
           <Pagination page={params.page} pages={pages} hrefFor={(n) => buildLaunchHref({ page: n }, params)} />
         </>
       )}
+      </div>
+      <LaunchSidebar stats={stats} upcoming={upcoming} submitHref={submitHref} />
       </div>
     </>
   );
