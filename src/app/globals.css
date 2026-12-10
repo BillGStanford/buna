@@ -43,6 +43,8 @@
 
 @layer components {
   .container-page { @apply mx-auto w-full max-w-page px-4 sm:px-6 lg:px-8; }
+  /* Wide frame used by the header, home hero, launches and dashboard (matches the mockups' edge-to-edge layout). */
+  .container-wide { @apply mx-auto w-full max-w-[108rem] px-4 sm:px-6 lg:px-10 2xl:px-14; }
   .skip-link { @apply sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-white; }
 }
 
@@ -226,3 +228,14 @@ html.dark .bn-anim [fill="#0B3B2C"] { fill: #9FD9C0; }
   .bn-puff, .bn-flyby, .bn-shooting, .bn-confetti, .bn-speed { display: none; }
   .bn-signal { stroke-dasharray: none; opacity: .5; }
 }
+
+/* ---------- Mockup redesign: surfaces ---------- */
+/* Soft white → mint wash used behind heroes (home, auth, banners). */
+.hero-wash { background: radial-gradient(120% 90% at 100% 0%, #e3f6ea 0%, rgba(227,246,234,0) 60%), linear-gradient(100deg, #ffffff 0%, #fbfefc 42%, #ecf8f0 100%); }
+html.dark .hero-wash { background: radial-gradient(120% 90% at 100% 0%, #0f2a1f 0%, rgba(15,42,31,0) 60%), linear-gradient(100deg, #0b1210 0%, #0c1512 45%, #0e2019 100%); }
+/* Banner card (launches, dashboard welcome, page heroes). */
+.banner-wash { background: linear-gradient(100deg, #f3fbf6 0%, #e6f6ec 55%, #d5f0df 100%); }
+html.dark .banner-wash { background: linear-gradient(100deg, #101a16 0%, #11241c 55%, #123024 100%); }
+/* Raster scene art fades into the page on its left and bottom edges. */
+.hero-art-mask { -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 16%), linear-gradient(to top, transparent 0%, #000 12%); -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent 0%, #000 16%), linear-gradient(to top, transparent 0%, #000 12%); mask-composite: intersect; }
+.banner-art-mask { -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 30%); mask-image: linear-gradient(to right, transparent 0%, #000 30%); }

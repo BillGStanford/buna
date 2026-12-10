@@ -1,12 +1,10 @@
 import Link from "next/link";
 import { SkyLayer } from "@/components/illustrations/animated";
-import {
-  ArrowRight, ArrowUpRight, BriefcaseBusiness, ChevronUp, Flame,
-  Globe2, MessageSquare, Search, Users,
-} from "lucide-react";
+import { HomeHero } from "@/components/home/home-hero";
+import { getPlatformStats } from "@/lib/stats";
+import { ArrowRight, ArrowUpRight, BriefcaseBusiness, MessageSquare, Users } from "lucide-react";
 import { StartupGrid } from "@/components/startups/startup-card";
 import { StartupLogo } from "@/components/startups/startup-logo";
-import { buttonStyles } from "@/components/ui/button";
 import { getUser } from "@/lib/auth/session";
 import { createLogger } from "@/lib/logger";
 import { getHomeData } from "@/lib/startups/queries";
@@ -41,54 +39,12 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const { featured, recent, categories } = data;
   const populated = categories.filter((category) => category.startup_count > 0).slice(0, 10);
   const newest = recent.slice(0, 5);
-  const showLaunches = trending.length >= 3;
-  const board: { id: string; href: string; name: string; tagline: string | null; logo: string | null; votes: number | null }[] = showLaunches
-    ? trending.slice(0, 5).map((l) => ({ id: l.id, href: "/launches/" + l.slug, name: l.name, tagline: l.tagline, logo: l.logo_url, votes: l.vote_count }))
-    : newest.map((n) => ({ id: n.id, href: "/startups/" + n.slug, name: n.name, tagline: n.tagline, logo: n.logo_url, votes: null }));
-
+  const stats = await getPlatformStats();
   return (
     <>
       {notice === "account_deleted" ? <div className="container-page pt-5"><Alert tone="success">Your account has been deleted. Thanks for being part of Buna.</Alert></div> : null}
 
-      <section className="relative isolate border-b border-line bg-white">
-        <SkyLayer rocket />
-        {/* eslint-disable-next-line @next/next/no-img-element -- decorative SVG, nothing to optimise */}
-        <img src="/illustrations/home-hero.svg" alt="" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-32 w-full object-cover object-[82%_bottom] sm:h-52 lg:h-64 lg:object-right-bottom" />
-        <div className="container-page grid items-center gap-10 pb-36 pt-12 sm:pb-56 sm:pt-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,.9fr)] lg:gap-14 lg:pb-64 lg:pt-16">
-          <div className="min-w-0">
-            <p className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-bold text-primary-deep"><Globe2 className="h-3.5 w-3.5" aria-hidden="true" />Ethiopia rooted. Africa connected.</p>
-            <h1 className="mt-5 text-5xl font-extrabold leading-[1.02] tracking-[-0.045em] sm:text-6xl xl:text-[4rem]">Where <span className="text-primary">Billionaires</span> Are Made.</h1>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted">Discover ambitious African startups, meet the founders building them, and find the people and opportunities that help big ideas grow.</p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Link href={user ? "/dashboard/startup/new" : "/signup?next=%2Fdashboard%2Fstartup%2Fnew"} className={buttonStyles("primary", "md")}>Submit your startup <ArrowUpRight className="h-4 w-4" aria-hidden="true" /></Link>
-              <Link href="/launches" className={buttonStyles("secondary", "md")}>Explore launches</Link>
-            </div>
-            <form action="/startups" method="get" role="search" aria-label="Search Buna" className="mt-6 flex max-w-xl items-center gap-2 rounded-full border border-line bg-surface p-1.5 pl-4 shadow-sm focus-within:border-primary">
-              <Search className="h-5 w-5 shrink-0 text-muted" aria-hidden="true" />
-              <label htmlFor="home-q" className="sr-only">Search startups and products</label>
-              <input id="home-q" name="q" type="search" maxLength={80} placeholder="Search startups and products..." className="h-10 min-w-0 flex-1 border-0 bg-transparent text-sm outline-none" />
-              <button type="submit" className="h-10 rounded-full bg-ink px-5 text-sm font-bold text-white">Search</button>
-            </form>
-          </div>
-
-          <div className="min-w-0 overflow-hidden rounded-2xl border border-line bg-surface shadow-xl">
-            <div className="flex items-center justify-between border-b border-line px-5 py-4">
-              <h2 className="flex items-center gap-2 font-bold"><Flame className="h-4 w-4 text-primary" aria-hidden="true" />{showLaunches ? "Top launches on Buna" : "New on Buna"}</h2>
-              <Link href={showLaunches ? "/launches" : "/startups?sort=newest"} className="text-sm font-semibold text-primary-deep no-underline hover:underline">View all</Link>
-            </div>
-            {board.length ? <ol className="divide-y divide-line">{board.map((item, index) => (
-              <li key={item.id}>
-                <Link href={item.href} className="flex items-center gap-4 px-5 py-3.5 no-underline hover:bg-primary-pale">
-                  <span className="w-4 text-sm font-bold tabular-nums text-muted" aria-hidden="true">{index + 1}</span>
-                  <StartupLogo name={item.name} src={item.logo} size={44} />
-                  <span className="min-w-0 flex-1"><span className="block truncate font-bold text-ink">{item.name}</span><span className="block truncate text-sm text-muted">{item.tagline}</span></span>
-                  {item.votes !== null ? <span className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl border border-line bg-surface text-ink"><ChevronUp className="h-4 w-4 text-primary" aria-hidden="true" /><span className="text-xs font-bold tabular-nums">{item.votes}</span><span className="sr-only">votes</span></span> : <ArrowRight className="h-4 w-4 text-muted" aria-hidden="true" />}
-                </Link>
-              </li>
-            ))}</ol> : <p className="p-8 text-center text-sm text-muted">The first launches will appear here. Yours could be one of them.</p>}
-          </div>
-        </div>
-      </section>
+      <HomeHero stats={stats} recent={recent} />
 
       <nav className="container-page flex items-center gap-2 overflow-x-auto py-5" aria-label="Browse by sector">
         <span className="shrink-0 pr-2 text-sm font-bold">Browse by sector</span>

@@ -29,7 +29,7 @@ const config: Config = {
         sans: ['"Inter Variable"', "Inter", '"Noto Sans Ethiopic"', "ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
       },
       borderRadius: { DEFAULT: "6px", md: "8px", lg: "10px" },
-      maxWidth: { page: "72rem" },
+      maxWidth: { page: "84rem" },
     },
   },
   plugins: [],

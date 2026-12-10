@@ -15,8 +15,8 @@ export function ThemeToggle({ initial }: { initial: Theme }) {
   const dark = theme === "dark";
   return (
     <button type="button" onClick={toggle} aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} title={dark ? "Light mode" : "Dark mode"}
-      className="inline-flex h-10 w-10 items-center justify-center rounded-full text-ink hover:bg-pale">
-      {dark ? <Sun className="h-[18px] w-[18px]" aria-hidden="true" /> : <Moon className="h-[18px] w-[18px]" aria-hidden="true" />}
+      className="inline-flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-pale">
+      {dark ? <Moon className="h-5 w-5" aria-hidden="true" /> : <Sun className="h-5 w-5" aria-hidden="true" />}
     </button>
   );
 }
