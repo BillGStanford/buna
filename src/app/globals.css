@@ -28,7 +28,14 @@
   h1, h2, h3 { @apply text-ink; letter-spacing: -0.015em; }
   a { @apply text-primary; }
   :focus-visible { @apply outline-none ring-2 ring-primary ring-offset-2 ring-offset-surface; }
-  ::selection { background: rgb(var(--mint)); }
+  /* Text selection: a solid brand colour with contrasting text, so highlighted text is obvious
+     everywhere (the old pale mint was almost invisible, and in dark mode it matched the surface). */
+  ::selection { background-color: #0A7A57; color: #ffffff; text-shadow: none; }
+  html.dark ::selection, .startup-dark ::selection { background-color: #6EE7B7; color: #04130D; }
+  /* Inside solid green blocks (primary buttons, banners) use a light highlight instead. */
+  html:not(.dark) :is(.bg-primary, .bg-primary-deep, .bg-ink, [class*="bg-[#071F19]"], [class*="bg-[#0b1f19]"]) ::selection,
+  html:not(.dark) :is(.bg-primary, .bg-primary-deep, .bg-ink, [class*="bg-[#071F19]"], [class*="bg-[#0b1f19]"])::selection { background-color: #FCDD09; color: #04130D; }
+  html.dark :is(.bg-primary, .bg-ink) ::selection, html.dark :is(.bg-primary, .bg-ink)::selection { background-color: #04130D; color: #6EE7B7; }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
   }
@@ -104,6 +111,29 @@ html.dark body { background: #0b1210; }
 .dark :is(input, textarea, select) { background-color: #0f1815; color: rgb(var(--ink)); border-color: rgb(var(--line)); }
 .dark .tile { background: rgb(var(--surface)); border: 1px solid rgb(var(--line)); border-radius: 0.75rem; }
 .dark .tab-active { background: rgb(52 211 153 / 0.14); color: rgb(110 231 183); }
+
+/* ---------- Dark mode safety net ----------
+   A few components hard-code light-theme colours (bg-white, light hex tints, "inverse" ink panels).
+   In dark mode the tokens flip (ink becomes light, primary-deep becomes mint), which made text vanish.
+   These rules re-map those cases so every page stays readable without per-page dark variants. */
+/* Hard-coded white / near-white surfaces become the dark surface. Logos use !bg-white and keep it. */
+html.dark :is(.bg-white, .bg-\[\#F6FAF7\], .bg-\[\#f3f5f4\], .bg-\[\#eef2ef\]) { background-color: rgb(var(--surface)); }
+html.dark .bg-\[\#F6FAF7\], html.dark .bg-\[\#f3f5f4\] { background-color: rgb(var(--pale)); }
+html.dark .hover\:bg-emerald-50:hover, html.dark .hover\:bg-white:hover { background-color: rgb(var(--mint)); }
+/* "Inverse" ink chips/buttons (dark pill with white text in light mode): light pill, dark text in dark mode. */
+html.dark .bg-ink, html.dark .bg-ink.text-white, html.dark .bg-ink .text-white { color: #04130D; }
+/* Deep-green feature panels stay deep green in dark mode so their white text keeps its contrast. */
+html.dark .bg-primary-deep { background-color: #0B3B2C; color: #ffffff; }
+html.dark .bg-primary-deep .text-primary-deep { color: rgb(110 231 183); }
+/* Solid danger buttons: the dark-theme red is light, so keep a deep red behind white text. */
+html.dark .bg-danger { background-color: #B42323; }
+html.dark .hover\:bg-danger\/90:hover { background-color: #9F1D1D; }
+/* Dialog backdrops use ink, which is light in dark mode: dim with black instead. */
+html.dark dialog::backdrop { background-color: rgb(0 0 0 / 0.6); }
+/* Staff console uses fixed light greys for headers and hover rows. */
+html.dark .console [data-card-head], html.dark .console table thead th, html.dark .console table tbody tr:hover { background: rgb(255 255 255 / 0.04); }
+/* Illustrations drawn for a white page: soften them slightly on the dark background. */
+html.dark img[src^="/illustrations/"] { filter: brightness(0.88) saturate(0.95); }
 
 /* Startup profile: cover banner, highlight band, tiles and tabs (light by default; the .dark tokens re-theme them). */
 .cover { position: relative; overflow: hidden; height: 11rem; color: #fff;
