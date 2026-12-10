@@ -58,7 +58,7 @@ export default async function StartupsPage({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <PageHero art="constellation" eyebrow="Startup directory" title="Discover African startups">Find companies building across Africa, follow their progress, and connect with the people behind them. Company information is founder-provided unless marked verified.</PageHero>
+      <PageHero art="constellation" eyebrow="Startup directory" title="Discover African Startups" accent="Building What Comes Next">Find companies building across Africa, follow their progress, and connect with the people behind them. Company information is founder-provided unless marked verified.</PageHero>
       <div className="container-page space-y-6 py-8">
       <nav aria-label="Startup discovery feeds" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
         {DISCOVERY_FEEDS.map((feed) => (

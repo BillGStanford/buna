@@ -30,13 +30,13 @@ export async function signUpAction(_prev: ActionState, formData: FormData): Prom
   const values = {
     displayName: String(raw.displayName ?? ""), email: String(raw.email ?? ""),
     country: String(raw.country ?? ""), founderStatus: String(raw.founderStatus ?? ""),
-    startupIntent: String(raw.startupIntent ?? ""), referralCode: String(raw.referralCode ?? "").trim().toUpperCase(),
+    startupIntent: String(raw.startupIntent ?? ""), accountType: String(raw.accountType ?? ""), referralCode: String(raw.referralCode ?? "").trim().toUpperCase(),
   };
   const parsed = signUpSchema.safeParse(raw);
   if (!parsed.success) return { status: "error", fieldErrors: flattenErrors(parsed.error), values };
   if (!isSupabaseConfigured()) return { ...NOT_CONFIGURED, values };
 
-  const { displayName, email, password, country, founderStatus, startupIntent, referralCode } = parsed.data;
+  const { displayName, email, password, country, founderStatus, startupIntent, referralCode, accountType } = parsed.data;
   const ip = await clientIp();
   if (!(await rateLimit(`signup:ip:${ip}`, 8, 3600)) || !(await rateLimit(`signup:email:${email}`, 3, 3600))) {
     return { ...TOO_MANY, values };
@@ -58,7 +58,8 @@ export async function signUpAction(_prev: ActionState, formData: FormData): Prom
       data: {
         display_name: displayName,
         country,
-        founder_status: founderStatus,
+        founder_status: founderStatus ?? (accountType === "investor" ? "investor" : null),
+        account_type: accountType,
         startup_intent: startupIntent,
         terms_version: TERMS_VERSION,
         ...(referralCode ? { referral_code: referralCode } : {}),

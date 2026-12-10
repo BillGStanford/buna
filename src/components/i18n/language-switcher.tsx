@@ -39,7 +39,7 @@ function Flag({ flag, className }: { flag: "gb" | "et"; className?: string }) {
  * every mode, so people can always find theirs. The choice is a cookie, so the server renders the
  * right <html lang> and the choice follows the visitor across pages and visits.
  */
-export function LanguageSwitcher({ initial }: { initial: Lang }) {
+export function LanguageSwitcher({ initial, compact = false }: { initial: Lang; compact?: boolean }) {
   const [open, setOpen] = React.useState(false);
   const [lang, setLang] = React.useState<Lang>(initial);
   const wrapRef = React.useRef<HTMLDivElement>(null);
@@ -77,11 +77,11 @@ export function LanguageSwitcher({ initial }: { initial: Lang }) {
         aria-label={`Language: ${current.endonym}`}
         title="Language · ቋንቋ"
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex h-10 items-center gap-1.5 rounded-full border border-line px-2.5 text-sm font-semibold text-ink hover:bg-pale focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className={cn("inline-flex h-10 items-center gap-1.5 rounded-full text-sm font-semibold text-ink hover:bg-pale focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary", compact ? "px-2" : "border border-line px-2.5")}
       >
         <Flag flag={current.flag} />
-        <span lang={current.htmlLang} className="hidden sm:inline">{current.endonym}</span>
-        <span lang={current.htmlLang} className="sm:hidden">{current.short}</span>
+        {compact ? null : <span lang={current.htmlLang} className="hidden sm:inline">{current.endonym}</span>}
+        {compact ? null : <span lang={current.htmlLang} className="sm:hidden">{current.short}</span>}
         <ChevronDown className={cn("h-3.5 w-3.5 text-muted transition-transform", open && "rotate-180")} aria-hidden="true" />
       </button>
       {open ? (

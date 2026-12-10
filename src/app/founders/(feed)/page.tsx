@@ -36,7 +36,7 @@ export default async function FoundersPage({ searchParams }: { searchParams: SP 
 
   return (
     <>
-      <PageHero art="constellation" eyebrow="People" title="Founders">People who’ve chosen to be listed. Only what they’ve decided to share is shown — never contact details.</PageHero>
+      <PageHero art="constellation" eyebrow="People" title="Meet the Founders" accent="Shaping Africa’s Future">People who’ve chosen to be listed. Only what they’ve decided to share is shown — never contact details.</PageHero>
       <div className="container-page space-y-6 py-8">
       <form action="/founders" method="get" role="search" aria-label="Search founders" className="space-y-3 rounded-lg border border-line bg-primary-pale p-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">

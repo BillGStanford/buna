@@ -1,3 +1,4 @@
+import { PageHero } from "@/components/ui/page-hero";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -40,16 +41,10 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
 
   return (
     <div className="container-page space-y-6 py-8 sm:py-10">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div className="max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary-deep">Buna ecosystem</p>
-          <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">Discover opportunities</h1>
-          <p className="mt-2 text-sm leading-6 text-muted sm:text-base">Find grants, accelerators, competitions and programmes that help African founders move forward.</p>
-        </div>
-        <div className="rounded-full border border-primary/20 bg-primary-pale px-4 py-2 text-sm font-semibold text-primary-deep">
-          <span className="tabular-nums">{total}</span> {total === 1 ? "opportunity" : "opportunities"}
-        </div>
-      </header>
+      <PageHero inset art="rocket" eyebrow="Buna ecosystem" title="Discover Opportunities" accent="That Move Founders Forward"
+        action={<span className="inline-flex rounded-full bg-surface/80 px-4 py-2 text-sm font-semibold text-primary-deep shadow-sm"><span className="tabular-nums">{total}</span>&nbsp;{total === 1 ? "opportunity" : "opportunities"}</span>}>
+        Find grants, accelerators, competitions and programmes that help African founders move forward.
+      </PageHero>
 
       <section aria-label="Opportunity search" className="rounded-xl border border-line bg-surface p-3 shadow-[0_1px_3px_rgba(23,43,36,0.04)] sm:p-4">
         <form action="/opportunities" method="get" role="search" className="flex flex-col gap-3 sm:flex-row">

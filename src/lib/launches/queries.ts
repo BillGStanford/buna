@@ -169,12 +169,12 @@ export async function getSitemapLaunches(): Promise<{ slug: string; updated_at: 
 }
 
 // ---------- the maker's own launches ----------
-export type MyLaunch = { id: string; slug: string; name: string; tagline: string; logo_url: string | null; status: string; moderation_note: string | null; vote_count: number; comment_count: number; launch_date: string | null };
+export type MyLaunch = { id: string; slug: string; name: string; tagline: string; logo_url: string | null; status: string; moderation_note: string | null; vote_count: number; comment_count: number; launch_date: string | null; tags: string[]; is_featured: boolean; created_at: string; published_at: string | null };
 
 export async function listMyLaunches(userId: string): Promise<MyLaunch[]> {
   const supabase = await createClient();
   const { data, error } = await supabase.from("launches")
-    .select("id, slug, name, tagline, logo_url, status, moderation_note, vote_count, comment_count, launch_date")
+    .select("id, slug, name, tagline, logo_url, status, moderation_note, vote_count, comment_count, launch_date, tags, is_featured, created_at, published_at")
     .eq("submitted_by", userId).order("created_at", { ascending: false });
   if (error) throw error;
   return (data ?? []) as MyLaunch[];

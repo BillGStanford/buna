@@ -15,9 +15,9 @@ export function LogoMark({ size = 28 }: { size?: number }) {
 
 export function Logo({ className }: { className?: string }) {
   return (
-    <Link href="/" aria-label="Buna home" className={`inline-flex items-center gap-2 no-underline ${className ?? ""}`}>
-      <LogoMark />
-      <span translate="no" className="text-lg font-bold tracking-tight text-primary-deep">Buna</span>
+    <Link href="/" aria-label="Buna home" className={`inline-flex shrink-0 items-center gap-2.5 no-underline ${className ?? ""}`}>
+      <LogoMark size={34} />
+      <span translate="no" className="text-[1.6rem] font-bold tracking-tight text-primary-deep">Buna</span>
     </Link>
   );
 }

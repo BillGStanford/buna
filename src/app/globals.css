@@ -42,7 +42,9 @@
 }
 
 @layer components {
-  .container-page { @apply mx-auto w-full max-w-page px-4 sm:px-6 lg:px-8; }
+  .container-page { @apply mx-auto w-full max-w-page px-4 sm:px-6 lg:px-10; }
+  /* Wide frame used by the header, home hero, launches and dashboard (matches the mockups' edge-to-edge layout). */
+  .container-wide { @apply mx-auto w-full max-w-[108rem] px-4 sm:px-6 lg:px-10 2xl:px-14; }
   .skip-link { @apply sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-white; }
 }
 
@@ -51,13 +53,11 @@
 
 /* Dashboard pages: editorial layout shared by every page behind the sidebar. */
 .workspace h1 { font-size: 1.875rem; line-height: 2.25rem; letter-spacing: -0.03em; font-weight: 800; }
-.workspace > div > :first-child:has(h1) { border-bottom: 2px solid rgb(var(--ink)); padding-bottom: 1rem; }
-.workspace [data-card]:has(> [data-card-head]) { border: 0; border-radius: 0; box-shadow: none; background: transparent; }
-.workspace [data-card] > [data-card-head] { background: transparent; border-bottom: 2px solid rgb(var(--ink)); padding: 0 0 0.5rem; }
+/* Mockup card language inside every dashboard page: soft white cards, hairline headers, 24px radius. */
+.workspace [data-card] { border-radius: 1.5rem; border-color: rgb(var(--line) / 0.8); box-shadow: 0 1px 2px rgb(16 24 20 / 0.04), 0 10px 30px -18px rgb(16 24 20 / 0.14); }
+.workspace [data-card] > [data-card-head] { background: transparent; border-bottom: 1px solid rgb(var(--line)); }
 .workspace [data-card] > [data-card-head] :is(h2, h3) { font-size: 1.125rem; font-weight: 700; }
-.workspace [data-card] > [data-card-head] ~ [data-card-body] { padding-left: 0; padding-right: 0; }
-.workspace [data-card]:not(:has(> [data-card-head])) { border-radius: 1rem; box-shadow: none; }
-.workspace ul.divide-y.border { border-radius: 1rem; overflow: hidden; }
+.workspace ul.divide-y.border { border-radius: 1.5rem; overflow: hidden; }
 .workspace table th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: rgb(var(--muted)); }
 
 /* Public detail pages: open sections under a bold rule instead of boxed headers. */
@@ -226,3 +226,37 @@ html.dark .bn-anim [fill="#0B3B2C"] { fill: #9FD9C0; }
   .bn-puff, .bn-flyby, .bn-shooting, .bn-confetti, .bn-speed { display: none; }
   .bn-signal { stroke-dasharray: none; opacity: .5; }
 }
+
+/* ---------- Mockup redesign: surfaces ---------- */
+/* Soft white → mint wash used behind heroes (home, auth, banners). */
+.hero-wash { background: radial-gradient(120% 90% at 100% 0%, #e3f6ea 0%, rgba(227,246,234,0) 60%), linear-gradient(100deg, #ffffff 0%, #fbfefc 42%, #ecf8f0 100%); }
+html.dark .hero-wash { background: radial-gradient(120% 90% at 100% 0%, #0f2a1f 0%, rgba(15,42,31,0) 60%), linear-gradient(100deg, #0b1210 0%, #0c1512 45%, #0e2019 100%); }
+/* Banner card (launches, dashboard welcome, page heroes). */
+.banner-wash { background: linear-gradient(100deg, #f3fbf6 0%, #e6f6ec 55%, #d5f0df 100%); }
+html.dark .banner-wash { background: linear-gradient(100deg, #101a16 0%, #11241c 55%, #123024 100%); }
+/* Raster scene art fades into the page on its left and bottom edges. */
+.hero-art-mask { -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 16%), linear-gradient(to top, transparent 0%, #000 12%); -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent 0%, #000 16%), linear-gradient(to top, transparent 0%, #000 12%); mask-composite: intersect; }
+.banner-art-mask { -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 30%); mask-image: linear-gradient(to right, transparent 0%, #000 30%); }
+
+/* Launch banner: live exhaust over the raster rocket */
+.launch-glow { width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 9999px; background: radial-gradient(circle, rgb(255 255 255 / .95), rgb(255 247 214 / .55) 35%, transparent 70%); animation: launch-glow 1.1s ease-in-out infinite alternate; mix-blend-mode: screen; }
+.launch-spark { width: 10px; height: 10px; border-radius: 9999px; background: rgb(255 255 255 / .9); box-shadow: 0 0 12px rgb(255 255 255 / .9); animation: launch-spark 2.5s linear infinite; animation-delay: var(--d, 0s); }
+html.dark .launch-glow { background: radial-gradient(circle, rgb(167 243 208 / .85), rgb(45 212 160 / .35) 40%, transparent 70%); }
+html.dark .launch-spark { width: 6px; height: 6px; background: rgb(167 243 208 / .7); box-shadow: 0 0 10px rgb(45 212 160 / .8); }
+@keyframes launch-glow { from { transform: scale(.8); opacity: .65; } to { transform: scale(1.15); opacity: 1; } }
+@keyframes launch-spark { 0% { transform: translate(0, 0) scale(1); opacity: 0; } 10% { opacity: 1; } 100% { transform: translate(calc(var(--dx, 0px) - 60px), 190px) scale(2.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .launch-glow, .launch-spark { animation: none; } .launch-spark { display: none; } }
+
+html.dark .bg-primary-pale { background-color: rgb(52 211 153 / 0.10); }
+
+/* Auth screens (signup mockup) */
+.auth-wash { background: radial-gradient(60rem 40rem at 0% 0%, #e3f5ea 0%, transparent 60%), radial-gradient(50rem 40rem at 100% 100%, #e7f7ee 0%, transparent 60%), linear-gradient(180deg, #f5fbf7 0%, #eaf7ef 100%); }
+html.dark .auth-wash { background: radial-gradient(60rem 40rem at 0% 0%, rgb(8 127 91 / .22) 0%, transparent 60%), radial-gradient(50rem 40rem at 100% 100%, rgb(8 127 91 / .14) 0%, transparent 60%), #0b1210; }
+.auth-art-mask { -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 35%), linear-gradient(to left, transparent 0%, #000 25%); -webkit-mask-composite: source-in; mask-image: linear-gradient(to bottom, transparent 0%, #000 35%), linear-gradient(to left, transparent 0%, #000 25%); mask-composite: intersect; }
+
+/* Dashboard shell (dashboard mockup) */
+.dash-shell { background: linear-gradient(180deg, #ffffff 0%, #f7fbf9 100%); }
+.dash-sidebar { background: linear-gradient(180deg, #ffffff 0%, #ffffff 55%, #eef8f2 100%); }
+html.dark .dash-shell { background: #0b1210; }
+html.dark .dash-sidebar { background: linear-gradient(180deg, rgb(22 31 28) 0%, rgb(22 31 28) 55%, rgb(8 127 91 / .14) 100%); }
+.dash-card { @apply rounded-3xl border border-line/80 bg-surface shadow-[0_1px_2px_rgb(16_24_20/0.04),0_10px_30px_-18px_rgb(16_24_20/0.14)]; }

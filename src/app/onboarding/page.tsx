@@ -28,6 +28,9 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
   if (step === "pathway" && accountType === "investor") redirect("/onboarding?step=investor");
 
   const supabase = await createClient();
+  // Account type picked on the signup form pre-selects the identity step until the member saves it.
+  const signupType = accountType ? null : (await supabase.auth.getUser()).data.user?.user_metadata?.account_type;
+  const formProfile = signupType === "investor" || signupType === "founder_business" ? { ...p, account_type: signupType } : p;
   const { data } = await supabase.from("categories").select("id, slug, name").eq("is_active", true).order("sort_order");
   const categories = (data ?? []) as Category[];
   const labels: Record<Step, { title: string; description: string }> = {
@@ -48,7 +51,7 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
       <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary-deep">Step {position} of 3</p>
       <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">{meta.title}</h1>
       <p className="mt-3 text-muted">{meta.description}</p>
-      <div className="mt-8"><EcosystemOnboardingForm step={step} profile={p} categories={categories} /></div>
+      <div className="mt-8"><EcosystemOnboardingForm step={step} profile={formProfile} categories={categories} /></div>
     </SetupShell>
   );
 }

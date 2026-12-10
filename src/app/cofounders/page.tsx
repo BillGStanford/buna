@@ -1,3 +1,4 @@
+import { PageHero } from "@/components/ui/page-hero";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { revalidatePath } from "next/cache";
@@ -72,11 +73,7 @@ export default async function CoFoundersPage() {
     : { data: [] };
 
   return <div className="container-page space-y-8 py-10">
-    <section className="rounded-2xl border border-line bg-primary-pale px-6 py-10 sm:px-10">
-      <p className="text-sm font-semibold uppercase tracking-[.14em] text-primary">Buna community</p>
-      <h1 className="mt-3 text-4xl font-bold tracking-tight">Find Co-Founders</h1>
-      <p className="mt-4 max-w-2xl text-lg text-muted">Meet people who are open to building something together. Browse profiles, see how to reach them, and start the conversation directly.</p>
-    </section>
+    <PageHero inset art="constellation" eyebrow="Buna community" title="Find Co-Founders" accent="Build Something Together">Meet people who are open to building something together. Browse profiles, see how to reach them, and start the conversation directly.</PageHero>
 
     {user ? <section className="rounded-xl border border-line p-5 sm:p-6">
       <h2 className="text-xl font-semibold">Do you want to be listed here?</h2>

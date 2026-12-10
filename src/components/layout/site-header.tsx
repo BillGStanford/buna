@@ -1,11 +1,8 @@
-import { viewerMode } from "@/lib/viewer";
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Search } from "lucide-react";
 import { Logo } from "./logo";
 import { MobileNav } from "./mobile-nav";
 import { UserMenu } from "./user-menu";
-import { buttonStyles } from "@/components/ui/button";
-import { availableNav, primaryNav } from "@/config/site";
 import { getProfile, getUser } from "@/lib/auth/session";
 import { isStaff } from "@/lib/permissions";
 import { NotificationBell } from "@/components/notifications/notification-bell";
@@ -21,42 +18,37 @@ import { getSiteUrl } from "@/lib/env";
 export async function SiteHeader({ theme = "light", lang = "en" }: { theme?: Theme; lang?: Lang }) {
   const user = await getUser();
   const profile = user ? await getProfile() : null;
-  const items = availableNav(primaryNav);
   const unread = user ? await unreadCount(user.id) : 0;
+  const signedIn = Boolean(user && profile);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-surface shadow-[0_1px_2px_rgba(23,43,36,0.04)]">
-      <div className="container-page grid min-h-[4.5rem] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 xl:gap-6">
+    <header className="site-header sticky top-0 z-40 border-b border-line/70 bg-surface/90 backdrop-blur-md supports-[backdrop-filter]:bg-surface/80">
+      <div className="container-wide flex h-[4.75rem] items-center gap-3 xl:gap-5">
         <Logo />
-        <div className="min-w-0"><PrimaryNav items={items} /></div>
+        <div className="min-w-0 flex-1 xl:pl-4"><PrimaryNav /></div>
         <div className="flex shrink-0 items-center justify-end gap-1.5 sm:gap-2">
-          {user && profile ? (
-            <Link href="/launches/submit" className={"hidden whitespace-nowrap " + buttonStyles("primary", "md") + " 2xl:inline-flex"}>
-              <Plus className="h-4 w-4" aria-hidden="true" />Submit a launch
-            </Link>
-          ) : null}
-          {user && profile ? (
-            <Link href="/dashboard" className="hidden whitespace-nowrap rounded-full border border-line px-3 py-2 text-xs font-semibold text-muted no-underline transition-colors hover:border-primary/30 hover:bg-pale 2xl:inline-flex">
-              {viewerMode(profile.professional_role)}
-            </Link>
-          ) : null}
+          <form action="/startups" method="get" role="search" aria-label="Search Buna"
+            className="hidden h-11 items-center gap-2.5 rounded-full bg-pale px-4 ring-1 ring-transparent transition focus-within:bg-surface focus-within:ring-primary/40 md:flex xl:hidden 2xl:flex">
+            <Search className="h-[18px] w-[18px] shrink-0 text-muted" aria-hidden="true" />
+            <label htmlFor="header-q" className="sr-only">Search startups and founders</label>
+            <input id="header-q" name="q" type="search" maxLength={80} placeholder="Search startups, founders..."
+              className="w-44 min-w-0 bg-transparent text-[15px] text-ink outline-none placeholder:text-muted lg:w-52 2xl:w-64" />
+          </form>
+          <Link href="/startups" aria-label="Search startups and founders" className="hidden h-11 w-11 items-center justify-center rounded-full bg-pale text-ink no-underline hover:bg-primary-mint xl:inline-flex 2xl:hidden"><Search className="h-[18px] w-[18px]" aria-hidden="true" /></Link>
           <ThemeToggle initial={theme} />
-          {user && profile ? (
-            <span className="hidden 2xl:inline-flex">
-              <ShareMenu url={getSiteUrl() + "/"} text="Discover startups and founders on Buna" referralCode={profile.referral_code} variant="ghost" />
-            </span>
-          ) : null}
-          {user && profile ? <NotificationBell unread={unread} /> : null}
-          {user && profile ? (
-            <UserMenu name={profile.display_name} username={profile.username} avatarUrl={profile.avatar_url} showAdmin={isStaff(profile.role)} />
+          <LanguageSwitcher initial={lang} compact />
+          {signedIn && user && profile ? (
+            <>
+              <span className="hidden 2xl:inline-flex">
+                <ShareMenu url={getSiteUrl() + "/"} text="Discover startups and founders on Buna" referralCode={profile.referral_code} variant="ghost" />
+              </span>
+              <NotificationBell unread={unread} />
+              <UserMenu name={profile.display_name} username={profile.username} avatarUrl={profile.avatar_url} showAdmin={isStaff(profile.role)} />
+            </>
           ) : (
-            <div className="hidden items-center gap-2 md:flex">
-              <Link href="/login" className={buttonStyles("ghost", "md")}>Sign in</Link>
-              <Link href="/signup" className={buttonStyles("primary", "md")}>Create account</Link>
-            </div>
+            <Link href="/login" className="hidden h-11 items-center rounded-full bg-primary px-6 text-[15px] font-semibold text-white no-underline shadow-sm transition-colors hover:bg-primary-deep sm:inline-flex">Sign In</Link>
           )}
-          <MobileNav items={items} signedIn={Boolean(user)} />
-          <LanguageSwitcher initial={lang} />
+          <MobileNav signedIn={signedIn} />
         </div>
       </div>
     </header>

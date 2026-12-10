@@ -1,3 +1,4 @@
+import { PageHero } from "@/components/ui/page-hero";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -36,11 +37,8 @@ export default async function InvestorsPage({ searchParams }: { searchParams: SP
 
   return (
     <div className="container-page space-y-6 py-10">
-      <div>
-        <h1 className="text-3xl font-bold">Investors</h1>
-        <p className="mt-2 max-w-2xl text-muted">Information is publicly stated by each organisation. Being listed on Buna is not an endorsement of — or by — any investor or startup, and Buna doesn’t broker investments.</p>
-      </div>
-      <form action="/investors" method="get" role="search" aria-label="Search investors" className="space-y-3 rounded-lg border border-line bg-primary-pale p-4">
+      <PageHero inset art="constellation" eyebrow="Investors" title="Meet the Investors" accent="Backing African Builders">Information is publicly stated by each organisation. Being listed on Buna is not an endorsement of — or by — any investor or startup, and Buna doesn’t broker investments.</PageHero>
+      <form action="/investors" method="get" role="search" aria-label="Search investors" className="space-y-3 rounded-3xl border border-line bg-surface p-5 shadow-[0_10px_30px_-18px_rgb(16_24_20/0.14)]">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <div className="flex-1"><TextField label="Search" name="q" type="search" placeholder="Organisation or focus" defaultValue={params.q} maxLength={80} /></div>
           <Button type="submit" className="sm:w-36"><Search className="h-4 w-4" aria-hidden="true" />Search</Button>

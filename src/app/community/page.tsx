@@ -1,3 +1,4 @@
+import { PageHero } from "@/components/ui/page-hero";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
@@ -31,17 +32,10 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
   const queryHref = (nextSort: string) => "/community?" + new URLSearchParams({ ...(category ? { category } : {}), ...(q ? { q } : {}), sort: nextSort }).toString();
 
   return <div className="container-page py-7 sm:py-9">
-    <header className="overflow-hidden rounded-2xl border border-line bg-surface">
-      <div className="h-2 bg-primary" />
-      <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-5 sm:px-7">
-        <div>
-          <p className="inline-flex rounded-md bg-primary-pale px-2 py-1 text-xs font-semibold text-primary-deep"># community</p>
-          <h1 className="mt-2 text-2xl font-bold sm:text-3xl">Community discussions</h1>
-          <p className="mt-1 text-sm text-muted">A place to ask, answer, challenge ideas and build together.</p>
-        </div>
-        <Link href="#start-discussion" className={buttonStyles("primary", "md")}>Start a discussion</Link>
-      </div>
-    </header>
+    <PageHero inset art="constellation" eyebrow="# community" title="Community Discussions" accent="Ask. Answer. Build Together."
+      action={<Link href="#start-discussion" className={buttonStyles("primary", "md")}>Start a discussion</Link>}>
+      A place to ask, answer, challenge ideas and build together.
+    </PageHero>
 
     <div className="mt-6 grid items-start gap-6 lg:grid-cols-[10.5rem_minmax(0,1fr)_15rem] xl:grid-cols-[11.5rem_minmax(0,1fr)_16rem]">
       <aside aria-label="Community navigation" className="space-y-5 lg:sticky lg:top-24">
