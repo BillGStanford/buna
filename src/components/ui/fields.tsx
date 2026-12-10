@@ -2,7 +2,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 const control =
-  "block w-full rounded-md border bg-surface px-3 text-sm text-ink placeholder:text-muted/70 transition-colors disabled:bg-primary-pale disabled:text-muted";
+  "block w-full rounded-xl border bg-surface px-3.5 text-[15px] text-ink placeholder:text-muted/70 transition-colors disabled:bg-primary-pale disabled:text-muted";
 
 type Common = { label: string; name: string; error?: string; hint?: string; required?: boolean };
 
@@ -41,7 +41,7 @@ export function TextField({
   trailing?: React.ReactNode;
 }) {
   const id = props.id ?? `f-${name}`;
-  const input = <input id={id} name={name} required={required} className={cn(control, icon || trailing ? "h-12 rounded-xl text-[15px]" : "h-10", icon && "pl-11", trailing && "pr-12", borderFor(error), className)} {...aria(id, error, hint)} {...props} />;
+  const input = <input id={id} name={name} required={required} className={cn(control, icon || trailing ? "h-12" : "h-11", icon && "pl-11", trailing && "pr-12", borderFor(error), className)} {...aria(id, error, hint)} {...props} />;
   return (
     <FieldShell id={id} label={label} error={error} hint={hint} required={required}>
       {icon || trailing ? (
@@ -72,7 +72,7 @@ export function SelectField({
   const id = props.id ?? `f-${name}`;
   return (
     <FieldShell id={id} label={label} error={error} hint={hint} required={required}>
-      <select id={id} name={name} required={required} className={cn(control, "h-10", borderFor(error), className)} {...aria(id, error, hint)} {...props}>
+      <select id={id} name={name} required={required} className={cn(control, "h-11", borderFor(error), className)} {...aria(id, error, hint)} {...props}>
         {children}
       </select>
     </FieldShell>

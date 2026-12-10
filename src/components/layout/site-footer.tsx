@@ -6,7 +6,7 @@ import { siteConfig } from "@/config/site";
 export function SiteFooter() {
   return (
     <footer className="mt-auto border-t border-line bg-primary-pale">
-      <div className="container-page flex flex-col gap-6 py-10 sm:flex-row sm:items-start sm:justify-between">
+      <div className="container-wide flex flex-col gap-6 py-10 sm:flex-row sm:items-start sm:justify-between">
         <div className="max-w-sm space-y-2">
           <Logo />
           <p className="text-sm text-muted">{siteConfig.tagline}</p>
@@ -41,7 +41,7 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="border-t border-line">
-        <p className="container-page py-4 text-xs text-muted">© {new Date().getFullYear()} Buna. Built for African founders.</p>
+        <p className="container-wide py-4 text-xs text-muted">© {new Date().getFullYear()} Buna. Built for African founders.</p>
       </div>
     </footer>
   );
