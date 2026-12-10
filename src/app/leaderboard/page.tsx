@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { TrophyBurst } from "@/components/illustrations/animated";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Plus, Radio, Trophy } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
@@ -57,7 +58,10 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
           <h1 className="mt-1 text-3xl font-extrabold tracking-[-0.035em] sm:text-4xl">Best of Buna <span className="font-medium text-muted">| {periodTitle(period, date)}</span></h1>
           <p className="mt-2 max-w-2xl text-sm text-muted">Every launch gets exactly 24 hours of voting. Votes can’t be changed, and the result is final when the clock ends. Launches with the same number of votes share a position.</p>
         </div>
-        <Link href={user ? "/launches/submit" : "/login?next=/launches/submit"} className={buttonStyles("primary", "md")}><Plus className="h-4 w-4" aria-hidden="true" />Launch your product</Link>
+        <div className="flex items-end gap-6">
+          <TrophyBurst className="-my-6 hidden w-40 md:block lg:w-44" />
+          <Link href={user ? "/launches/submit" : "/login?next=/launches/submit"} className={buttonStyles("primary", "md")}><Plus className="h-4 w-4" aria-hidden="true" />Launch your product</Link>
+        </div>
       </div>
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-b border-line">

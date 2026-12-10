@@ -1,5 +1,6 @@
 import { CSS_PALETTE, heroArt, spots, type SpotName } from "@/lib/art";
 import { cn } from "@/lib/utils";
+import { LaunchPadRocket } from "./animated";
 
 /** Decorative artwork rendered inline (so it follows the design tokens). Static, trusted markup from src/lib/art.ts. */
 export function Illustration({ name, className }: { name: SpotName; className?: string }) {
@@ -16,7 +17,7 @@ export function EmptyState({ illustration, title, children, action, className }:
 }) {
   return (
     <div className={cn("flex flex-col items-center gap-4 rounded-lg border border-dashed border-line bg-primary-pale/40 px-6 py-10 text-center sm:flex-row sm:text-left", className)}>
-      <Illustration name={illustration} className="w-36 sm:w-44" />
+      {illustration === "launches" ? <LaunchPadRocket /> : <Illustration name={illustration} className="w-36 sm:w-44" />}
       <div className="max-w-lg">
         <h2 className="text-lg font-semibold">{title}</h2>
         {children ? <div className="mt-1 text-sm text-muted">{children}</div> : null}

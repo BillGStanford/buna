@@ -57,7 +57,7 @@ export function PrimaryNav({ items }: { items: NavItem[] }) {
               </div>
               <div className="grid grid-cols-2 gap-1">
                 {more.map((item) => {
-                  const meta = moreMeta[item.href];
+                  const meta = moreMeta[item.href] ?? { icon: Info, blurb: "" };
                   const Icon = meta.icon;
                   const selected = active(item.href);
                   return (

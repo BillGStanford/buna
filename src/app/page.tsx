@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SkyLayer } from "@/components/illustrations/animated";
 import {
   ArrowRight, ArrowUpRight, BriefcaseBusiness, ChevronUp, Flame,
   Globe2, MessageSquare, Search, Users,
@@ -50,6 +51,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       {notice === "account_deleted" ? <div className="container-page pt-5"><Alert tone="success">Your account has been deleted. Thanks for being part of Buna.</Alert></div> : null}
 
       <section className="relative isolate border-b border-line bg-white">
+        <SkyLayer rocket />
         {/* eslint-disable-next-line @next/next/no-img-element -- decorative SVG, nothing to optimise */}
         <img src="/illustrations/home-hero.svg" alt="" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-32 w-full object-cover object-[82%_bottom] sm:h-52 lg:h-64 lg:object-right-bottom" />
         <div className="container-page grid items-center gap-10 pb-36 pt-12 sm:pb-56 sm:pt-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,.9fr)] lg:gap-14 lg:pb-64 lg:pt-16">
@@ -163,6 +165,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <section className="container-page pb-16" aria-label="For the people building Africa">
         <div className="relative overflow-hidden rounded-[1.75rem] bg-primary-deep px-6 py-10 text-white sm:px-10 sm:py-12">
           <div aria-hidden="true" className="absolute -right-20 -top-28 h-72 w-72 rounded-full bg-primary-secondary/40 blur-3xl" />
+          <SkyLayer tone="onDark" className="z-0" />
           <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
             <div className="max-w-2xl"><p className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-200">The ecosystem grows together</p><h2 className="mt-3 text-2xl font-bold leading-tight tracking-tight text-white sm:text-3xl">What is being built in Africa deserves to be seen.</h2><p className="mt-3 text-sm leading-relaxed text-white/70">Bring your company, your questions or your curiosity. There is a place for you on Buna.</p></div>
             <div className="flex shrink-0 flex-wrap gap-3"><Link href={user ? "/dashboard/startup/new" : "/signup?next=%2Fdashboard%2Fstartup%2Fnew"} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-white px-5 text-sm font-bold text-primary-deep no-underline transition hover:bg-emerald-50">Submit your startup <ArrowUpRight className="h-4 w-4" /></Link><Link href="/startups" className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-white/25 px-5 text-sm font-bold text-white no-underline transition hover:bg-white/10">Explore Buna <ArrowRight className="h-4 w-4" /></Link></div>
