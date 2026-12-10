@@ -53,13 +53,11 @@
 
 /* Dashboard pages: editorial layout shared by every page behind the sidebar. */
 .workspace h1 { font-size: 1.875rem; line-height: 2.25rem; letter-spacing: -0.03em; font-weight: 800; }
-.workspace > div > :first-child:has(h1) { border-bottom: 2px solid rgb(var(--ink)); padding-bottom: 1rem; }
-.workspace [data-card]:has(> [data-card-head]) { border: 0; border-radius: 0; box-shadow: none; background: transparent; }
-.workspace [data-card] > [data-card-head] { background: transparent; border-bottom: 2px solid rgb(var(--ink)); padding: 0 0 0.5rem; }
+/* Mockup card language inside every dashboard page: soft white cards, hairline headers, 24px radius. */
+.workspace [data-card] { border-radius: 1.5rem; border-color: rgb(var(--line) / 0.8); box-shadow: 0 1px 2px rgb(16 24 20 / 0.04), 0 10px 30px -18px rgb(16 24 20 / 0.14); }
+.workspace [data-card] > [data-card-head] { background: transparent; border-bottom: 1px solid rgb(var(--line)); }
 .workspace [data-card] > [data-card-head] :is(h2, h3) { font-size: 1.125rem; font-weight: 700; }
-.workspace [data-card] > [data-card-head] ~ [data-card-body] { padding-left: 0; padding-right: 0; }
-.workspace [data-card]:not(:has(> [data-card-head])) { border-radius: 1rem; box-shadow: none; }
-.workspace ul.divide-y.border { border-radius: 1rem; overflow: hidden; }
+.workspace ul.divide-y.border { border-radius: 1.5rem; overflow: hidden; }
 .workspace table th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: rgb(var(--muted)); }
 
 /* Public detail pages: open sections under a bold rule instead of boxed headers. */
@@ -255,3 +253,10 @@ html.dark .bg-primary-pale { background-color: rgb(52 211 153 / 0.10); }
 .auth-wash { background: radial-gradient(60rem 40rem at 0% 0%, #e3f5ea 0%, transparent 60%), radial-gradient(50rem 40rem at 100% 100%, #e7f7ee 0%, transparent 60%), linear-gradient(180deg, #f5fbf7 0%, #eaf7ef 100%); }
 html.dark .auth-wash { background: radial-gradient(60rem 40rem at 0% 0%, rgb(8 127 91 / .22) 0%, transparent 60%), radial-gradient(50rem 40rem at 100% 100%, rgb(8 127 91 / .14) 0%, transparent 60%), #0b1210; }
 .auth-art-mask { -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 35%), linear-gradient(to left, transparent 0%, #000 25%); -webkit-mask-composite: source-in; mask-image: linear-gradient(to bottom, transparent 0%, #000 35%), linear-gradient(to left, transparent 0%, #000 25%); mask-composite: intersect; }
+
+/* Dashboard shell (dashboard mockup) */
+.dash-shell { background: linear-gradient(180deg, #ffffff 0%, #f7fbf9 100%); }
+.dash-sidebar { background: linear-gradient(180deg, #ffffff 0%, #ffffff 55%, #eef8f2 100%); }
+html.dark .dash-shell { background: #0b1210; }
+html.dark .dash-sidebar { background: linear-gradient(180deg, rgb(22 31 28) 0%, rgb(22 31 28) 55%, rgb(8 127 91 / .14) 100%); }
+.dash-card { @apply rounded-3xl border border-line/80 bg-surface shadow-[0_1px_2px_rgb(16_24_20/0.04),0_10px_30px_-18px_rgb(16_24_20/0.14)]; }

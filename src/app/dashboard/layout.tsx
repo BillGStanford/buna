@@ -1,9 +1,14 @@
-import { viewerMode } from "@/lib/viewer";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { DashboardNav } from "@/components/dashboard/dashboard-nav";
-import { Avatar } from "@/components/ui/avatar";
+import { cookies } from "next/headers";
+import { DashboardShell } from "@/components/dashboard/dashboard-shell";
+import { isStaff } from "@/lib/permissions";
+import { unreadCount } from "@/lib/notifications/queries";
+import { unreadInquiryCount } from "@/lib/inquiries/queries";
+import { listMyStartups } from "@/lib/startups/queries";
+import { THEME_COOKIE, parseTheme } from "@/lib/theme/theme";
+import { LANG_COOKIE, parseLang } from "@/lib/i18n/config";
 import { Alert } from "@/components/ui/alert";
 import { availableNav, dashboardNavFor } from "@/config/site";
 import { requireProfile } from "@/lib/auth/session";
@@ -24,20 +29,19 @@ export default async function DashboardLayout({ children }: { children: React.Re
     Boolean(investorPortal?.investor),
   ));
   const needsInterests = (profile.interests?.length ?? 0) === 0;
+  const jar = await cookies();
+  const [unread, inquiries, startups] = await Promise.all([
+    unreadCount(profile.id).catch(() => 0),
+    navItems.some((i) => i.href === "/dashboard/inquiries") ? unreadInquiryCount().catch(() => 0) : Promise.resolve(0),
+    listMyStartups(profile.id).catch(() => []),
+  ]);
+  const managed = startups.find((s) => ["owner", "admin", "editor"].includes(s.role));
 
   return (
-    <div className="container-page grid gap-6 py-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-10 lg:py-8">
-      <aside aria-label="Workspace menu" className="min-w-0 lg:border-r lg:border-line lg:pr-5">
-        <div className="mb-5 flex items-center gap-3">
-          <Avatar name={profile.display_name} src={profile.avatar_url} size={44} />
-          <div className="min-w-0">
-            <p className="truncate font-bold">{profile.display_name}</p>
-            <p className="text-sm text-muted">{viewerMode(profile.professional_role)}</p>
-          </div>
-        </div>
-        <DashboardNav items={navItems} />
-      </aside>
-      <div className="workspace min-w-0 space-y-7">
+    <DashboardShell theme={parseTheme(jar.get(THEME_COOKIE)?.value)} lang={parseLang(jar.get(LANG_COOKIE)?.value)} unread={unread}
+      user={{ name: profile.display_name, username: profile.username, avatarUrl: profile.avatar_url, showAdmin: isStaff(profile.role) }}
+      nav={{ items: navItems, badges: { "/dashboard/notifications": unread, "/dashboard/inquiries": inquiries }, analyticsHref: managed ? `/dashboard/startup/${managed.id}/analytics` : null }}>
+      <div className="min-w-0 space-y-7">
         {profile.is_suspended ? (
           <Alert tone="error" title="Your account is suspended">
             You can sign in and view your information, but you can’t create or change public content.
@@ -51,6 +55,6 @@ export default async function DashboardLayout({ children }: { children: React.Re
         ) : null}
         {children}
       </div>
-    </div>
+    </DashboardShell>
   );
 }

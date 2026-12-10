@@ -57,9 +57,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <ToastProvider>
           <PageTranslator lang={lang} />
           <PlatformAnalyticsTracker enabled={!user && process.env.NODE_ENV === "production" && process.env.VERCEL_ENV !== "preview"} />
-          <HideOn path="/admin" section><SiteHeader theme={theme} lang={lang} /></HideOn>
+          <HideOn path="/admin" section><HideOn path="/dashboard" section><SiteHeader theme={theme} lang={lang} /></HideOn></HideOn>
           <main id="main" className="flex-1">{children}</main>
-          <HideOn path="/admin" section><HideOn path="/signup"><SiteFooter /></HideOn></HideOn>
+          <HideOn path="/admin" section><HideOn path="/dashboard" section><SiteFooter /></HideOn></HideOn>
         </ToastProvider>
       </body>
     </html>
