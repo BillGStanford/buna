@@ -13,7 +13,7 @@ export type LaunchCardData = {
   launch_date: string | null; published_at: string | null; competition_started_at: string | null; competition_ends_at: string | null; competition_day: string | null; vote_count: number; comment_count: number;
   is_featured: boolean; is_demo: boolean; submitted_by: string | null; startup_id: string | null;
   category: { slug: string; name: string } | null;
-  startup: { slug: string; name: string; logo_url: string | null } | null;
+  startup: { slug: string; name: string; logo_url: string | null; country?: string | null } | null;
   maker: Maker | null;
   voted: boolean;
   canVote: boolean;
@@ -21,7 +21,7 @@ export type LaunchCardData = {
 };
 
 const CARD_COLUMNS =
-  "id, slug, name, tagline, logo_url, tags, status, launch_date, published_at, competition_started_at, competition_ends_at, competition_day, vote_count, comment_count, is_featured, is_demo, submitted_by, startup_id, category:categories(slug, name), startup:startups(slug, name, logo_url)";
+  "id, slug, name, tagline, logo_url, tags, status, launch_date, published_at, competition_started_at, competition_ends_at, competition_day, vote_count, comment_count, is_featured, is_demo, submitted_by, startup_id, category:categories(slug, name), startup:startups(slug, name, logo_url, country)";
 
 const one = <T,>(v: unknown): T | null => (Array.isArray(v) ? ((v[0] as T) ?? null) : ((v as T) ?? null));
 
