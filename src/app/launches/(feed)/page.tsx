@@ -108,7 +108,7 @@ export default async function LaunchesPage({ searchParams }: { searchParams: SP 
           <p className="text-sm text-muted" aria-live="polite">
             <span className="tabular-nums">{total}</span> {total === 1 ? "launch" : "launches"}{params.page > 1 ? <> · page <span className="tabular-nums">{params.page}</span> of <span className="tabular-nums">{pages}</span></> : null}
           </p>
-          <LaunchGrid launches={items} signedIn={Boolean(user)} groupByDay={params.sort === "archive"} trendingIds={trendingIds} podiums={podiums} />
+          <LaunchGrid launches={items} signedIn={Boolean(user)} groupByDay={params.sort === "archive"} trendingIds={trendingIds} podiums={podiums} ranked={params.page === 1 && (params.sort === "today" || params.sort === "top")} />
           <Pagination page={params.page} pages={pages} hrefFor={(n) => buildLaunchHref({ page: n }, params)} />
         </>
       )}

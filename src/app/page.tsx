@@ -19,8 +19,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   let trending: LaunchCardData[] = [];
   let popular: Awaited<ReturnType<typeof getPopularStartups>> = [];
   let discussions: CommunityThread[] = [];
-  try { trending = await getTrendingForHome(user?.id ?? null, 3); } catch (err) { log.error("trending launches failed", err); }
-  try { popular = await getPopularStartups(3); } catch (err) { log.error("popular startups failed", err); }
+  try { trending = await getTrendingForHome(user?.id ?? null, 6); } catch (err) { log.error("trending launches failed", err); }
+  try { popular = await getPopularStartups(5); } catch (err) { log.error("popular startups failed", err); }
   try { discussions = (await listCommunityThreads()).slice(0, 3); } catch (err) { log.error("community preview failed", err); }
 
   const { recent } = data;
@@ -31,8 +31,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
       <HomeHero stats={stats} recent={recent} />
 
-      <TrendingLaunches launches={trending} signedIn={Boolean(user)} loginHref="/login?next=%2F" />
-      <GettingNoticed popular={popular} />
+      <TrendingLaunches launches={trending} startups={popular} signedIn={Boolean(user)} />
+      <GettingNoticed />
       <StatsBand stats={stats} />
       <Insights threads={discussions} />
       <CtaBanner signedIn={Boolean(user)} />
