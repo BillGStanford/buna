@@ -168,7 +168,8 @@ export const getStartupProfile = cache(async (slug: string): Promise<StartupProf
     .select("*, category:categories(slug, name)")
     .eq("slug", slug)
     .maybeSingle();
-  if (error) throw error;
+  // Throw a real Error (Supabase errors are plain objects, which Next's dev overlay cannot render).
+  if (error) throw new Error(`Could not load startup "${slug}": ${error.message}`);
   if (!row) return null;
 
   const [products, links, media, members, changelog, milestones, announcements, user] = await Promise.all([

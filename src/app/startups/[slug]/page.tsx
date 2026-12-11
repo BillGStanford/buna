@@ -73,6 +73,11 @@ function safeExternal(url: string): string | null {
   }
 }
 
+function logOptionalFailure(section: string, error: unknown) {
+  const message = error && typeof error === "object" && "message" in error ? String((error as { message: unknown }).message) : String(error);
+  console.error(`[startup profile] optional section "${section}" failed: ${message}`);
+}
+
 const hostOf = (url: string) => { try { return new URL(url).host.replace(/^www\./, ""); } catch { return url; } };
 
 export default async function StartupProfilePage({ params, searchParams }: Props) {
@@ -93,7 +98,9 @@ export default async function StartupProfilePage({ params, searchParams }: Props
   const user = await getUser();
   const viewerProfile = user ? await getProfile() : null;
   const isPreview = s.status !== "published";
-  const investorPortal = user && !s.is_demo ? await getInvestorPortal(user.id) : null;
+  // The investor portal is an optional extra for signed-in investors; a failure there must never take
+  // down the public profile.
+  const investorPortal = user && !s.is_demo ? await getInvestorPortal(user.id).catch((error) => { logOptionalFailure("investor portal", error); return null; }) : null;
   let investorHasSaved = false;
   if (investorPortal?.investor && !isPreview) {
     const supabase = await createClient();
@@ -109,18 +116,24 @@ export default async function StartupProfilePage({ params, searchParams }: Props
     supabase.from("startup_funding_rounds").select("id,round_name,amount,currency,announced_on,lead_investor,source_status").eq("startup_id", s.id).order("announced_on", { ascending: false, nullsFirst: false }),
     supabase.from("startup_data_claims").select("id,claim_type,claim_text,source_status,reporting_period").eq("startup_id", s.id).order("created_at", { ascending: false }),
   ]);
-  if (companyMetricsResult.error) throw companyMetricsResult.error;
-  if (fundingRoundsResult.error) throw fundingRoundsResult.error;
-  if (companyClaimsResult.error) throw companyClaimsResult.error;
-  const companyMetrics = companyMetricsResult.data ?? [];
-  const fundingRounds = fundingRoundsResult.data ?? [];
-  const companyClaims = companyClaimsResult.data ?? [];
+  // These sections are optional. If one of the queries fails (for example a migration that has not been
+  // applied yet), hide that section rather than crashing the whole page with a raw Supabase error object.
+  if (companyMetricsResult.error) logOptionalFailure("startup_metrics", companyMetricsResult.error);
+  if (fundingRoundsResult.error) logOptionalFailure("startup_funding_rounds", fundingRoundsResult.error);
+  if (companyClaimsResult.error) logOptionalFailure("startup_data_claims", companyClaimsResult.error);
+  const companyMetrics = companyMetricsResult.error ? [] : (companyMetricsResult.data ?? []);
+  const fundingRounds = fundingRoundsResult.error ? [] : (fundingRoundsResult.data ?? []);
+  const companyClaims = companyClaimsResult.error ? [] : (companyClaimsResult.data ?? []);
   const revenueMetric = companyMetrics.find((m) => /revenue/i.test(m.metric_key));
   const totalRaised = fundingRounds.length && fundingRounds.some((r) => r.amount != null) && fundingRounds.every((r) => (r.currency ?? "") === (fundingRounds[0]?.currency ?? "")) ? fundingRounds.reduce((sum, r) => sum + Number(r.amount ?? 0), 0) : null;
   const raisedCurrency = fundingRounds[0]?.currency ?? "";
   const foundingSupporterIds = new Set((await Promise.all(s.team.map(async (member) => {
-    const { data } = await supabase.rpc("member_is_founding_supporter", { p_user: member.user_id });
-    return data ? member.user_id : null;
+    try {
+      const { data } = await supabase.rpc("member_is_founding_supporter", { p_user: member.user_id });
+      return data ? member.user_id : null;
+    } catch {
+      return null;
+    }
   }))).filter((id): id is string => Boolean(id)));
   const { data: operating } = await supabase.from("startups").select("operating_status").eq("id", s.id).maybeSingle();
   const companyStatus = operatingLabel(operating?.operating_status);
