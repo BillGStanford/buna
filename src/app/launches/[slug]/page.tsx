@@ -29,9 +29,9 @@ import { countVisible } from "@/lib/launches/comments";
 import { getComments, getLaunchPage, getLaunchResult, getRelatedLaunches } from "@/lib/launches/queries";
 import { listCategories } from "@/lib/startups/queries";
 import { ProfileTabs, type ProfileTabItem } from "@/components/startups/profile-tabs";
+import { profileHue } from "@/lib/profile-palette";
 import { HeroChip, heroPill, ProfileHero } from "@/components/profile/profile-hero";
 import { MetaItem, ProfileCard, RelatedCard, StatsCard } from "@/components/profile/profile-cards";
-import { SceneArt } from "@/components/illustrations/scene-art";
 import { timeAgo } from "@/components/launches/launch-grid-card";
 import { compactNumber, getVoteTrend } from "@/lib/startups/profile-extras";
 import { MarketingKit } from "@/components/marketing/marketing-kit";
@@ -143,6 +143,7 @@ export default async function LaunchPageRoute({ params }: Props) {
         {launch.is_demo ? <Alert tone="info" title="Demo launch">This is a fictional product used to preview Buna.</Alert> : null}
 
         <ProfileHero
+          hue={profileHue(launch.category?.slug, launch.name)}
           crumbs={[{ href: "/launches", label: "Launches" }, { label: launch.name }]}
           logo={<StartupLogo name={launch.name} src={launch.logo_url ?? launch.startup?.logo_url} websiteUrl={productUrl} size={136} className="!h-[104px] !w-[104px] rounded-[1.6rem] !bg-white p-3 shadow-[0_18px_40px_-20px_rgb(8_127_91/0.6)] ring-1 ring-black/5 sm:!h-[136px] sm:!w-[136px]" />}
           title={launch.name}
@@ -197,7 +198,7 @@ export default async function LaunchPageRoute({ params }: Props) {
               {/* eslint-disable @next/next/no-img-element */}
               {video ? (
                 <a href={video} target="_blank" rel="noopener noreferrer nofollow" className="group relative block min-h-60 overflow-hidden rounded-3xl border border-line bg-primary-deep shadow-[0_10px_30px_-24px_rgb(15_23_42/0.35)]">
-                  {demoThumb ? <img src={demoThumb} alt="" decoding="async" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" /> : <SceneArt name="field-hero" className="absolute inset-0 h-full w-full" imgClassName="object-cover" />}
+                  {demoThumb ? <img src={demoThumb} alt="" decoding="async" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" /> : <span aria-hidden="true" className="profile-wash absolute inset-0" style={{ "--h": profileHue(launch.category?.slug, launch.name) } as React.CSSProperties} />}
                   <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/5 to-black/10" />
                   <span aria-hidden="true" className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white/90 bg-black/35 backdrop-blur transition-transform group-hover:scale-110"><Play className="ml-1 h-7 w-7 fill-white text-white" /></span>
                   <span className="absolute bottom-4 left-4 rounded-full bg-black/45 px-3.5 py-1.5 text-sm font-bold text-white backdrop-blur">Watch demo</span>

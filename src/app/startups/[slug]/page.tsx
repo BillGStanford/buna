@@ -12,6 +12,7 @@ import { buttonStyles } from "@/components/ui/button";
 import { ReportDialog } from "@/components/startups/report-dialog";
 import { ShareMenu } from "@/components/social/share-menu";
 import { ProfileTabs, type ProfileTabItem } from "@/components/startups/profile-tabs";
+import { profileHue } from "@/lib/profile-palette";
 import { HeroChip, heroPill, ProfileHero } from "@/components/profile/profile-hero";
 import { MetaItem, ProfileCard, RelatedCard, StatsCard } from "@/components/profile/profile-cards";
 import { VoteButton } from "@/components/launches/vote-button";
@@ -265,6 +266,7 @@ export default async function StartupProfilePage({ params, searchParams }: Props
         {s.is_demo ? <Alert tone="info" title="Demo listing">This is a fictional company used to preview Buna. It is not a real startup.</Alert> : null}
 
         <ProfileHero
+          hue={profileHue(s.category?.slug, s.name)}
           crumbs={[{ href: "/startups", label: "Startups" }, { label: s.name }]}
           logo={<StartupLogo name={s.name} src={s.logo_url} websiteUrl={site} size={136} className="!h-[104px] !w-[104px] rounded-[1.6rem] !bg-white p-3 shadow-[0_18px_40px_-20px_rgb(8_127_91/0.6)] ring-1 ring-black/5 sm:!h-[136px] sm:!w-[136px]" />}
           title={s.name}

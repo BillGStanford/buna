@@ -6,7 +6,6 @@ import { cn } from "@/lib/utils";
  */
 const SCENES = {
   "africa-city": { light: "/art/africa-city.webp", dark: "/art/africa-city-dark.webp", w: 1544, h: 1658 },
-  "field-hero": { light: "/art/field-hero.webp", dark: "/art/field-hero-dark.webp", w: 1640, h: 464 },
   "launch-rocket": { light: "/art/launch-rocket.webp", dark: "/art/launch-rocket-dark.webp", w: 944, h: 520 },
 } as const;
 export type SceneArtName = keyof typeof SCENES;
