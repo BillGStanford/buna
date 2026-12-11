@@ -283,3 +283,11 @@ html.dark .profile-orb { background: radial-gradient(circle at 35% 35%, hsl(var(
 @media (prefers-reduced-motion: reduce) { .profile-orb { animation: none; } }
 .profile-tab { position: relative; }
 .profile-tab[aria-current="true"]::after { content: ""; position: absolute; left: 0.75rem; right: 0.75rem; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0; background: rgb(var(--primary)); }
+
+/* Home sections (homepage mockup) */
+.noticed-float { animation: noticed-float 6s ease-in-out infinite; }
+@keyframes noticed-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.africa-dot-bright { animation: africa-dot 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes africa-dot { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .noticed-float, .africa-dot-bright { animation: none; } }
+.footer-wash { background: radial-gradient(60% 80% at 100% 0%, rgb(var(--primary) / 0.09), transparent 60%), linear-gradient(180deg, rgb(var(--primary) / 0.03), rgb(var(--primary) / 0.08)); }
