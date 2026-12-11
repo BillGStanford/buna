@@ -1,5 +1,5 @@
-import { Card, CardBody, CardHeader } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { FileText } from "lucide-react";
+import { ProfileCard } from "@/components/profile/profile-cards";
 
 export type StartupActivityItem = {
   id: string;
@@ -9,28 +9,24 @@ export type StartupActivityItem = {
   date: string;
 };
 
-export function StartupActivity({ items }: { items: StartupActivityItem[] }) {
+export function StartupActivity({ items, id = "activity" }: { items: StartupActivityItem[]; id?: string }) {
   if (!items.length) return null;
   return (
-    <Card id="activity">
-      <CardHeader>
-        <h2 className="font-semibold">Company activity</h2>
-        <p className="text-xs text-muted">Public updates shared by this company. New progress can bring the company back into discovery.</p>
-      </CardHeader>
-      <CardBody>
-        <ol className="space-y-4">
-          {items.map((item) => (
-            <li key={item.id} className="relative border-l-2 border-primary/30 pl-4 last:border-transparent">
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge>{item.kind}</Badge>
-                <time dateTime={item.date} className="text-xs text-muted">{new Date(item.date).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })}</time>
-              </div>
-              <h3 className="mt-1 font-semibold">{item.title}</h3>
-              {item.description ? <p className="mt-1 line-clamp-3 whitespace-pre-line text-sm leading-relaxed text-muted">{item.description}</p> : null}
-            </li>
-          ))}
-        </ol>
-      </CardBody>
-    </Card>
+    <ProfileCard id={id} icon={<FileText />} title="Updates">
+      <p className="-mt-2 mb-4 text-sm text-muted">Public updates shared by this company. New progress can bring the company back into discovery.</p>
+      <ol className="space-y-5">
+        {items.map((item) => (
+          <li key={item.id} className="relative border-l-2 border-primary/30 pl-4 last:border-transparent">
+            <span aria-hidden="true" className="absolute -left-[5px] top-1.5 h-2 w-2 rounded-full bg-primary" />
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded-full bg-primary-mint px-2.5 py-0.5 text-xs font-semibold capitalize text-primary-deep">{item.kind}</span>
+              <time dateTime={item.date} className="text-xs text-muted">{new Date(item.date).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })}</time>
+            </div>
+            <h3 className="mt-1.5 font-semibold text-ink">{item.title}</h3>
+            {item.description ? <p className="mt-1 line-clamp-3 whitespace-pre-line text-sm leading-relaxed text-muted">{item.description}</p> : null}
+          </li>
+        ))}
+      </ol>
+    </ProfileCard>
   );
 }

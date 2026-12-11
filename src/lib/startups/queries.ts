@@ -145,6 +145,8 @@ export type StartupProfile = {
   updated_at: string;
   hiring_status: string;
   is_product_live: boolean;
+  category_id?: string | null;
+  is_featured?: boolean;
   category: { slug: string; name: string } | null;
   changelog: { id: string; title: string; body: string; version: string | null; released_on: string }[];
   milestones: { id: string; title: string; description: string | null; target_date: string | null; completed_at: string | null }[];
@@ -168,7 +170,8 @@ export const getStartupProfile = cache(async (slug: string): Promise<StartupProf
     .select("*, category:categories(slug, name)")
     .eq("slug", slug)
     .maybeSingle();
-  if (error) throw error;
+  // Throw a real Error (Supabase errors are plain objects, which Next's dev overlay cannot render).
+  if (error) throw new Error(`Could not load startup "${slug}": ${error.message}`);
   if (!row) return null;
 
   const [products, links, media, members, changelog, milestones, announcements, user] = await Promise.all([
