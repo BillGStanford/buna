@@ -4,17 +4,17 @@ import * as React from "react";
 import Link from "next/link";
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
-import { ChevronUp, Triangle } from "lucide-react";
+import { Triangle } from "lucide-react";
 
 function UpIcon({ compact, className }: { compact: boolean; className?: string }) {
-  return compact ? <Triangle className={cn("h-3.5 w-3.5 fill-current", className)} aria-hidden="true" /> : <ChevronUp className={cn("h-4 w-4", className)} aria-hidden="true" />;
+  return compact ? <Triangle className={cn("h-3.5 w-3.5 fill-current", className)} aria-hidden="true" /> : <Triangle className={cn("h-4 w-4 fill-current", className)} aria-hidden="true" />;
 }
 import { voteAction } from "@/app/launches/actions";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 import { idleState } from "@/lib/types";
 
-const box = "flex h-16 w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg border text-sm font-semibold tabular-nums transition-colors";
+const box = "flex h-[4.25rem] w-16 shrink-0 flex-col items-center justify-center gap-1 rounded-2xl border text-[15px] font-bold tabular-nums transition-colors";
 
 /** Votes are final: once cast the button stays "voted". Counts come from the server after the vote is stored. */
 export function VoteButton({ launchId, name, count, voted, signedIn, loginHref, disabledReason, canVote = true, wide = false, compact = false, hero = false }: {
@@ -39,7 +39,7 @@ export function VoteButton({ launchId, name, count, voted, signedIn, loginHref, 
   if (hero) return <HeroVote {...{ launchId, name, count, voted: isVoted, signedIn, loginHref, disabledReason, canVote, action }} />;
   const shape = wide ? "h-12 w-full flex-row gap-2 rounded-full text-base" : compact ? "h-10 w-auto flex-row gap-1.5 rounded-full border-transparent px-3 text-base font-extrabold" : "";
 
-  if (signedIn && !canVote) return null;
+  if (signedIn && !canVote && !disabledReason) return null;
 
   if (disabledReason) {
     return (

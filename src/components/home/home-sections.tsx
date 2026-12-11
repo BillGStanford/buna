@@ -1,9 +1,8 @@
 import Link from "next/link";
-import { ArrowRight, Flame, HandHeart, MapPin, MessageCircle, MessageSquare, Quote, TrendingUp, Trophy, Users } from "lucide-react";
+import { ArrowRight, HandHeart, MessageSquare, Quote, TrendingUp, Trophy, Users } from "lucide-react";
 import { AfricaDots } from "@/components/illustrations/africa-dots";
-import { StartupLogo } from "@/components/startups/startup-logo";
-import { VoteButton } from "@/components/launches/vote-button";
-import { countryName } from "@/lib/geo";
+import { LaunchRows } from "@/components/launches/launch-grid-card";
+import { StartupGrid } from "@/components/startups/startup-card";
 import { compactStat, type PlatformStats } from "@/lib/stats";
 import { profileHue } from "@/lib/profile-palette";
 import { communityCategoryLabel } from "@/lib/community/constants";
@@ -28,64 +27,41 @@ export function HomeSectionHead({ id, eyebrow, title, subtitle, href, linkLabel 
   );
 }
 
-const BADGES = [
-  { label: "Trending", icon: true, cls: "bg-primary-mint text-primary-deep" },
-  { label: "Rising", icon: false, cls: "bg-surface text-primary-deep ring-1 ring-inset ring-primary/40" },
-  { label: "Hot", icon: true, cls: "bg-red-50 text-red-600 dark:bg-red-500/15 dark:text-red-300" },
-];
-
-/** Three wide launch cards with a coloured wash behind the logo (mockup "Trending launches"). */
-export function TrendingLaunches({ launches, signedIn, loginHref }: { launches: LaunchCardData[]; signedIn: boolean; loginHref: string }) {
+/**
+ * Product Hunt-style board: "Top launches today" ranked rows on the left, "Top startups" ranked rows on the right.
+ */
+export function TrendingLaunches({ launches, startups, signedIn }: { launches: LaunchCardData[]; startups: Popular; signedIn: boolean }) {
+  const trendingIds = new Set(launches.filter((l) => l.vote_count > 0).slice(0, 3).map((l) => l.id));
   return (
     <section className="container-wide pt-14" aria-labelledby="trending-heading">
-      <HomeSectionHead id="trending-heading" title="Trending launches" subtitle="Africa’s most promising startups, right now." href="/launches" />
-      {launches.length ? (
-        <ul className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {launches.slice(0, 3).map((l, i) => {
-            const badge = l.vote_count > 0 ? BADGES[i] : null;
-            const country = l.startup?.country ? countryName(l.startup.country) : null;
-            return (
-              <li key={l.id} className="group relative overflow-hidden rounded-3xl border border-line bg-surface shadow-[0_14px_36px_-26px_rgb(15_23_42/0.4)] transition hover:-translate-y-0.5 hover:shadow-[0_22px_44px_-26px_rgb(8_127_91/0.45)]">
-                <span aria-hidden="true" className="profile-wash absolute inset-y-0 left-0 w-[55%] [mask-image:linear-gradient(to_right,#000_45%,transparent)]" style={{ "--h": profileHue(l.category?.slug, l.name) } as React.CSSProperties} />
-                <div className="relative flex gap-4 p-5">
-                  <StartupLogo name={l.name} src={l.logo_url ?? l.startup?.logo_url} size={68} className="shrink-0 rounded-2xl shadow-[0_12px_24px_-14px_rgb(8_127_91/0.7)]" />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2 pr-10">
-                      <Link href={`/launches/${l.slug}`} className="text-lg font-bold text-ink no-underline after:absolute after:inset-0 hover:text-primary">{l.name}</Link>
-                      {badge ? <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold ${badge.cls}`}>{badge.label}{badge.icon ? <Flame className="h-3 w-3 fill-current text-orange-500" aria-hidden="true" /> : null}</span> : null}
-                    </div>
-                    <p className="mt-1 line-clamp-1 text-sm text-muted">{l.tagline}</p>
-                    <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-ink/75">
-                      {country ? <span className="inline-flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5 text-muted" aria-hidden="true" />{country}</span> : l.category ? <span>{l.category.name}</span> : null}
-                      <span className="inline-flex items-center gap-1.5"><MessageCircle className="h-3.5 w-3.5 text-muted" aria-hidden="true" />{l.comment_count.toLocaleString()} comments</span>
-                      <span aria-hidden="true" className="ml-auto flex h-7 w-7 items-center justify-center rounded-full bg-primary-pale text-primary transition group-hover:bg-primary group-hover:text-white"><ArrowRight className="h-3.5 w-3.5" /></span>
-                    </div>
-                  </div>
-                </div>
-                <div className="absolute right-4 top-4 z-10">
-                  <VoteButton compact launchId={l.id} name={l.name} count={l.vote_count} voted={l.voted} signedIn={signedIn} loginHref={loginHref} canVote={l.canVote} />
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      ) : (
-        <div className="banner-wash rounded-3xl border border-primary/10 px-6 py-12 text-center"><p className="text-lg font-bold">The next launch could be yours.</p><p className="mx-auto mt-1 max-w-sm text-sm text-muted">There are no live launches yet.</p><Link href={signedIn ? "/launches/submit" : "/signup"} className="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-white no-underline hover:bg-primary-deep">Submit a launch<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link></div>
-      )}
+      <div className="grid gap-8 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+        <div className="min-w-0">
+          <HomeSectionHead id="trending-heading" title="Trending launches" subtitle="Africa’s most promising startups, right now." href="/launches" />
+          {launches.length ? <LaunchRows launches={launches} signedIn={signedIn} ranked trendingIds={trendingIds} loginPath="/" /> : (
+            <div className="banner-wash rounded-3xl border border-primary/10 px-6 py-12 text-center"><p className="text-lg font-bold">The next launch could be yours.</p><p className="mx-auto mt-1 max-w-sm text-sm text-muted">There are no live launches yet.</p><Link href={signedIn ? "/launches/submit" : "/signup"} className="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-white no-underline hover:bg-primary-deep">Submit a launch<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link></div>
+          )}
+        </div>
+        <div className="min-w-0">
+          <HomeSectionHead id="top-startups-heading" title="Top startups" subtitle="Companies the community is backing." href="/startups" />
+          {startups.length ? <StartupGrid startups={startups} ranked /> : (
+            <div className="banner-wash rounded-3xl border border-primary/10 px-6 py-12 text-center"><p className="text-lg font-bold">Startups will appear here.</p><Link href={signedIn ? "/dashboard/startup/new" : "/signup"} className="mt-4 inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-white no-underline hover:bg-primary-deep">Add your startup<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link></div>
+          )}
+        </div>
+      </div>
     </section>
   );
 }
 
-/** "Getting noticed": copy + three perks on the left; on the right a floating stack of startups earning votes (in place of the mockup photo). */
-export function GettingNoticed({ popular }: { popular: Popular }) {
+/** "Getting noticed": copy + three perks, and the founder portrait rising out of a green circle (mockup). */
+export function GettingNoticed() {
   const perks = [
     { icon: Users, label: "Connect with founders & investors", href: "/founders" },
     { icon: TrendingUp, label: "Grow your visibility across Africa", href: "/launches" },
     { icon: Trophy, label: "Access funding opportunities", href: "/opportunities" },
   ];
   return (
-    <section className="relative overflow-hidden pt-10" aria-labelledby="noticed-heading">
-      <div className="container-wide grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)_minmax(0,0.8fr)]">
+    <section className="relative overflow-hidden pt-12" aria-labelledby="noticed-heading">
+      <div className="container-wide grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)_minmax(0,0.85fr)]">
         <div>
           <HomeSectionHead id="noticed-heading" eyebrow="Community momentum" title="Getting noticed." />
           <p className="-mt-3 max-w-md text-[15px] text-ink/75">Showcase your startup, get discovered, and grow with the Buna community.</p>
@@ -101,22 +77,11 @@ export function GettingNoticed({ popular }: { popular: Popular }) {
             </li>
           ))}
         </ul>
-        <div className="relative mx-auto hidden h-[27rem] w-full max-w-sm lg:block">
-          <span aria-hidden="true" className="absolute left-1/2 top-1/2 h-72 w-72 -translate-x-[40%] -translate-y-1/2 rounded-full bg-gradient-to-br from-primary-secondary/45 to-primary/75 dark:from-primary/30 dark:to-primary-deep/40" />
-          <span aria-hidden="true" className="absolute left-1/2 top-1/2 h-[21rem] w-[21rem] -translate-x-[43%] -translate-y-1/2 rounded-full border-2 border-primary/20" />
-          <span aria-hidden="true" className="absolute left-1/2 top-1/2 h-[24.5rem] w-[24.5rem] -translate-x-[45%] -translate-y-1/2 rounded-full border border-dashed border-primary/15" />
-          <ul className="relative flex h-full flex-col justify-center gap-3">
-            {(popular.length ? popular.slice(0, 3) : []).map((s, i) => (
-              <li key={s.id} className="noticed-float" style={{ marginLeft: `${[0, 2.5, 1][i]}rem`, animationDelay: `${i * -2}s` }}>
-                <Link href={`/startups/${s.slug}`} className="flex w-64 items-center gap-3 rounded-2xl border border-line bg-surface/95 p-3 no-underline shadow-[0_18px_40px_-22px_rgb(8_127_91/0.6)] backdrop-blur transition hover:border-primary/40">
-                  <StartupLogo name={s.name} src={s.logo_url} size={40} className="rounded-xl" />
-                  <span className="min-w-0 flex-1"><span className="block truncate text-sm font-bold text-ink">{s.name}</span><span className="block truncate text-xs text-muted">{s.tagline || s.category?.name || "African startup"}</span></span>
-                  <TrendingUp className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                </Link>
-              </li>
-            ))}
-            {popular.length ? null : <li className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-surface shadow-xl"><Trophy className="h-10 w-10 text-primary" aria-hidden="true" /></li>}
-          </ul>
+        <div className="relative mx-auto h-[22rem] w-full max-w-[24rem] self-end sm:h-[26rem]">
+          <span aria-hidden="true" className="absolute bottom-0 left-1/2 h-[19rem] w-[19rem] -translate-x-1/2 translate-y-[18%] rounded-full bg-gradient-to-br from-primary-secondary/55 to-primary/80 sm:h-[22rem] sm:w-[22rem] dark:from-primary/35 dark:to-primary-deep/50" />
+          <span aria-hidden="true" className="absolute bottom-0 left-1/2 h-[23rem] w-[23rem] -translate-x-1/2 translate-y-[22%] rounded-full border-2 border-primary/20 sm:h-[26rem] sm:w-[26rem]" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/art/founder-portrait.webp" alt="A smiling young African founder in a green blazer" width={760} height={834} loading="lazy" decoding="async" className="absolute bottom-0 left-1/2 h-full w-auto max-w-none -translate-x-1/2 object-contain object-bottom drop-shadow-[0_24px_30px_rgb(6_64_47/0.25)]" />
         </div>
       </div>
     </section>
