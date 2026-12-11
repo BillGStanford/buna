@@ -17,8 +17,10 @@ import { idleState } from "@/lib/types";
 const box = "flex h-16 w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg border text-sm font-semibold tabular-nums transition-colors";
 
 /** Votes are final: once cast the button stays "voted". Counts come from the server after the vote is stored. */
-export function VoteButton({ launchId, name, count, voted, signedIn, loginHref, disabledReason, canVote = true, wide = false, compact = false }: {
+export function VoteButton({ launchId, name, count, voted, signedIn, loginHref, disabledReason, canVote = true, wide = false, compact = false, hero = false }: {
   launchId: string; name: string; count: number; voted: boolean; signedIn: boolean; loginHref: string; disabledReason?: string; canVote?: boolean; wide?: boolean;
+  /** Big "▲ Upvote | 245" pill used in profile heroes. */
+  hero?: boolean;
   /** Inline "▲ 245" chip used on grid cards. */
   compact?: boolean;
 }) {
@@ -34,6 +36,7 @@ export function VoteButton({ launchId, name, count, voted, signedIn, loginHref, 
   }, [state, toast]);
 
   const isVoted = voted || state.status === "success";
+  if (hero) return <HeroVote {...{ launchId, name, count, voted: isVoted, signedIn, loginHref, disabledReason, canVote, action }} />;
   const shape = wide ? "h-12 w-full flex-row gap-2 rounded-full text-base" : compact ? "h-10 w-auto flex-row gap-1.5 rounded-full border-transparent px-3 text-base font-extrabold" : "";
 
   if (signedIn && !canVote) return null;
@@ -69,6 +72,39 @@ function VoteSubmit({ name, count, voted, shape, compact }: { name: string; coun
       className={cn(box, shape, voted ? "border-primary bg-primary text-white" : compact ? "bg-transparent text-ink hover:bg-primary-mint" : "border-line bg-surface text-ink hover:border-primary hover:bg-primary-mint", pending && "opacity-60")}>
       <UpIcon compact={compact} className={voted ? "text-white" : "text-primary"} />
       <span>{shape && !compact ? `${voted ? "Upvoted" : "Upvote"} · ${count}` : count}</span>
+    </button>
+  );
+}
+
+const heroBox = "inline-flex h-12 shrink-0 items-stretch overflow-hidden rounded-full text-base font-bold tabular-nums shadow-[0_10px_24px_-12px_rgb(8_127_91/0.7)] transition-colors";
+function HeroInner({ label, count }: { label: string; count: number }) {
+  return (<>
+    <span className="flex items-center gap-2 pl-5 pr-4"><Triangle className="h-4 w-4 fill-current" aria-hidden="true" />{label}</span>
+    <span className="flex items-center border-l border-white/20 bg-black/10 px-4 font-extrabold">{count.toLocaleString()}</span>
+  </>);
+}
+function HeroVote({ launchId, name, count, voted, signedIn, loginHref, disabledReason, canVote, action }: {
+  launchId: string; name: string; count: number; voted: boolean; signedIn: boolean; loginHref: string; disabledReason?: string; canVote: boolean; action: (payload: FormData) => void;
+}) {
+  if (disabledReason || (signedIn && !canVote)) {
+    return <div title={disabledReason ?? "You can’t vote for your own launch"} className={cn(heroBox, "bg-primary/85 text-white")}><HeroInner label="Upvotes" count={count} /></div>;
+  }
+  if (!signedIn) {
+    return <Link href={loginHref} aria-label={`Sign in to upvote ${name}. ${count} votes`} className={cn(heroBox, "bg-primary text-white no-underline hover:bg-primary-deep")}><HeroInner label="Upvote" count={count} /></Link>;
+  }
+  return (
+    <form action={action}>
+      <input type="hidden" name="launchId" value={launchId} />
+      <HeroSubmit name={name} count={count} voted={voted} />
+    </form>
+  );
+}
+function HeroSubmit({ name, count, voted }: { name: string; count: number; voted: boolean }) {
+  const { pending } = useFormStatus();
+  return (
+    <button type="submit" disabled={voted || pending} aria-pressed={voted} aria-label={voted ? `You upvoted ${name}. ${count} votes` : `Upvote ${name}. ${count} votes`}
+      className={cn(heroBox, voted ? "bg-primary-deep text-white" : "bg-primary text-white hover:bg-primary-deep", pending && "opacity-70")}>
+      <HeroInner label={voted ? "Upvoted" : "Upvote"} count={count} />
     </button>
   );
 }
