@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { ChevronRight, Home } from "lucide-react";
-import { SceneArt } from "@/components/illustrations/scene-art";
 
 /**
- * Hero card shared by startup and launch pages (from the profile mockup): mint wash, the farm-field art fading in
- * from the right, a large logo tile, name with chips, tagline, tag pills and the main actions bottom-right.
+ * Hero card shared by startup and launch pages (from the profile mockup): an automatic colour wash (hue from
+ * `profileHue`, so each category gets its own palette) with a soft dot pattern and orbs, a large logo tile, name with chips, tagline, tag pills and the main actions bottom-right.
  */
-export function ProfileHero({ crumbs, logo, title, titleChips, tagline, tags, actions, secondary }: {
+export function ProfileHero({ hue, crumbs, logo, title, titleChips, tagline, tags, actions, secondary }: {
+  /** Hue (0–360) for the wash; see `profileHue`. */
+  hue: number;
   crumbs: { href?: string; label: string }[];
   logo: React.ReactNode;
   title: string;
@@ -19,9 +20,14 @@ export function ProfileHero({ crumbs, logo, title, titleChips, tagline, tags, ac
   secondary?: React.ReactNode;
 }) {
   return (
-    <section className="profile-wash relative isolate overflow-hidden rounded-[1.75rem] border border-primary/10 shadow-[0_20px_50px_-34px_rgb(8_127_91/0.45)]">
-      <div className="absolute inset-y-0 right-0 -z-10 hidden w-[68%] md:block">
-        <SceneArt name="field-hero" priority className="profile-art-mask h-full w-full" imgClassName="object-cover object-[60%_center]" />
+    <section style={{ "--h": hue } as React.CSSProperties} className="profile-wash relative isolate overflow-hidden rounded-[1.75rem] border border-line/70 shadow-[0_20px_50px_-34px_rgb(15_23_42/0.35)]">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+        <svg className="profile-dots absolute inset-y-0 right-0 h-full w-[70%]" xmlns="http://www.w3.org/2000/svg">
+          <defs><pattern id="profile-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="currentColor" /></pattern></defs>
+          <rect width="100%" height="100%" fill="url(#profile-dots)" />
+        </svg>
+        <span className="profile-orb absolute -right-16 -top-24 h-80 w-80 rounded-full" />
+        <span className="profile-orb absolute bottom-[-7rem] right-[22%] h-64 w-64 rounded-full [animation-delay:-6s]" />
       </div>
       <div className="relative px-5 pb-6 pt-5 sm:px-8 sm:pb-7">
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-sm text-ink/80">
